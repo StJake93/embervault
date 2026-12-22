@@ -10,13 +10,22 @@ Keep the four cards easy to read and every action previewable on a phone. Place 
 
 ## v1.1 · Balance
 
-- [ ] Keep Classic's rules and scoring. Add Arcade and remember the last mode.
-- [ ] Start Arcade with a strength 5 sword and award points for kills and cleared rooms.
-- [ ] Show sword eligibility, potion availability and progress through all 15 rooms.
-- [ ] Offer a campfire after rooms 5 and 10. Choose 5 HP, a Reforge recharge or +1 strength on the equipped sword.
-- [ ] Keep records separate and preserve existing Classic runs on the same browser origin.
+- [x] Keep Classic's rules and scoring. Add Arcade and remember the last mode.
+- [x] Start Arcade with a strength 5 sword and award points for kills and cleared rooms.
+- [x] Show sword eligibility, potion availability and progress through all 15 rooms.
+- [x] Offer a campfire after rooms 5 and 10. Choose 5 HP, a Reforge recharge or +1 strength on the equipped sword.
+- [x] Keep records separate and preserve existing Classic runs on the same browser origin.
 
-**Playtest goal.** Aim for experienced players to win roughly 20–30% of Arcade runs. Compare early deaths, final-room visits, campfire choices and victories across repeated deals. Keep automated comparisons separate from human playtests.
+### Balance check
+
+In v1.1.0 the same automated player tried 5,000 shuffled deals in both modes. It chose moves using only the visible room.
+
+| Mode | Lost by room 5 | Reached room 15 | Won |
+| --- | ---: | ---: | ---: |
+| Classic | 140 (2.8%) | 2,138 (42.8%) | 384 (7.7%) |
+| Arcade | 17 (0.3%) | 3,583 (71.7%) | 1,436 (28.7%) |
+
+[Repeat the comparison](DEVELOPMENT.md#compare-difficulty). These figures describe one strategy. The playtest goal is for experienced players to win roughly 20–30% of Arcade runs. Check early deaths, final-room visits, campfire choices and victories in human playtests before adding hazards.
 
 ## v1.2 · Variety
 

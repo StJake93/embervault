@@ -19,13 +19,21 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 2. Serve `docs/` as described in [the README](README.md).
 3. Check a narrow portrait screen, landscape phone and laptop. Confirm the action buttons are reachable and there is no sideways scrolling.
 4. Select and cancel a card. Equip a sword, fight, heal, flee and try fleeing again. Reload in the middle of a room.
-5. Verify a loss, a victory, both restart paths, keyboard controls and the sound toggle.
+5. Confirm the blade badges update when you change the sword limit. Take a potion, check other potions turn grey and carry one into the next room.
+6. In Arcade, reload at a campfire. Take one reward, then reload and confirm the same next room appears without a second reward.
+7. Verify a loss, a victory, both restart paths, keyboard controls and the sound toggle. Switch modes and confirm the records stay separate.
+
+## Compare difficulty
+
+Run `node scripts/balance.js 5000` to repeat the [v1.1 comparison](ROADMAP.md#balance-check). The optional argument sets the number of deals per mode. A fixed seed gives both modes the same shuffled deck in each pair.
+
+The planner tries legal moves within the visible room. It values health, equipment, the card left behind and an unused Reforge. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded. Use these results to compare changes alongside human playtests.
 
 ## GitHub Pages
 
 The source lives on `main`. GitHub Pages serves the root of `gh-pages`. Only the contents of `docs/` are published. The empty `.nojekyll` file keeps the assets as ordinary static files.
 
-1. Commit and push the reviewed changes to `main`.
+1. Update the version in `docs/index.html` (including the asset query strings), the in-game credits and the changelog. Commit and push the reviewed changes to `main`.
 2. From that clean checkout, run `sh scripts/publish.sh`. It tests the game, creates a release commit from the exact game directory and pushes it to `gh-pages`. It never force-pushes.
 3. Check [Actions](https://github.com/StJake93/embervault/actions) for a successful Pages deployment. Open [the game](https://stjake93.github.io/embervault/) and verify the first deal, font, backdrop and controls.
 4. To roll back, revert the change on `main`, push the revert and publish again.
