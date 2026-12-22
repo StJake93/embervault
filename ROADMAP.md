@@ -25,13 +25,24 @@ In v1.1.0 the same automated player tried 5,000 shuffled deals in both modes. It
 | Classic | 140 (2.8%) | 2,138 (42.8%) | 384 (7.7%) |
 | Arcade | 17 (0.3%) | 3,583 (71.7%) | 1,436 (28.7%) |
 
-[Repeat the comparison](DEVELOPMENT.md#compare-difficulty). These figures describe one strategy. The playtest goal is for experienced players to win roughly 20–30% of Arcade runs. Check early deaths, final-room visits, campfire choices and victories in human playtests before adding hazards.
+These figures describe one strategy. The playtest goal is for experienced players to win roughly 20–30% of Arcade runs.
 
 ## v1.2 · Variety
 
-- Try one stored potion and single-use items such as a shield, a crystal or a scroll.
-- Add visible traps with an escape route. Preview the penalty before a player commits.
-- Record deepest room, kills, damage blocked, win rate and streaks locally.
+- [x] Give Arcade players one refillable potion pocket and one shield, crystal or scroll per deal.
+- [x] Mark traps before combat. Let players carry, flee or swap the trapped card to avoid damage.
+- [x] Track deepest room, kills, damage blocked, win rate and streaks locally for both modes.
+
+### v1.2 balance check
+
+The updated planner used the same 5,000 deals as the v1.1 test. It could now store potions, use items and weigh trap damage.
+
+| Mode | Lost by room 5 | Reached room 15 | Won |
+| --- | ---: | ---: | ---: |
+| Classic | 140 (2.8%) | 2,138 (42.8%) | 384 (7.7%) |
+| Arcade | 10 (0.2%) | 3,783 (75.7%) | 1,542 (30.8%) |
+
+[Repeat the comparison](DEVELOPMENT.md#compare-difficulty). This is an automated benchmark. For human playtests, check whether players spot traps before attacking, use all three items across deals and remember to drink stored potions. Compare final-room visits and victories before changing the balance again.
 
 ## v2.0 · Characters and equipment
 

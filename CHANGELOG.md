@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Added a refillable pocket for up to 5 HP and one single-use shield, crystal or scroll to each Arcade deal.
+- Marked trapped monsters in five Arcade rooms. Attack previews include the penalty and any shield protection. Leaving, fleeing or swapping the marked card disarms the trap.
+- Added live and historical statistics for both modes. Tap the chart under the cards to see them.
+- Kept Classic gameplay and scoring intact. Existing runs retain their cards, health and score. Detailed records start in v1.2.
+- Added save, combat, item and statistics tests and updated the repeatable balance comparison.
+
 ## 1.1.0
 
 - Added Arcade as the default for new players. Start with a strength 5 sword, earn points for monsters and rooms, and keep earned points on defeat.

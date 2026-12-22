@@ -37,7 +37,7 @@ function plan(state) {
   function search(s,left,moves) {
     if (!left) {
       const carry = s.room.find(Boolean);
-      const score = s.hp + (final ? 0 : weapon(s.sword,s.cap) +
+      const score = s.hp + (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) +
         carryValue(carry,s.hp) + (s.forged ? 0 : 6));
       if (score > grade) { grade = score; best = moves; }
       return;
@@ -53,9 +53,18 @@ function plan(state) {
       steps.push([action,i]);
       search(next,left-1,steps);
     }
+    // Drinking a pocket potion costs no pick. Consider it before the next pick.
+    if (V.pocketHeal(s) > 0) {
+      const next = {...s};
+      V.move(next,'sip');
+      search(next,left,[...moves,['sip']]);
+    }
     s.room.forEach((card,i) => {
       if (!card) return;
-      if (card[0] === 'H') tryMove('drink',i);
+      if (card[0] === 'H') {
+        tryMove('drink',i);
+        if (V.forecast(s,i).store) tryMove('store',i);
+      }
       else if (card[0] === 'D') tryMove('equip',i);
       else {
         tryMove('fist',i);
@@ -65,7 +74,7 @@ function plan(state) {
     });
   }
   search(state,V.left(state),[]);
-  const before = state.hp + weapon(state.sword,state.cap) + (state.forged ? 0 : 6);
+  const before = state.hp + state.pocket * .85 + weapon(state.sword,state.cap) + (state.forged ? 0 : 6);
   if (V.canFlee(state) && grade < before - 7) return [['flee']];
   return best;
 }
@@ -73,7 +82,24 @@ function plan(state) {
 function play(deck,mode) {
   const s = V.fresh(false,deck,mode);
   while (V.active(s)) {
+    // Fixed policies for the three tools. Never inspect the next draw.
+    if (s.item === 'shield' && !s.armed) V.move(s,'shield');
+    if (s.item === 'crystal' && ((s.sword>=8 && (s.cap??14)>=10) || s.hp<=6 || V.floor(s)===15)) {
+      V.move(s,'crystal');
+    }
     const moves = plan(s);
+    if (s.item === 'scroll' && s.deck.length) {
+      const worst = s.room.reduce((idx,c,i) => {
+        const cost = V.forecast(s,i);
+        const prev = V.forecast(s,idx);
+        return (cost?.blade??cost?.fist??0) > (prev?.blade??prev?.fist??0) ? i : idx;
+      },-1);
+      const threat = V.forecast(s,worst);
+      if (worst>=0 && (!moves || ((threat.blade??threat.fist)>=10 && V.floor(s)<12))) {
+        if (!V.move(s,'scroll',worst)) throw Error('Invalid scroll');
+        continue;
+      }
+    }
     if (!moves) break; // No surviving path through the visible cards.
     for (const [action,i] of moves) {
       if (!V.move(s,action,i)) throw Error('Illegal action in plan');

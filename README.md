@@ -6,11 +6,18 @@ A single-player dungeon card game for phones and laptops. Pick three cards, leav
 
 ## Choose a mode
 
-**Arcade** is the default in v1.1. Start with a strength 5 sword, keep your points if you die and choose a campfire reward after rooms 5 and 10.
+**Arcade** is the default in v1.2. Start with a strength 5 sword and a single-use item. Save a potion for later, dodge traps and choose a reward after rooms 5 and 10. You keep your points if you die.
 
 **Classic** keeps the original challenge. Start with bare hands, one Reforge and no campfires. Each mode tracks its own runs, wins and best score.
 
 Tap the mode name below the cards or the circular arrow to change modes. Starting a new run replaces the current one.
+
+## New in v1.2
+
+- Select a heart and tap **Store** to pocket up to 5 HP. Tap the bottle below the cards to drink it later.
+- Tap the shield, crystal or scroll below the cards to see its effect. You get one item per Arcade deal.
+- A red **Trap +3** strip warns of extra damage. Leave that monster for the next room to disarm it.
+- Tap the bar chart beside the score or pick count for your statistics in either mode.
 
 ## First run
 
@@ -18,7 +25,7 @@ Tap a card to see what it will cost. Tap it again to cancel. Try equipping the 7
 
 Crossed swords show which monsters you can hit with your weapon. The potion indicator tells you whether you can still heal this room. Use the book for the rules and the speaker for sound. On a keyboard, use 1 to 4 to select a card, Escape to cancel, and Tab and Enter to choose an action.
 
-The game saves automatically in this browser. Existing v1.0 saves at the same site address open in Classic. A new device, browser or domain starts with a separate save.
+The game saves automatically in this browser. Existing v1.0 saves at the same site address open in Classic. Existing v1.1 saves keep their mode, hand and score. A new device, browser or domain starts with a separate save.
 
 ## Run locally
 

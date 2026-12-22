@@ -36,8 +36,8 @@ test('New players get Arcade. Legacy players keep their Classic run and records.
   const old={...state};delete old.mode;
   const saved=game.restore({state:old,stats,sound:true});
   assert.deepEqual(saved.state,state);
-  assert.deepEqual(saved.stats.classic,stats);
-  assert.deepEqual(saved.stats.arcade,{won:0,runs:0,best:null});
+  assert.deepEqual(saved.stats.classic,{...game.blankRecord(),...stats,deepest:15});
+  assert.deepEqual(saved.stats.arcade,game.blankRecord());
   assert.equal(saved.sound,true);
   assert.deepEqual(game.restore(saved),saved);
 });
