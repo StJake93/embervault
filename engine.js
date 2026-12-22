@@ -13,6 +13,19 @@ const Vault = (() => {
   const floor = s => Math.min(15,1+Math.floor((s.cleared-s.took)/3));
   const canHit = (s,card) => !!s.sword && monster(card) && (s.cap===null || val(card)<=s.cap);
 
+  const items = ['shield','crystal','scroll'];
+  const traps = [3,6,9,12,14];
+  const trapDamage = 3, shieldBlock = 4, pocketMax = 5;
+  const trapped = (s,i) => !!s.trap && s.room[i]===s.trap;
+  const pocketHeal = s => active(s)&&arcade(s)&&!s.drank ? Math.min(maxHP-s.hp,s.pocket) : 0;
+  function dealItem(initial){
+    // Tie the item to the opening card so a retry always gives the same kit.
+    return items[all.indexOf(initial[0])%3];
+  }
+  function supplies(mode,initial){
+    const item=mode==='arcade'?dealItem(initial):null;
+    return {item,armed:false,pocket:0,trap:null,kills:0,blocked:0,recorded:false};
+  }
   function fresh(first = false, repeat = null, mode = 'classic'){
     if(!modes.includes(mode)) throw new Error('Unknown mode');
     let deck;
@@ -27,7 +40,7 @@ const Vault = (() => {
       deck.unshift(...starter);
     }
     const initial = deck.slice();
-    return {mode,initial,room:deck.splice(0,4),deck,hp:maxHP,sword:mode==='arcade'?5:0,
+    return {mode,initial,...supplies(mode,initial),room:deck.splice(0,4),deck,hp:maxHP,sword:mode==='arcade'?5:0,
       cap:null,forged:false,drank:false,skipped:false,cleared:0,took:0,fled:0,
       status:'active',score:mode==='arcade'?0:null,bonus:0,last:null};
   }
@@ -36,13 +49,21 @@ const Vault = (() => {
     if(!c||!active(s))return null;
     const n=val(c);
     if(c[0]==='D')return {equip:n};
-    if(c[0]==='H')return {drink:s.drank?0:Math.min(maxHP-s.hp,n)};
-    return {fist:n,blade:canHit(s,c)?Math.max(0,n-s.sword):null};
+    if(c[0]==='H'){
+      const cost={drink:s.drank?0:Math.min(maxHP-s.hp,n)};
+      if(arcade(s)&&!s.pocket&&s.cleared<43)cost.store=Math.min(pocketMax,n);
+      return cost;
+    }
+    const trap=trapped(s,i)?trapDamage:0;
+    const hit=damage=>Math.max(0,damage+trap-(s.armed?shieldBlock:0));
+    return {fist:hit(n),blade:canHit(s,c)?hit(Math.max(0,n-s.sword)):null};
   }
   function advance(s){
     // The survivor stays in its original position. Only empty slots refill.
     for(let i=0;i<4 && s.deck.length;i++)if(!s.room[i])s.room[i]=s.deck.shift();
     s.drank=false;s.skipped=false;s.took=0;s.status='active';
+    // Traps belong to the room. A carried card loses its old trap.
+    s.trap=arcade(s)&&traps.includes(floor(s)) ? s.room.find(c=>c&&monster(c))||null : null;
   }
   function rewards(s){
     if(!arcade(s)||s.status!=='camp')return null;
@@ -62,20 +83,48 @@ const Vault = (() => {
     if(action==='flee'){
       if(!canFlee(s))return false;
       s.deck.push(...s.room);
-      s.room=s.deck.splice(0,4);s.skipped=true;s.fled++;
+      s.room=s.deck.splice(0,4);s.skipped=true;s.fled++;s.trap=null;
       return true;
     }
     if(action==='forge'){
       if(!canForge(s))return false;
       s.cap=null;s.forged=true;return true;
     }
+    if(action==='sip'){
+      const amount=pocketHeal(s);
+      if(!amount)return false;
+      s.hp+=amount;s.pocket=0;s.drank=true;
+      return true;
+    }
+    if(action==='shield' && s.item==='shield'){
+      s.armed=!s.armed;
+      return true;
+    }
+    if(action==='crystal' && s.item==='crystal'){
+      s.sword+=2;s.item=null;
+      return true;
+    }
+    if(action==='scroll' && s.item==='scroll'){
+      if(!Number.isInteger(i)||!s.room[i]||!s.deck.length)return false;
+      if(trapped(s,i))s.trap=null;
+      s.deck.push(s.room[i]);s.room[i]=s.deck.shift();s.item=null;
+      return true;
+    }
+    if(!Number.isInteger(i))return false;
     const cost=forecast(s,i);
     if(!cost || !Object.hasOwn(cost,action) || cost[action]===null)return false;
     const c=s.room[i], n=val(c);
     if(action==='equip'){s.sword=n;s.cap=null}
+    if(action==='store')s.pocket=cost.store;
     if(action==='drink'){s.hp+=cost.drink;s.drank=true}
     if(action==='fist'||action==='blade'){
+      const raw=n+(trapped(s,i)?trapDamage:0);
+      const incoming=raw-(action==='blade'?Math.min(s.sword,n):0);
+      s.blocked+=raw-cost[action];
+      if(s.armed&&incoming>0){s.armed=false;s.item=null}
+      if(trapped(s,i))s.trap=null;
       s.hp=Math.max(0,s.hp-cost[action]);
+      if(s.hp)s.kills++;
       if(action==='blade')s.cap=n;
     }
     s.room[i]=null;s.cleared++;s.took++;s.last=c;
@@ -108,7 +157,14 @@ const Vault = (() => {
     if(s.room.length!==4||rem.length+s.cleared!==44||!rem.every(c=>all.includes(c))||new Set(rem).size!==rem.length)return false;
     if(!integer(s.hp,0,20)||!integer(s.cleared,0,44)||!integer(s.took,0,3)||s.took>s.cleared||
        (s.cleared-s.took)%3!==0||s.room.filter(Boolean).length!==Math.min(4,44-s.cleared+s.took)-s.took)return false;
-    if(!(s.sword===0&&!arcade(s))&&!integer(s.sword,2,arcade(s)?12:10))return false;
+    if(!integer(s.kills,0,26)||!integer(s.blocked,0,208+traps.length*trapDamage)||
+       ![s.recorded,s.armed].every(v=>typeof v==='boolean'))return false;
+    if(s.recorded&&!['won','lost'].includes(s.status))return false;
+    if((s.item!==null&&!items.includes(s.item))||(s.armed&&s.item!=='shield'))return false;
+    if(s.pocket!==0&&!integer(s.pocket,2,pocketMax))return false;
+    if(s.trap!==null&&(!traps.includes(floor(s))||s.skipped||!s.room.includes(s.trap)||!monster(s.trap)))return false;
+    if(!arcade(s)&&(s.item||s.pocket||s.trap))return false;
+    if(!(s.sword===0&&!arcade(s))&&!integer(s.sword,2,arcade(s)?14:10))return false;
     if(s.cap!==null&&(!s.sword||!integer(s.cap,2,14)))return false;
     if(![s.drank,s.forged,s.skipped].every(v=>typeof v==='boolean')||!integer(s.fled,0,14)||!integer(s.bonus,0,200))return false;
     if(arcade(s)?!integer(s.score,0,3030):s.score!==null&&!integer(s.score,-208,30))return false;
@@ -117,18 +173,48 @@ const Vault = (() => {
     if(s.status==='won')return s.hp>0&&s.cleared===44&&s.score!==null;
     return active(s)&&s.hp>0&&s.took<=2&&left(s)>0;
   }
-  function emptyRecords(){return {classic:{won:0,runs:0,best:null},arcade:{won:0,runs:0,best:null}}}
+  function blankRecord(){
+    return {won:0,runs:0,best:null,deepest:0,kills:0,blocked:0,streak:0,longest:0};
+  }
+  function recordRun(stats,s){
+    if(s.recorded||!['won','lost'].includes(s.status))return false;
+    const r=stats[s.mode];
+    r.runs++;
+    if(s.status==='won'){r.won++;r.streak++}else r.streak=0;
+    r.longest=Math.max(r.longest,r.streak);
+    r.best=r.best===null?s.score:Math.max(s.score,r.best);
+    r.deepest=Math.max(r.deepest,floor(s));
+    r.kills+=s.kills;r.blocked+=s.blocked;
+    s.recorded=true;
+    return true;
+  }
   function restore(file){
-    const stats=emptyRecords();
+    const stats={classic:blankRecord(),arcade:blankRecord()};
     // Version 1.0 had a single run and a single set of records, all Classic.
     for(const mode of modes){
       const r=file?.stats?.[mode]??(mode==='classic'?file?.stats:null);
       if(r&&integer(r.runs,0,1e9)&&integer(r.won,0,r.runs)&&(r.best===null||integer(r.best,-208,3030)))
-        stats[mode]={runs:r.runs,won:r.won,best:r.best};
+      {
+        const out=stats[mode];
+        Object.assign(out,{runs:r.runs,won:r.won,best:r.best});
+        for(const [key,max] of Object.entries({deepest:15,kills:26*r.runs,blocked:223*r.runs,streak:r.won,longest:r.won})){
+          if(integer(r[key],0,max))out[key]=r[key];
+        }
+        if(out.won)out.deepest=15;
+        out.longest=Math.max(out.streak,out.longest);
+      }
     }
     const state={mode:'classic',...file?.state};
+    // Old runs retain their exact hand. Add traps only on future deals.
+    if(!Object.hasOwn(state,'pocket')&&Array.isArray(state.initial)&&Array.isArray(state.deck)&&Array.isArray(state.room)){
+      const remaining=[...state.deck,...state.room].filter(c=>typeof c==='string'&&monster(c)).length;
+      Object.assign(state,supplies(state.mode,state.initial),{
+        recorded:['won','lost'].includes(state.status),
+        kills:Math.max(0,26-remaining-(state.status==='lost'?1:0))
+      });
+    }
     return {state:valid(state)?state:fresh(true,null,'arcade'),stats,sound:file?.sound===true};
   }
-  return {fresh,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore};
+  return {fresh,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,dealItem,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

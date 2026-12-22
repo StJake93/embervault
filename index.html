@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a20">
-<meta name="version" content="1.1.0">
+<meta name="version" content="1.2.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Embervault · Dungeon Solitaire</title>
 <link rel="preload" href="lantern.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="game.css?v=1.1.0">
+<link rel="stylesheet" href="game.css?v=1.2.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="home.png">
-<script defer src="engine.js?v=1.1.0"></script>
-<script defer src="pixels.js?v=1.1.0"></script>
-<script defer src="play.js?v=1.1.0"></script>
+<script defer src="engine.js?v=1.2.0"></script>
+<script defer src="pixels.js?v=1.2.0"></script>
+<script defer src="play.js?v=1.2.0"></script>
 </head>
 <body>
 <div class="scene"></div>
@@ -33,8 +33,9 @@
  <section id="hand" aria-label="Room cards"></section>
  <section id="ledger" aria-label="Mode and resources">
   <button id="mode" aria-haspopup="dialog"></button>
-  <span id="points"></span>
-  <span id="potion"></span>
+  <button id="points" aria-haspopup="dialog" title="Statistics"></button>
+  <button id="tool" aria-haspopup="dialog"></button>
+  <button id="potion" aria-haspopup="dialog"></button>
  </section>
  <div id="prompt" role="status" aria-live="polite"></div>
  <section id="actions" aria-label="Available moves"></section>
