@@ -3,9 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const V = require('../docs/engine.js');
 
-function start(cards,mode='arcade') {
+function start(cards,mode='arcade',roll=0) {
   const rest=V.fresh().initial.filter(c=>!cards.includes(c)).sort();
-  const s=V.fresh(false,[...cards,...rest],mode);
+  const s=V.fresh(false,[...cards,...rest],mode,null,()=>roll);
   assert.ok(V.valid(s));
   return s;
 }
@@ -18,8 +18,8 @@ function take(s,action,card) {
   assert.ok(V.move(s,action,s.room.indexOf(card)),action+' '+card);
   assert.ok(V.valid(s));
 }
-function roomThree(mode='arcade',first='C4') {
-  const s=start([first,'D8','H6','S12','C3','D10','H4','H8','D6','C5'],mode);
+function roomThree(mode='arcade',first='C4',roll=0) {
+  const s=start([first,'D8','H6','S12','C3','D10','H4','H8','D6','C5'],mode,roll);
   take(s,'equip','D8');take(s,'blade',first);take(s,'drink','H6');
   take(s,'blade','C3');take(s,'equip','D10');take(s,'drink','H4');
   assert.equal(V.floor(s),3);
@@ -93,7 +93,7 @@ test('Shield can be lowered and ignores zero damage. A real block spends it once
   assert.equal(t.hp,15);assert.equal(t.blocked,8);
   assert.equal(t.kills,2);assert.equal(t.item,null);
   assert.equal(V.move(t,'shield'),false);
-  const retry=V.fresh(false,t.initial,t.mode);
+  const retry=V.retry(t);
   assert.equal(retry.item,'shield');
   assert.equal(retry.armed,false);
   assert.equal(retry.kills,0);
@@ -118,7 +118,7 @@ test('A shield absorbs trap damage. A fatal trap earns no kill or points.',()=>{
 });
 
 test('Crystal adds two until replacement and keeps the existing rank limit',()=>{
-  const s=start(['C5','S10','D8','H6']);
+  const s=start(['C5','S10','D8','H6'],'arcade',.5);
   assert.equal(s.item,'crystal');
   take(s,'blade','C5');
   assert.ok(V.move(s,'crystal'));
@@ -133,7 +133,7 @@ test('Crystal adds two until replacement and keeps the existing rank limit',()=>
 });
 
 test('Scroll swaps only the chosen card, disarms it and preserves deck size',()=>{
-  const s=roomThree('arcade','C6');
+  const s=roomThree('arcade','C6',.9);
   const oldDeck=s.deck.slice(),i=s.room.indexOf(s.trap);
   assert.equal(s.item,'scroll');
   assert.equal(V.move(s,'scroll',-1),false);
@@ -147,7 +147,7 @@ test('Scroll swaps only the chosen card, disarms it and preserves deck size',()=
 });
 
 test('No redraw with an empty deck or storage on the final pick',()=>{
-  const s=start(['C6','H7']);
+  const s=start(['C6','H7'],'arcade',.9);
   Object.assign(s,{deck:[],room:['C6','H7',null,null],cleared:42});
   assert.equal(V.move(s,'scroll',0),false);
   take(s,'blade','C6');
@@ -171,7 +171,7 @@ test('Classic never deals supplies or traps and rejects all Arcade moves',()=>{
 
 test('Existing runs keep their hand, score, mode and records without retroactive traps',()=>{
   const state=roomThree(),stats={arcade:{won:1,runs:4,best:2870}};
-  for(const k of ['pocket','item','trap','armed','kills','blocked','recorded'])delete state[k];
+  for(const k of ['pocket','item','itemCycle','trap','armed','kills','blocked','recorded'])delete state[k];
   const file=V.restore({state,stats});
   for(const key of Object.keys(state))assert.deepEqual(file.state[key],state[key]);
   assert.equal(file.state.kills,2);
@@ -206,5 +206,66 @@ test('Malformed supplies and impossible traps fail save validation',()=>{
   const s=roomThree();
   for(const change of [{trap:'H8'},{trap:'S14'},{pocket:9},{armed:true,item:null},{item:'other'},{kills:27},{blocked:-1},{recorded:true}]){
     assert.equal(V.valid({...s,...change}),false);
+  }
+});
+
+test('The fixed opening hand can give any of the three items',()=>{
+  const draws=[0,.5,.999].map(roll=>V.fresh(true,null,'arcade',null,()=>roll));
+  for(const s of draws)assert.deepEqual(s.room,['C4','D7','S9','H6']);
+  assert.deepEqual(draws.map(s=>s.item),['shield','crystal','scroll']);
+});
+
+test('3,000 new Arcade deals give each item 1,000 times with no consecutive repeats',()=>{
+  let seed=812,state=null,previous;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const totals={shield:0,crystal:0,scroll:0};
+  for(let i=0;i<3000;i++){
+    state=V.fresh(i===0,null,'arcade',state,random);
+    assert.notEqual(state.item,previous);
+    assert.ok(V.valid(state));
+    if(i%3===2)assert.deepEqual([...state.itemCycle].sort(),['crystal','scroll','shield']);
+    totals[state.item]++;
+    previous=state.item;
+    if(i%7===0)state=reload(state);
+    if(i%11===0)state=V.retry(state);
+    if(i%17===0){
+      state=reload(V.fresh(false,null,'classic',state,random));
+      assert.equal(state.item,null);
+    }
+  }
+  assert.deepEqual(totals,{shield:1000,crystal:1000,scroll:1000});
+});
+
+test('Spent items stay spent on reload and refresh on retry without changing the next draw',()=>{
+  for(const roll of [0,.5,.9]){
+    const s=V.fresh(true,null,'arcade',null,()=>roll);
+    const original=s.item;
+    assert.ok(V.move(s,original,0));
+    if(original==='shield')take(s,'fist','S9');
+    assert.equal(s.item,null);
+    const saved=reload(s);
+    const retry=V.retry(saved);
+    assert.equal(retry.item,original);
+    assert.deepEqual(retry.initial,s.initial);
+    assert.deepEqual(retry.itemCycle,s.itemCycle);
+    assert.equal(retry.armed,false);
+    assert.notEqual(V.fresh(false,null,'arcade',retry,()=>roll).item,original);
+  }
+});
+
+test('Migrating 1.2.0 preserves equipped and spent items and prevents a repeat',()=>{
+  for(const [first,original] of [['C4','shield'],['C5','crystal'],['C6','scroll']]){
+    for(const spent of [false,true]){
+      const old=start([first,'S8','D4','H7']);
+      delete old.itemCycle;
+      old.item=spent?null:original;
+      old.armed=old.item==='shield';
+      const s=V.restore({state:old}).state;
+      assert.deepEqual(s.initial,old.initial);
+      assert.equal(s.item,old.item);
+      assert.equal(s.armed,old.armed);
+      assert.equal(V.retry(s).item,original);
+      assert.notEqual(V.fresh(false,null,'arcade',s,()=>0).item,original);
+    }
   }
 });

@@ -15,7 +15,7 @@ Tap the mode name below the cards or the circular arrow to change modes. Startin
 ## New in v1.2
 
 - Select a heart and tap **Store** to pocket up to 5 HP. Tap the bottle below the cards to drink it later.
-- Tap the shield, crystal or scroll below the cards to see its effect. You get one item per Arcade deal.
+- Tap the shield, crystal or scroll below the cards to see its effect. Each shuffled set of three new Arcade runs gives you one of each. Retrying a deal restores its original item.
 - A red **Trap +3** strip warns of extra damage. Leave that monster for the next room to disarm it.
 - Tap the bar chart beside the score or pick count for your statistics in either mode.
 

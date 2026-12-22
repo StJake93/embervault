@@ -25,10 +25,11 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 8. Try a trap with and without the shield. Check the preview against actual HP loss. Carry the monster to disarm it and try swapping it with a scroll on a different deal.
 9. Store a spent potion, reload and drink it in the next room. Check the crystal keeps the rank limit, then replace the sword.
 10. Open statistics. Verify a finished run increments the correct mode once, including after a reload.
+11. From a fresh save, start six Arcade deals. Check that each group of three contains one of each item, with no consecutive repeats. Reload or retry midway and confirm the same item returns.
 
 ## Compare difficulty
 
-Run `node scripts/balance.js 5000` to repeat the [v1.2 comparison](ROADMAP.md#v12-balance-check). The optional argument sets the number of deals per mode. A fixed seed gives both modes the same shuffled deck in each pair.
+Run `node scripts/balance.js 5000` to repeat the [v1.2 comparison](ROADMAP.md#v12-balance-check). The optional argument sets the number of deals per mode. A fixed seed gives both modes the same shuffled deck in each pair. A separate seed controls the Arcade item draw so it cannot change the test decks.
 
 The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong sword or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded. Use these results to compare changes alongside human playtests.
 

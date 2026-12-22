@@ -79,8 +79,13 @@ function plan(state) {
   return best;
 }
 
+// Keep the card shuffle identical across versions and randomise items separately.
+let itemSeed = 901;
+const itemRandom = () => (itemSeed = (Math.imul(itemSeed,1664525)+1013904223) >>> 0) / 4294967296;
+let previousArcade = null;
 function play(deck,mode) {
-  const s = V.fresh(false,deck,mode);
+  const s = V.fresh(false,deck,mode,mode==='arcade'?previousArcade:null,itemRandom);
+  if (mode==='arcade') previousArcade = s;
   while (V.active(s)) {
     // Fixed policies for the three tools. Never inspect the next draw.
     if (s.item === 'shield' && !s.armed) V.move(s,'shield');

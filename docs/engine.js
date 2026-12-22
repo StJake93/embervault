@@ -18,31 +18,38 @@ const Vault = (() => {
   const trapDamage = 3, shieldBlock = 4, pocketMax = 5;
   const trapped = (s,i) => !!s.trap && s.room[i]===s.trap;
   const pocketHeal = s => active(s)&&arcade(s)&&!s.drank ? Math.min(maxHP-s.hp,s.pocket) : 0;
-  function dealItem(initial){
-    // Tie the item to the opening card so a retry always gives the same kit.
-    return items[all.indexOf(initial[0])%3];
+  // Remember this cycle's draws, including the current item after it is spent.
+  // At the boundary, exclude the last draw for the first pick of the next cycle.
+  function drawItem(cycle,random){
+    const seen=cycle.length===items.length?[]:cycle;
+    const pool=items.filter(item=>!seen.includes(item)&&item!==cycle.at(-1));
+    return [...seen,pool[Math.floor(random()*pool.length)]];
   }
-  function supplies(mode,initial){
-    const item=mode==='arcade'?dealItem(initial):null;
-    return {item,armed:false,pocket:0,trap:null,kills:0,blocked:0,recorded:false};
+  function supplies(mode,itemCycle){
+    const item=mode==='arcade'?itemCycle.at(-1):null;
+    return {itemCycle,item,armed:false,pocket:0,trap:null,kills:0,blocked:0,recorded:false};
   }
-  function fresh(first = false, repeat = null, mode = 'classic'){
-    if(!modes.includes(mode)) throw new Error('Unknown mode');
-    let deck;
-    if (repeat) deck = repeat.slice();
-    else {
-      const starter = first ? ['C4','D7','S9','H6'] : [];
-      deck = all.filter(c=>!starter.includes(c));
-      for(let i=deck.length-1;i>0;i--){
-        const j = Math.floor(Math.random()*(i+1));
-        [deck[i],deck[j]]=[deck[j],deck[i]];
-      }
-      deck.unshift(...starter);
-    }
-    const initial = deck.slice();
-    return {mode,initial,...supplies(mode,initial),room:deck.splice(0,4),deck,hp:maxHP,sword:mode==='arcade'?5:0,
+  function start(cards,mode,cycle){
+    const deck=cards.slice();
+    return {mode,initial:cards.slice(),...supplies(mode,cycle.slice()),room:deck.splice(0,4),deck,hp:maxHP,sword:mode==='arcade'?5:0,
       cap:null,forged:false,drank:false,skipped:false,cleared:0,took:0,fled:0,
       status:'active',score:mode==='arcade'?0:null,bonus:0,last:null};
+  }
+  function retry(s){
+    return start(s.initial,s.mode,s.itemCycle);
+  }
+  function fresh(first=false,ordered=null,mode='classic',previous=null,random=Math.random){
+    if(!modes.includes(mode))throw new Error('Unknown mode');
+    const cycle=previous?.itemCycle??[];
+    const next=mode==='arcade'?drawItem(cycle,random):cycle;
+    if(ordered)return start(ordered,mode,next);
+    const starter=first?['C4','D7','S9','H6']:[];
+    const deck=all.filter(c=>!starter.includes(c));
+    for(let i=deck.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [deck[i],deck[j]]=[deck[j],deck[i]];
+    }
+    return start(starter.concat(deck),mode,next);
   }
   function forecast(s,i){
     const c=s.room[i];
@@ -160,7 +167,10 @@ const Vault = (() => {
     if(!integer(s.kills,0,26)||!integer(s.blocked,0,208+traps.length*trapDamage)||
        ![s.recorded,s.armed].every(v=>typeof v==='boolean'))return false;
     if(s.recorded&&!['won','lost'].includes(s.status))return false;
-    if((s.item!==null&&!items.includes(s.item))||(s.armed&&s.item!=='shield'))return false;
+    const cycle=s.itemCycle;
+    if(!Array.isArray(cycle)||cycle.length>items.length||new Set(cycle).size!==cycle.length||
+       !cycle.every(item=>items.includes(item))||(arcade(s)&&!cycle.length))return false;
+    if((s.item!==null&&s.item!==cycle.at(-1))||(s.armed&&s.item!=='shield'))return false;
     if(s.pocket!==0&&!integer(s.pocket,2,pocketMax))return false;
     if(s.trap!==null&&(!traps.includes(floor(s))||s.skipped||!s.room.includes(s.trap)||!monster(s.trap)))return false;
     if(!arcade(s)&&(s.item||s.pocket||s.trap))return false;
@@ -208,13 +218,18 @@ const Vault = (() => {
     // Old runs retain their exact hand. Add traps only on future deals.
     if(!Object.hasOwn(state,'pocket')&&Array.isArray(state.initial)&&Array.isArray(state.deck)&&Array.isArray(state.room)){
       const remaining=[...state.deck,...state.room].filter(c=>typeof c==='string'&&monster(c)).length;
-      Object.assign(state,supplies(state.mode,state.initial),{
+      Object.assign(state,supplies(state.mode,arcade(state)?drawItem([],Math.random):[]),{
         recorded:['won','lost'].includes(state.status),
         kills:Math.max(0,26-remaining-(state.status==='lost'?1:0))
       });
     }
+    // Only 1.2.0 saves need the old card rule, to identify an already spent item.
+    if(!Object.hasOwn(state,'itemCycle')&&Array.isArray(state.initial)){
+      const original=state.item??items[all.indexOf(state.initial[0])%items.length];
+      state.itemCycle=arcade(state)?[original]:[];
+    }
     return {state:valid(state)?state:fresh(true,null,'arcade'),stats,sound:file?.sound===true};
   }
-  return {fresh,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,dealItem,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
+  return {fresh,retry,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

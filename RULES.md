@@ -37,7 +37,9 @@ Tap the bottle to drink. This uses the room's one drink and costs no pick. You c
 
 ## Arcade items
 
-You get one of these items with each deal. Tap its button below the cards to see the effect. Each item works once and costs no pick. A retry gives you the same item.
+Each set of three new Arcade runs gives you a shield, a crystal and a scroll in shuffled order. You never get the same item on consecutive new deals, even between sets. The first hand can give you any of the three.
+
+Tap the item below the cards to see its effect. Each item works once and costs no pick. **Retry this deal** restores the original item. Retrying, reloading and playing Classic leave your place in the draw unchanged.
 
 | Item | Effect |
 | --- | --- |

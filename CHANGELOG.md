@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed the opening hand always awarding a shield. Arcade now draws items separately from the cards.
+- Each shuffled set of three new Arcade runs includes a shield, a crystal and a scroll. Consecutive new runs always have different items.
+- Reloading, retrying a deal or playing Classic keeps your place in the draw. Existing runs retain their original item and whether it was used.
+
 ## 1.2.0
 
 - Added a refillable pocket for up to 5 HP and one single-use shield, crystal or scroll to each Arcade deal.

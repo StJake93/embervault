@@ -120,7 +120,7 @@ test('The final room awards points once, including the escape bonus',()=>{
   assert.equal(s.score,3030);
   assert.equal(game.move(s,'drink',1),false);
   assert.ok(game.valid(s));
-  const retry=game.fresh(false,s.initial,s.mode);
+  const retry=game.retry(s);
   assert.deepEqual(retry.initial,s.initial);
   assert.equal(retry.score,0);
   assert.equal(retry.sword,5);
@@ -136,7 +136,7 @@ test('1,000 shuffled Arcade games respect score, card counts, saves and both cam
       const j=Math.floor(random()*(i+1));
       [deck[i],deck[j]]=[deck[j],deck[i]];
     }
-    const s=game.fresh(false,deck,'arcade');
+    const s=game.fresh(false,deck,'arcade',null,()=>trial%3/3);
     const visited=[];
     let expected=0,moves=0;
     while(s.status==='camp'||game.active(s)){

@@ -73,7 +73,7 @@ for(let game=0;game<3000;game++){
   if(game%7===0)[priority,action,i]=options[Math.floor(Math.random()*options.length)];
   a.ok(!seen.has(s.room[i]));seen.add(s.room[i]);a.ok(V.move(s,action,i));turns++;
  }
- a.ok(V.valid(s));a.deepEqual(V.fresh(false,s.initial).initial,s.initial);
+ a.ok(V.valid(s));a.deepEqual(V.retry(s).initial,s.initial);
  if(s.status==='won'){wins++;a.equal(seen.size,44);a.ok(s.score>0&&s.score<=30)}
  else {a.ok(s.score<=0);losses++}
 }

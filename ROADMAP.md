@@ -35,12 +35,13 @@ These figures describe one strategy. The playtest goal is for experienced player
 
 ### v1.2 balance check
 
-The updated planner used the same 5,000 deals as the v1.1 test. It could now store potions, use items and weigh trap damage.
+The planner used the same 5,000 deals as the v1.1 test. The v1.2.1 Arcade results use the new shuffled item draw. It could now store potions, use items and weigh trap damage.
 
 | Mode | Lost by room 5 | Reached room 15 | Won |
 | --- | ---: | ---: | ---: |
 | Classic | 140 (2.8%) | 2,138 (42.8%) | 384 (7.7%) |
-| Arcade | 10 (0.2%) | 3,783 (75.7%) | 1,542 (30.8%) |
+| Arcade v1.2.0 | 10 (0.2%) | 3,783 (75.7%) | 1,542 (30.8%) |
+| Arcade v1.2.1 | 12 (0.2%) | 3,753 (75.1%) | 1,497 (29.9%) |
 
 [Repeat the comparison](DEVELOPMENT.md#compare-difficulty). This is an automated benchmark. For human playtests, check whether players spot traps before attacking, use all three items across deals and remember to drink stored potions. Compare final-room visits and victories before changing the balance again.
 

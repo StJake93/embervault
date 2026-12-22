@@ -65,7 +65,7 @@
   $('points').setAttribute('aria-label','Statistics, '+points+(score?' points':' picks'));
   $('ledger').classList.toggle('classic',!V.arcade(s));
   const item=s.armed?'Armed':itemNames[s.item]||'Used';
-  $('tool').innerHTML=icon(s.item||V.dealItem(s.initial))+'<span>'+item+'</span>';
+  $('tool').innerHTML=V.arcade(s)?icon(s.itemCycle.at(-1))+'<span>'+item+'</span>':'';
   $('tool').setAttribute('aria-label',s.item?itemNames[s.item]+(s.armed?' armed':''):'Item used');
   $('tool').title=itemNames[s.item]||'Item used';
   $('tool').className=s.armed?'armed':s.item?'':'spent';
@@ -222,14 +222,14 @@
    return '<p>Clear 15 rooms with at least 1 HP. Tap a card to preview it. Tap again to put it back.</p>'+
    details('Arcade and Classic','<p>Arcade starts with a strength 5 sword. After rooms 5 and 10 choose up to 5 HP, a fresh Reforge charge or +1 strength for your current sword. A charge does not stack. A stronger sword keeps its current limit and loses its upgrade when replaced.</p><p>Classic starts unarmed, with no campfires. Tap the mode name or the circular arrow to start a different run. Each mode has its own records.</p>')+
    details('Pocket potion','<p>In Arcade, select a potion and tap Store to keep up to 5 HP in your pocket. Storing costs one pick and works even on a grey potion. Tap the bottle below the cards to drink from your pocket without using a pick. You can only drink once per room, from either source. You can refill an empty pocket.</p>')+
-   details('Single-use items','<p>Arcade deals include one item. Tap its icon below the cards to use it without spending a pick. Retrying a deal gives you the same item.</p><p>The shield blocks up to 4 damage on the next hit that hurts. The crystal adds 2 to your sword strength until you replace it. The scroll swaps a chosen card with the top of the deck and sends the old card to the bottom.</p>')+
+   details('Single-use items','<p>New Arcade runs give you each item once per shuffled set of three. Tap the item below the cards to use it without spending a pick. Choose <strong>Retry this deal</strong> to replay the same cards with the same item.</p><p>The shield blocks up to 4 damage on the next hit that hurts. The crystal adds 2 to your sword strength until you replace it. The scroll swaps a chosen card with the top of the deck and sends the old card to the bottom.</p>')+
    details('Traps','<p>In Arcade rooms 3, 6, 9, 12 and 14, the first monster in reading order carries a trap. A trap adds 3 damage after sword protection. The attack buttons include this penalty and any shield block.</p><p>Leave the marked card for the next room, flee or swap it with a scroll to disarm the trap. A room with no monsters has no trap.</p>')+
    details('Rooms and fleeing','<p>Start with 20 HP. Take three of four cards in any order. The one left stays in place for the next room. The bar shows your progress through 15 rooms.</p><p>Flee before taking a card to send all four to the bottom of the deck. You stay on the same room number and must face the next deal. You cannot flee the last room. Clear both final cards to win.</p>')+
    details('Monsters and combat','<p>Spades ♠ and clubs ♣ are monsters. Crossed swords mean your weapon can hit. A broken blade means it cannot. Jacks deal 11 damage, queens 12, kings 13 and aces 14.</p><p>Bare hands cost the full amount and preserve your sword limit. With a sword, lose only the damage above its strength. Either way, one attack resolves the card. At 0 HP the run ends.</p>')+
    details('Swords and Reforge','<p>Each diamond ♦ replaces your sword and resets its limit. A 7 sword against a 9 costs 2 HP. It can then hit monsters of 9 or lower. Use it against a 4 and the limit falls to 4, even though you took no damage.</p><p>Use a Reforge charge to lift that limit without changing your sword’s strength. You start with one charge in each mode. It is usable when the limit is below 14.</p>')+
    details('Potions','<p>Hearts ♥ heal up to 20 HP. Only the first potion you drink each room works, even if you are at full health. Grey potions marked Spent still count as picks and give no health. Leave one for the next room or store it in Arcade.</p>')+
    details('Deck and score','<p>The 44 cards are all 26 black cards and the 2 to 10 of both red suits. The first run opens with a fixed hand, then a shuffled deck. New runs shuffle all 44.</p><p>In Arcade, earn 10 points per monster rank defeated, 50 per room cleared and 10 for each HP left on escape. A fatal attack earns nothing. Your earned points stay on defeat.</p><p>In Classic, win and score your remaining health. Finish on a potion at 20 HP and also score its full value. The highest score is 30. Lose and your score is zero minus the strength of all monsters left in the room and deck.</p>')+
-   details('Controls and credits','<p>Use keys 1 to 4 to select a card. Escape cancels. Tab and Enter also work. Tap the chart by the score or pick count to open statistics. The speaker toggles sound, the book opens this guide and the circular arrow opens the mode picker.</p><p>'+(local?'Your run and records save automatically in this browser.':'Browser storage is unavailable. Keep this tab open to retain your run.')+'</p><p>Embervault is an original dungeon solitaire game inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" rel="noopener noreferrer" target="_blank">Scoundrel by Zach Gage and Kurt Bieg (2011)</a>. Version 1.2.0.</p>')+
+   details('Controls and credits','<p>Use keys 1 to 4 to select a card. Escape cancels. Tab and Enter also work. Tap the chart by the score or pick count to open statistics. The speaker toggles sound, the book opens this guide and the circular arrow opens the mode picker.</p><p>'+(local?'Your run and records save automatically in this browser.':'Browser storage is unavailable. Keep this tab open to retain your run.')+'</p><p>Embervault is an original dungeon solitaire game inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" rel="noopener noreferrer" target="_blank">Scoundrel by Zach Gage and Kurt Bieg (2011)</a>. Version 1.2.1.</p>')+
    button('close','Back to game','','gold');
  }
  function usePanel(pic,description,action='',label=''){
@@ -246,7 +246,7 @@
  }
  function tool(){
    const s=state;
-   if(!s.item)return usePanel(V.dealItem(s.initial),'You used your item. Each Arcade deal comes with one shield, crystal or scroll.');
+   if(!s.item)return usePanel(s.itemCycle.at(-1),'You used your item. Each Arcade deal comes with one shield, crystal or scroll.');
    if(s.item==='shield')return usePanel('shield',s.armed?'Your shield will block up to 4 damage on the next hit that hurts. Lower it to save it for later.':'Block up to 4 damage on the next hit that hurts, including traps. A harmless hit keeps the shield ready. Single use, no pick.','shield',s.armed?'Lower shield':'Arm shield');
    if(s.item==='crystal')return usePanel('crystal','Raise sword strength from '+s.sword+' to '+(s.sword+2)+' until you replace it. The rank limit stays the same. Single use, no pick.','crystal','Power up');
    if(!s.deck.length||!V.active(s))return usePanel('scroll','The scroll needs a card in the deck. The deck is empty or the run has ended.');
@@ -365,8 +365,7 @@
    if(['shield','scroll','crystal','sip'].includes(action)){commit(action);return}
    if(action==='confirm'&&modalPage==='forge')commit('forge');
    if(action==='fresh'||action==='repeat'){
-     const retry=action==='repeat';
-     state=V.fresh(false,retry?state.initial:null,retry?state.mode:selectedMode);
+     state=action==='repeat'?V.retry(state):V.fresh(false,null,selectedMode,state);
      chosen=-1;guardUntil=performance.now()+325;
      $('live').textContent=modeName(state.mode)+' run, 20 HP.';
      tone('new');render();
