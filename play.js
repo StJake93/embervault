@@ -4,12 +4,11 @@
  const rank=n=>[0,1,2,3,4,5,6,7,8,9,10,'J','Q','K','A'][n];
  const suits={S:'spades',C:'clubs',D:'diamonds',H:'hearts'};
  const key='embervault.run.v1';
- let state,stats={won:0,runs:0,best:null},sound=false,local=true;
- try{
-  const file=JSON.parse(localStorage.getItem(key));
-  if(file && V.valid(file.state)){state=file.state;stats=file.stats;sound=file.sound}
- }catch{local=false}
- if(!state)state=V.fresh(true);
+ const modeName=mode=>mode==='arcade'?'Arcade':'Classic';
+ let file,local=true;
+ try{file=JSON.parse(localStorage.getItem(key))}catch{local=false}
+ let {state,stats,sound}=V.restore(file);
+ let selectedMode=state.mode;
  function save(){
    try{localStorage.setItem(key,JSON.stringify({state,stats,sound}))}catch{local=false}
  }
@@ -20,7 +19,7 @@
   try{
     if(!context)context=new (window.AudioContext||window.webkitAudioContext)();
     if(context.state==='suspended')context.resume().catch(()=>{});
-    const seq={pick:[520],back:[330],drink:[523,659,784,1047],equip:[370,740],fist:[154,82],blade:[698,247,165],flee:[440,370,294],forge:[261,784,1046,1568],lost:[330,277,247,165],won:[523,659,784,1047,1319]}[event]||[392,523];
+    const seq={camp:[330,494,659,784],pick:[520],back:[330],drink:[523,659,784,1047],equip:[370,740],fist:[154,82],blade:[698,247,165],flee:[440,370,294],forge:[261,784,1046,1568],lost:[330,277,247,165],won:[523,659,784,1047,1319]}[event]||[392,523];
     seq.forEach((f,i)=>{
       const osc=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*(event==='lost'?.15:.068);
       osc.type=event==='fist'||event==='blade'?'sawtooth':'square';osc.frequency.value=f;
@@ -39,7 +38,7 @@
  }
  $('audio').onclick=()=>{sound=!sound;volume();tone('pick');save()};
  $('guide').onclick=()=>open('guide');
- $('restart').onclick=()=>open('restart');
+ $('restart').onclick=$('mode').onclick=()=>open('restart');
  const motes=Array.from({length:38},()=>{
      const w=1+Math.floor(Math.random()*3);
      return '<i style="left:'+Math.random()*99+'%;width:'+w+'px;height:'+w+'px;animation-duration:'+(Math.random()*9+4)+'s;animation-delay:-'+Math.random()*10+'s"></i>';
@@ -48,26 +47,42 @@
  function hud(){
   const s=state;
   $('life').innerHTML=icon('heart')+'<div class="hp"><div class="numbers">'+s.hp+'<small> / 20 HP</small></div><div class="healthbar" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(2*i+2<=s.hp?'full':2*i+1===s.hp?'half':'')+'"></i>').join('')+'</div></div>';
-  const dots=V.floor(s)===15?2:3;
-  $('floor').innerHTML='<span class="room">ROOM '+String(V.floor(s)).padStart(2,'0')+'</span><span class="pips" aria-label="'+s.took+' of '+dots+' cards taken">'+Array.from({length:dots},(_,i)=>'<i class="'+(i<s.took?'on':'')+'"></i>').join('')+'</span>';
+
+  const room=V.floor(s);
+  const complete=room-(s.status==='won'||s.status==='camp'?0:1);
+  $('floor').innerHTML='<span class="room">ROOM '+String(room).padStart(2,'0')+'<small> / 15</small></span>'+
+    '<span class="progress" aria-label="'+complete+' of 15 rooms cleared">'+
+    Array.from({length:15},(_,i)=>'<i class="'+(i<complete?'done':i===room-1?'current':'')+'"></i>').join('')+'</span>';
+  $('mode').textContent=modeName(s.mode);
+  $('mode').setAttribute('aria-label',modeName(s.mode)+' mode. Choose a mode for a new run');
+  $('points').innerHTML=V.arcade(s)?icon('coin')+s.score+' pts':(s.status==='active'?s.took+' / '+(room===15?2:3)+' picks':s.score+' pts');
+  $('potion').innerHTML=icon('potion')+(s.drank?'Used':'Ready');
+  $('potion').classList.toggle('spent',s.drank);
+  $('potion').setAttribute('aria-label',s.drank?'Potion used this room':'Potion available');
   $('stock').innerHTML=icon('deck')+'<div class="numbers">'+s.deck.length+'<small>In deck</small></div>';
  }
  function card(c,i){
   const [name,sprite,pal]=info(c),n=V.val(c),red=!V.monster(c),label=c[0]==='D'?n+' ATK':c[0]==='H'?'+'+n+' HP':n+' DMG';
-  const describe=name+', '+rank(n)+' of '+suits[c[0]]+', '+label;
-  return '<button class="card '+sprite+'-card '+(red?'red':'')+'" aria-label="'+describe+'" aria-pressed="false" data-slot="'+i+'">'+
+  const spent=c[0]==='H'&&state.drank;
+  const able=!red&&V.canHit(state,c);
+  const note=red?(spent?'Potion spent':''):(able?'Sword usable':state.sword?'Above sword limit':'No sword');
+  const badge=red?'':'<span class="match '+(able?'usable':'locked')+'" title="'+note+'">'+icon(able?'crossed':'broken')+'</span>';
+  const describe=name+', '+rank(n)+' of '+suits[c[0]]+', '+(spent?'0 HP':label)+(note?', '+note:'');
+  return '<button class="card '+sprite+'-card '+(red?'red':'')+(spent?' spent':'')+'" aria-label="'+describe+'" aria-pressed="false" data-slot="'+i+'">'+
   '<span class="cut"></span><span class="back"></span><span class="face">'+
-  '<span class="corners">'+rank(n)+icon(c[0],'suit')+'</span><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i>'+
+  '<span class="corners">'+rank(n)+icon(c[0],'suit')+'</span>'+badge+'<i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i>'+
   '<span class="art">'+icon(sprite,sprite,pal)+'</span><span class="rule"></span>'+
-  '<span class="identity"><b>'+name+'</b><small>'+label+'</small></span></span></button>';
+  '<span class="identity"><b>'+name+'</b><small>'+(spent?'Spent':label)+'</small></span></span></button>';
  }
  function hand(){
    if(!$('hand').children.length)$('hand').innerHTML='<div class="slot"></div>'.repeat(4);
    state.room.forEach((c,i)=>{
     const el=$('hand').children[i];
-    if(el.dataset.card!==String(c)){
-      el.dataset.card=String(c);el.innerHTML=c?card(c,i):'';
-      if(c){const b=el.firstElementChild;b.classList.add('dealt');b.style.animationDelay=i*30+'ms';b.onanimationend=()=>{b.classList.remove('dealt');b.style.animationDelay=''};}
+    const changed=el.dataset.card!==String(c);
+    const marker=c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':'');
+    if(changed||el.dataset.marker!==String(marker)){
+      el.dataset.card=String(c);el.dataset.marker=String(marker);el.innerHTML=c?card(c,i):'';
+      if(c&&changed){const b=el.firstElementChild;b.classList.add('dealt');b.style.animationDelay=i*30+'ms';b.onanimationend=()=>{b.classList.remove('dealt');b.style.animationDelay=''};}
     }
     if(c){
       el.firstElementChild.classList.toggle('picked',chosen===i);
@@ -91,7 +106,10 @@
   clearTimeout(timer);
   const s=state,c=s.room[chosen],n=c?V.val(c):0,opts=V.forecast(s,chosen);
   let output=gear(),line='';
-  if(!V.active(s)){
+  if(s.status==='camp'){
+   line='Choose a campfire reward.';
+   output+=button('camp','Campfire','fire','gold');
+  }else if(!V.active(s)){
    line=s.status==='won'?'The vault is clear.':'Your journey ends here.';
    output+=button('end','Score')+button('new','New run','restart','gold');
   } else if(!c){
@@ -101,7 +119,7 @@
         button('flee','Flee room','boot',V.canFlee(s)?'':'dim');
   } else if(c[0]==='H'){
     line=s.drank?'Potion already used. This one gives <em>0 HP</em>.':opts.drink?'Heal to <em class="gain">'+(s.hp+opts.drink)+' / 20 HP</em>.':'Full health. This spends your potion.';
-    if(s.cleared===43 && s.hp+opts.drink===20)line='Finish on <em>20 HP</em> and earn <em>+'+n+' points</em>.';
+    if(!V.arcade(s)&&s.cleared===43 && s.hp+opts.drink===20)line='Finish on <em>20 HP</em> and earn <em>+'+n+' points</em>.';
     output+=button('cancel','Cancel')+button('drink',s.drank?'Discard':'Drink','potion','gold',s.drank?'0 HP':'+'+opts.drink+' HP');
   } else if(c[0]==='D'){
     line=s.sword?'Replace your '+s.sword+' sword. Reset the limit.':'This sword blocks up to <em>'+n+' damage</em>.';
@@ -134,6 +152,7 @@
  function act(action){
    if((action==='flee'||action==='forge') && performance.now()<guardUntil)return;
    if(action==='cancel'){choose(chosen);return}
+   if(action==='camp'){open('camp');return}
    if(action==='end'){open('end');return}
    if(action==='new'){open('restart');return}
    if(action==='forge'){open('forge');return}
@@ -143,7 +162,7 @@
    commit(action);
  }
  function commit(action){
-  const before=state.hp,prev=V.floor(state),old=state.room[chosen];
+  const before=state.hp,prev=V.floor(state),old=state.room[chosen],oldScore=state.score;
   if(!V.move(state,action,chosen))return;
   if(action!=='forge'){chosen=-1;guardUntil=performance.now()+325}
   let msg;
@@ -154,9 +173,14 @@
   if(action==='drink')msg=delta?'<em class="gain">+'+delta+' HP</em>. Potion used.':'Potion spent. No health gained.';
   if(action==='fist'||action==='blade')msg=info(old)[0]+' slain. '+(delta?'<em class="ouch">−'+(-delta)+' HP</em>.':'<em class="gain">No damage.</em>');
   if(prev!==V.floor(state))msg=state.deck.length?'Room '+V.floor(state)+'. Choose <em>3 cards</em>.':'Final room! Resolve <em>both cards</em>.';
+  if(V.arcade(state)&&state.score>oldScore&&state.status==='active'){
+    msg='<em>+'+(state.score-oldScore)+' pts</em> · '+(prev!==V.floor(state)?'Room '+V.floor(state):delta?'Lost '+(-delta)+' HP':'No damage');
+  }
+  if(state.status==='camp'){render();tone('camp');open('camp');return}
   if(!V.active(state)){
-    stats.runs++;if(state.status==='won')stats.won++;
-    stats.best=stats.best===null?state.score:Math.max(state.score,stats.best);
+    const r=stats[state.mode];
+    r.runs++;if(state.status==='won')r.won++;
+    r.best=r.best===null?state.score:Math.max(state.score,r.best);
     msg='';tone(state.status);
   }else tone(action);
   render(msg);
@@ -168,22 +192,54 @@
  function details(title,content){return '<details><summary>'+title+'</summary>'+content+'</details>'}
  function rules(){
    return '<p>Clear 15 rooms with at least 1 HP. Tap a card to preview it. Tap again to put it back.</p>'+
-   details('Rooms and fleeing','<p>Start with 20 HP. Take three of four cards in any order. The one left stays in place for the next room. The diamonds under the room number show your progress.</p><p>Flee before taking a card to send all four to the bottom of the deck. You stay on the same room number and must face the next deal. You cannot flee the last room. Clear both final cards to win.</p>')+
-   details('Monsters and combat','<p>Spades ♠ and clubs ♣ are monsters. Jacks deal 11 damage, queens 12, kings 13 and aces 14.</p><p>Bare hands cost the full amount and preserve your sword limit. With a sword, lose only the damage above its strength. Either way, one attack resolves the card. At 0 HP the run ends.</p>')+
-   details('Swords and Reforge','<p>Each diamond ♦ replaces your sword and resets its limit. A 7 sword against a 9 costs 2 HP. It can then hit monsters of 9 or lower. Use it against a 4 and the limit falls to 4, even though you took no damage.</p><p>Reforge once per run to lift that limit without changing your sword’s strength. It becomes available after your sword has a limit below 14.</p>')+
-   details('Potions','<p>Hearts ♥ heal up to 20 HP. Only the first potion you take each room works, even if you are at full health. Further potions count as picks but give no health.</p>')+
-   details('Deck and score','<p>The 44 cards are all 26 black cards and the 2 to 10 of both red suits. The first run opens with a fixed hand, then a shuffled deck. New runs shuffle all 44.</p><p>Win and score your remaining health. Finish on a potion at 20 HP and also score its full value. The highest score is 30. Lose and your score is zero minus the strength of all monsters left in the room and deck.</p>')+
-   details('Controls and credits','<p>Use keys 1 to 4 to select a card. Escape cancels. Tab and Enter also work. The speaker toggles sound, the book opens this guide and the circular arrow starts a new run.</p><p>'+(local?'Your run and records save automatically in this browser.':'Browser storage is unavailable. Keep this tab open to retain your run.')+'</p><p>Embervault is an original dungeon solitaire game inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" rel="noopener noreferrer" target="_blank">Scoundrel by Zach Gage and Kurt Bieg (2011)</a>. Reforge is unique to this version.</p>')+
+   details('Arcade and Classic','<p>Arcade starts with a strength 5 sword. After rooms 5 and 10 choose up to 5 HP, a fresh Reforge charge or +1 strength for your current sword. A charge does not stack. A stronger sword keeps its current limit and loses its upgrade when replaced.</p><p>Classic starts unarmed, with no campfires. Tap the mode name or the circular arrow to start a different run. Each mode has its own records.</p>')+
+   details('Rooms and fleeing','<p>Start with 20 HP. Take three of four cards in any order. The one left stays in place for the next room. The bar shows your progress through 15 rooms.</p><p>Flee before taking a card to send all four to the bottom of the deck. You stay on the same room number and must face the next deal. You cannot flee the last room. Clear both final cards to win.</p>')+
+   details('Monsters and combat','<p>Spades ♠ and clubs ♣ are monsters. Crossed swords mean your weapon can hit. A broken blade means it cannot. Jacks deal 11 damage, queens 12, kings 13 and aces 14.</p><p>Bare hands cost the full amount and preserve your sword limit. With a sword, lose only the damage above its strength. Either way, one attack resolves the card. At 0 HP the run ends.</p>')+
+   details('Swords and Reforge','<p>Each diamond ♦ replaces your sword and resets its limit. A 7 sword against a 9 costs 2 HP. It can then hit monsters of 9 or lower. Use it against a 4 and the limit falls to 4, even though you took no damage.</p><p>Use a Reforge charge to lift that limit without changing your sword’s strength. You start with one charge in each mode. It is usable when the limit is below 14.</p>')+
+   details('Potions','<p>Hearts ♥ heal up to 20 HP. Only the first potion you take each room works, even if you are at full health. Grey potions marked Spent still count as picks and give no health. Carry one into the next room to use it there.</p>')+
+   details('Deck and score','<p>The 44 cards are all 26 black cards and the 2 to 10 of both red suits. The first run opens with a fixed hand, then a shuffled deck. New runs shuffle all 44.</p><p>In Arcade, earn 10 points per monster rank defeated, 50 per room cleared and 10 for each HP left on escape. A fatal attack earns nothing. Your earned points stay on defeat.</p><p>In Classic, win and score your remaining health. Finish on a potion at 20 HP and also score its full value. The highest score is 30. Lose and your score is zero minus the strength of all monsters left in the room and deck.</p>')+
+   details('Controls and credits','<p>Use keys 1 to 4 to select a card. Escape cancels. Tab and Enter also work. The speaker toggles sound, the book opens this guide and the circular arrow opens the mode picker.</p><p>'+(local?'Your run and records save automatically in this browser.':'Browser storage is unavailable. Keep this tab open to retain your run.')+'</p><p>Embervault is an original dungeon solitaire game inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" rel="noopener noreferrer" target="_blank">Scoundrel by Zach Gage and Kurt Bieg (2011)</a>. Version 1.1.0.</p>')+
    button('close','Back to game','','gold');
  }
- const record=()=>'<div class="stats">Runs '+stats.runs+' · Wins '+stats.won+' · Best '+(stats.best===null?'–':stats.best)+'</div>';
+ function record(mode){
+   const r=stats[mode];
+   return '<div class="stats">Runs '+r.runs+' · Wins '+r.won+' · Best '+(r.best===null?'–':r.best)+'</div>';
+ }
+ function picker(){
+   const arcade=selectedMode==='arcade';
+   const tabs=['arcade','classic'].map(mode=>'<button data-mode="'+mode+'" aria-pressed="'+(selectedMode===mode)+'">'+modeName(mode)+'</button>').join('');
+   return '<div class="modes" role="group" aria-label="Choose mode">'+tabs+'</div>'+
+     '<div class="intro">'+icon(arcade?'sword':'fist')+'<p>'+
+     (arcade?'Start with a strength 5 sword. Earn points and choose rewards at two campfires.':'Start unarmed. One Reforge, no campfires. Survive to score your remaining HP.')+'</p></div>'+
+     record(selectedMode)+(V.active(state)?'<small>Starting a new run replaces this one.</small>':'')+
+     '<div class="flex">'+button('close','Cancel')+button('fresh','Start '+modeName(selectedMode),'','gold')+'</div>';
+ }
+ function camp(){
+   const r=V.rewards(state);
+   const row=(id,pic,title,note,enabled)=>'<button data-reward="'+id+'" class="reward" '+(enabled?'':'disabled')+'>'+
+     icon(pic)+'<span><b>'+title+'</b><small>'+note+'</small></span></button>';
+   return '<div class="fire">'+icon('fire')+'</div><h2 id="heading">Campfire</h2>'+
+     '<p>Room '+V.floor(state)+' cleared · '+state.score+' pts</p><p>Choose one reward</p>'+
+     row('heal','heart','Rest',r.heal?'Heal '+r.heal+' HP to reach '+(state.hp+r.heal)+' / 20':'Already at full health',r.heal)+
+     row('recharge','anvil','Recharge Reforge',r.recharge?'Restore one spent charge':'Charge still available',r.recharge)+
+     row('upgrade','sword','Sharpen sword','Strength '+state.sword+' to '+r.upgrade+' until replaced',true)+
+     '<small>Sharpening keeps your current rank limit.</small>';
+ }
+ function end(){
+   const won=state.status==='won';
+   let detail;
+   if(won)detail=V.arcade(state)?state.hp+' HP · Includes '+state.bonus+' escape points':state.hp+' HP'+(state.bonus?' + '+state.bonus+' final potion bonus.':' remaining.');
+   else detail='Room '+V.floor(state)+' · '+state.cleared+' / 44 cards'+(V.arcade(state)?'':'<br>'+(-state.score)+' monster damage left.');
+   return '<div class="end">'+icon(won?'sword':'skull')+'<div class="score">'+state.score+' pts</div><p>'+modeName(state.mode)+' · '+detail+'</p>'+record(state.mode)+'</div>'+
+     button('new','New run','restart','gold')+button('repeat','Retry this deal');
+ }
  function open(page){
    modalPage=page;
    let title,body;
    if(page==='guide'){title='How to play';body=rules()}
    if(page==='forge'){
     title=state.forged?'Reforge spent':'Reforge';
-    body=state.forged?'<p>You have already used Reforge. Equip another sword to clear the limit.</p>':'<p>Once per run, reset your sword’s limit so it can hit any monster. Its strength stays the same.</p>';
+    body=state.forged?'<p>Equip a new sword to clear the limit.'+(V.arcade(state)&&V.floor(state)<=10?' You can recharge at the next campfire.':'')+'</p>':'<p>Spend your charge to reset your sword’s limit so it can hit any monster. Its strength stays the same.</p>';
     if(V.canForge(state)){
       body+='<p>Clear the current limit of '+state.cap+'?</p><div class="flex">'+button('close','Cancel')+button('confirm','Reforge','','gold')+'</div>';
     }else{
@@ -191,25 +247,45 @@
       body+=button('close','Back to game','','gold');
     }
    }
-   if(page==='restart'){
-    title='New run?';body='<p>Shuffle all 44 cards and start again with 20 HP? This replaces your current run.</p>'+record()+'<div class="flex">'+button('close','Cancel')+button('fresh','New run','','gold')+'</div>';
-   }
-   if(page==='end'){
-    const won=state.status==='won';
-    title=won?'Vault cleared!':'You fell';
-    body='<div class="end">'+icon(won?'sword':'skull')+'<div class="score">'+state.score+' pts</div><p>'+(won?state.hp+' HP'+(state.bonus?' + '+state.bonus+' final potion bonus.':' remaining.'):'Room '+V.floor(state)+' · '+state.cleared+' / 44 cards<br>'+(-state.score)+' monster damage left.')+'</p>'+record()+'</div>'+button('fresh','New run','restart','gold')+button('repeat','Retry this deal');
-   }
-   $('inside').innerHTML='<button class="close" data-act="close" aria-label="Close">×</button><h2 id="heading">'+title+'</h2>'+body;
+   if(page==='restart'){selectedMode=state.mode;title='New run';body=picker()}
+   if(page==='end'){title=state.status==='won'?'Vault cleared!':'You fell';body=end()}
+   $('inside').className='view-'+page;
+   $('inside').innerHTML=page==='camp'?camp():'<button class="close" data-act="close" aria-label="Close">×</button><h2 id="heading">'+title+'</h2><div id="content">'+body+'</div>';
    if(!dialog.open)dialog.showModal();
    dialog.scrollTop=0;
  }
+ dialog.oncancel=e=>{if(modalPage==='camp')e.preventDefault()};
  dialog.onclick=e=>{
-   if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();return}
-   const b=e.target.closest('[data-act]');if(!b)return;
-   const action=b.dataset.act;dialog.close();
+   if(e.target===dialog){
+     if(modalPage==='camp')return;
+     const r=dialog.getBoundingClientRect();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+     return;
+   }
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.dataset.mode){
+     selectedMode=b.dataset.mode;
+     $('content').innerHTML=picker();
+     $('content').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+     tone('pick');return;
+   }
+   if(b.dataset.reward){
+     if(!V.rest(state,b.dataset.reward))return;
+     dialog.close();guardUntil=performance.now()+325;
+     tone(b.dataset.reward==='heal'?'drink':b.dataset.reward==='upgrade'?'equip':'forge');
+     render('Room '+V.floor(state)+'. Choose <em>3 cards</em>.');
+     return;
+   }
+   const action=b.dataset.act;
+   if(action==='new'){open('restart');$('content').querySelector('[aria-pressed=true]').focus();return}
+   dialog.close();
    if(action==='confirm'&&modalPage==='forge')commit('forge');
    if(action==='fresh'||action==='repeat'){
-     state=V.fresh(false,action==='repeat'?state.initial:null);chosen=-1;$('live').textContent='New run, 20 HP.';tone('new');render();
+     const retry=action==='repeat';
+     state=V.fresh(false,retry?state.initial:null,retry?state.mode:selectedMode);
+     chosen=-1;guardUntil=performance.now()+325;
+     $('live').textContent=modeName(state.mode)+' run, 20 HP.';
+     tone('new');render();
    }
  };
  document.addEventListener('keydown',e=>{
@@ -219,5 +295,6 @@
    if(e.key==='?')open('guide');
  });
  volume();render();
- if(!V.active(state))open('end');
+ if(state.status==='camp')open('camp');
+ else if(!V.active(state))open('end');
 })();
