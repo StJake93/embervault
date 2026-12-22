@@ -23,8 +23,13 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 
 ## GitHub Pages
 
-In [Settings → Pages](https://github.com/StJake93/embervault/settings/pages), select **Deploy from a branch**, **main** and **/docs**. Save once. GitHub publishes subsequent changes to that folder. The empty `.nojekyll` file keeps the assets as ordinary static files.
+The source lives on `main`. GitHub Pages serves the root of `gh-pages`. Only the contents of `docs/` are published. The empty `.nojekyll` file keeps the assets as ordinary static files.
 
-Check [Actions](https://github.com/StJake93/embervault/actions) for the Pages deployment, then open [the game](https://stjake93.github.io/embervault/) and verify the first deal, font, backdrop and controls. To roll back a release, revert its commit and push the revert to main.
+1. Commit and push the reviewed changes to `main`.
+2. From that clean checkout, run `sh scripts/publish.sh`. It tests the game, creates a release commit from the exact game directory and pushes it to `gh-pages`. It never force-pushes.
+3. Check [Actions](https://github.com/StJake93/embervault/actions) for a successful Pages deployment. Open [the game](https://stjake93.github.io/embervault/) and verify the first deal, font, backdrop and controls.
+4. To roll back, revert the change on `main`, push the revert and publish again.
+
+If publishing ever needs resetting, use [Settings → Pages](https://github.com/StJake93/embervault/settings/pages) and select **Deploy from a branch**, **gh-pages** and **/(root)**.
 
 [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
