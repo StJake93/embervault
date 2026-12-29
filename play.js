@@ -170,7 +170,9 @@
    output+=button('end','Score')+button('new','New Game','crossed','gold');
   } else if(!c){
     const count=V.left(s);
-    line=s.deck.length? (count===3?'Choose <em>3 cards</em>. The fourth stays.':'Choose <em>'+count+' more</em>. '+(s.drank?'Potion used.':'The fourth stays.')):count===2?'Final room. Take <em>both cards</em>.':'Take the <em>last card</em> to escape.';
+    if(s.deck.length){
+      line=count===3?'Choose <em>3 cards</em>.':'Choose <em>'+count+' more</em>.'+(s.drank?' Potion used.':'');
+    }else line=count===2?'Final room. Take <em>both cards</em>.':'Take the <em>last card</em> to escape.';
     output+=button('forge',s.forged?'Reforged':'Reforge','anvil',V.canForge(s)?'':'dim')+
         button('flee','Flee room','boot',V.canFlee(s)?'':'dim');
   } else if(c[0]==='H'){
