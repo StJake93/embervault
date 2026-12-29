@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+- Redrew the axe and dagger with matching edges, balanced the hammer and centred the staff's orb.
+- Gave the ghost a rounder head, bright eyes and four even folds. Tidied the Watcher, skull, slime, demon and its Wraith variant.
+- Adjusted four class portraits, the potion, the Bone charm and the crossed swords. Added tests for sprite colours and symmetry.
+
 ## 2.1.0
 
 - Added a start screen on every launch, a pause menu and a reduced-motion setting.

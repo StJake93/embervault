@@ -12,7 +12,7 @@
 | `docs/guide.js` | Topic selection and isolated examples |
 | `docs/pixels.js` | Pixel sprites and wordmark |
 | `docs/*.png`, `docs/*.svg`, `docs/*.ttf` | Background, icons and pixel font |
-| `tests/` | Node tests for game rules, saves, tutorials and guide examples |
+| `tests/` | Node tests for game rules, saves, tutorials, guide examples and sprite outlines |
 
 Keep paths relative so the same files work under the project's `/embervault/` URL and on a local server. Keep private configuration out of the public repository.
 
