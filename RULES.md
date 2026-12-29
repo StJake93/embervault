@@ -9,7 +9,7 @@ Start with 20 HP. Clear all 44 cards without reaching zero. Tap a card to previe
 | Arcade | Strength 5 sword | After rooms 5 and 10 | Points for kills, rooms and surviving |
 | Classic | Bare hands | None | Health on victory or a penalty on defeat |
 
-New players choose a class in Arcade or switch to Classic. Tap the circular arrow to choose a new run. Each mode has its own records. Starting a run replaces the current one.
+Choose **New Game** on the start screen or in the pause menu. Pick a class in Arcade or switch to Classic. Each mode has its own records.
 
 The 44-card deck contains all 26 clubs and spades plus the 2 through 10 of diamonds and hearts. The Arcade starting sword is extra equipment. The 5 of diamonds is still in the deck.
 
@@ -126,6 +126,23 @@ Tap the chart next to the score in Arcade or the pick count in Classic. Each mod
 - **Completed runs** shows your wins, win rate, best score, deepest room, lifetime kills, damage blocked and current and longest win streaks. Only a finished run updates the totals. A defeat resets your current streak. Starting over abandons an unfinished run.
 - Previous wins, runs and best scores carry forward. Detailed tracking begins with v1.2. A resumed run keeps its known kills, but earlier blocked damage and past streaks cannot be reconstructed.
 
+## Learning the game
+
+Open **Tutorial** from the start screen or **Play tutorials** in the guide. Choose **The Basics** or **Advanced Mechanics** in either order. Follow the highlighted control, then clear one room with any legal combination of moves. Ask for a hint or exit at any time. Lessons use fixed cards and a Knight. Practice leaves your run, saves, records, streaks and next item draw unchanged.
+
+Select a card and tap the book or press **?** to open its guide page. Try the example to see what changes. Closing the guide returns you to the same card. With no card selected, the book opens the contents.
+
+## Saving and resuming
+
+Every launch opens the start screen. **Resume Game** continues an unfinished run, including a pending campfire choice. The autosave updates as you play. Use **Pause → Save Game** to keep a snapshot in any of three manual slots. Confirm before replacing an occupied slot. You can also pause at a campfire before choosing a reward.
+
+**Saved Games** shows the mode, class if applicable, room and HP. Loading a slot replaces your autosave. The snapshot stays in the slot as you play. Settings, lifetime records and the next Arcade item draw stay current. Saves are local to this browser and site. Clearing site data removes them.
+
+| On defeat | What happens to manual saves |
+| --- | --- |
+| Arcade | Reload any earlier snapshot, including one from the defeated run. |
+| Classic | Every snapshot of that attempt disappears. Saves of other attempts stay intact. |
+
 ## Starting again
 
-**Retry this deal** restores the original mode, class, deck, weapon types and item. You start again at 20 HP with fresh skills, gear and score. You choose campfire rewards again. **New run** shuffles all 44 cards. Only the very first deal has a fixed opening hand. Older saves and retries keep their original rules. Choose a new Arcade run to play a class.
+**Retry this deal** restores the original mode, class, deck, weapon types and item. You start again at 20 HP with fresh skills, gear and score. You choose campfire rewards again. **New Game** replaces the autosave and shuffles all 44 cards. Only the very first deal has a fixed opening hand. Older saves and retries keep their original rules. Choose a new Arcade run to play a class.

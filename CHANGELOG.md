@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- Added a start screen on every launch, a pause menu and a reduced-motion setting.
+- Added three manual save slots alongside automatic resume. Existing v2.0 hands, campfires and records carry over. Classic defeat removes every snapshot of that attempt. Arcade saves remain playable.
+- Rebuilt How to Play with 15 interactive examples. Selecting a card opens its topic and closing the guide restores the selection.
+- Added two replayable Knight tutorials with highlighted controls, scripted rooms and a final room to solve independently. Practice leaves real runs and records untouched.
+- Added regression tests for save migration, permadeath, the item draw, guide examples and both tutorials.
+
 ## 2.0.0
 
 - Added Knight, Rogue, Mage, Alchemist and Necromancer to new Arcade runs. Each class has a passive and a skill that recharges after five rooms.

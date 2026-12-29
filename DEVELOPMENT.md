@@ -4,14 +4,23 @@
 
 | Location | Responsibility |
 | --- | --- |
-| `docs/index.html` and `docs/game.css` | Screen layout and responsive controls |
+| `docs/index.html`, `docs/game.css` and `docs/menus.css` | Screen layout and responsive controls |
 | `docs/engine.js` | Deck, legal moves, combat, scoring and save validation |
 | `docs/play.js` | Interaction, browser storage, sound and dialogs |
+| `docs/saves.js` | Local profile, snapshot isolation, validation and Classic permadeath |
+| `docs/lessons.js` | Fixed practice deals, instructions, target selectors and hints |
+| `docs/guide.js` | Topic selection and isolated examples |
 | `docs/pixels.js` | Pixel sprites and wordmark |
 | `docs/*.png`, `docs/*.svg`, `docs/*.ttf` | Background, icons and pixel font |
-| `tests/` | Node tests for the game engine |
+| `tests/` | Node tests for game rules, saves, tutorials and guide examples |
 
 Keep paths relative so the same files work under the project's `/embervault/` URL and on a local server. Keep private configuration out of the public repository.
+
+## Save compatibility
+
+Keep the `embervault.run.v1` browser key. The v2.0 top-level `state`, `stats` and `sound` fields still work. The v2.1 profile adds an attempt ID, selected card, three slots, the current item draw cycle and a reduced-motion preference. Only game state, attempt ID and card selection belong to a snapshot. A retry gets its own ID even if the deck is identical. Classic defeat clears slots by ID before saving. A change from another tab reloads the older view.
+
+Guide examples create independent hands. A tutorial temporarily swaps in a practice hand and disables profile writes and record updates. The first-visit prompt uses a separate `embervault.run.v1.intro` flag.
 
 ## Check a change
 
@@ -29,7 +38,12 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 12. Start an Arcade run as each class. Select a monster and use a skill. Check the cost updates immediately, the skill costs no pick and the next available room persists after reloading.
 13. Equip each type of weapon. Check the next limit, effective ATK and HP paid. Reforge a used hammer. Test a Rogue’s bare-handed hit with and without Ambush.
 14. Choose a cursed relic, go back, then accept. Reload and check the class panel and combat or healing preview. Retry and verify the same class, deck, gear assignments and item without any relics.
-15. Open a v1.2.1 save, resume it and confirm diamonds are still swords. Use the circular arrow to start a new Arcade class run.
+15. Open a v1.2.1 save, resume it and confirm diamonds are still swords. Choose **Pause → New Game** to start a new Arcade class run.
+16. Check a fresh launch and reload after Skip. Test the device and in-game reduced-motion settings. Verify Resume appears only during a run.
+17. Load a v2.0 hand and a campfire. Save both in different slots, confirm and cancel overwrites, and check the exact cards, selection, effects and records after reloading.
+18. Save one Classic attempt twice and a different run once. Lose the first attempt. Verify only its two slots disappear. Repeat in Arcade and load the earlier snapshot after defeat.
+19. Select a trapped monster. Open the guide, try the example and enter a tutorial. Exit mid-step, close the guide and check the same monster is selected. Test the guide navigation on a phone.
+20. Complete both courses with taps and keyboard controls. Try an unrelated card during a guided step. In the last room, ask for a hint and find a different solution. Compare the real profile before and after practice.
 
 ## Compare difficulty
 

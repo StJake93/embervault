@@ -4,7 +4,15 @@ A single-player dungeon card game for phones and laptops. Choose three cards, le
 
 [Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Play v2.0
+## Play v2.1
+
+Choose **New Game** to pick a mode or **Resume Game** to continue your latest hand or campfire. Resume appears only while you have a run in progress.
+
+New here? Try **Tutorial → The Basics**. The Knight walks you through the first few rooms, then you clear one on your own. **Advanced Mechanics** covers class skills, items, traps and campfire choices. You can take either lesson at any time without affecting your game.
+
+Open **How to Play** for 15 illustrated examples. During a run, select a card and tap the book to jump to its topic. Try a move, then close the guide to return to the same selection.
+
+## Choose a mode
 
 **Arcade** starts you with a strength 5 sword, one Reforge and a shield, crystal or scroll. Choose a class before the deal. Your class stays with you for the run.
 
@@ -20,13 +28,20 @@ Tap your portrait below the cards to use a skill or inspect your gear. Each skil
 
 ## First room
 
-Tap a card to preview its cost. Tap it again to cancel. Try equipping the 7, fighting the 9 with it and drinking the potion. You’ll start the next room at full health. Crossed swords mark monsters your weapon can hit.
+Tap a card to preview its cost. Tap it again to cancel. On your first deal, try equipping the 7, fighting the 9 with it and drinking the potion. Check the damage preview as different weapons block different amounts. Crossed swords mark monsters your weapon can hit.
 
-Tap the bottle to use a stored potion, the chart for records, the book for rules or the speaker for sound. On a keyboard, use 1 to 4 to select a card, S to open your class, Escape to cancel, and Tab and Enter to choose an action.
+Tap the bottle to use a stored potion, the chart for records, the book for rules or the speaker for sound. On a keyboard, use 1 to 4 to select a card, S to open your class, Escape to cancel or pause, ? for help, and Tab and Enter to choose an action.
 
-## Returning players
+## Save and return
 
-The game saves automatically in this browser. Existing runs and retries keep their old rules. **To choose a class, tap the circular arrow, select Arcade and start a new run.** This replaces your current run. Each set of three new Arcade deals still gives you all three items in shuffled order. Retrying restores the same item, class, deck and weapon types.
+The game updates one autosave after each move. Choose **Pause → Save Game** to keep a separate copy in one of three slots. Open **Saved Games** to load a snapshot. Loading a slot or starting a new game replaces the autosave. Save your current run first if you want to keep it.
+
+- **Arcade** lets you load a snapshot after defeat.
+- **Classic** removes all snapshots of the defeated attempt. Other runs are safe.
+
+Saves and records stay in this browser on this device. Clearing site data removes them. Existing v2.0 runs and records carry over automatically on the same site. Older classless runs keep their original rules. Start a new Arcade game to choose a class.
+
+New Arcade deals give all three items in shuffled order before repeating. Loading or retrying preserves the next draw.
 
 ## Run locally
 
