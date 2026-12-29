@@ -1,21 +1,41 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id), V=Vault, {icon,emblem,info}=Pixels;
+ const version=document.querySelector('meta[name=version]').content;
  const rank=n=>[0,1,2,3,4,5,6,7,8,9,10,'J','Q','K','A'][n];
  const suits={S:'spades',C:'clubs',D:'diamonds',H:'hearts'};
  const key='embervault.run.v1';
  const itemNames={shield:'Shield',crystal:'Crystal',scroll:'Scroll'};
  const modeName=mode=>mode==='arcade'?'Arcade':'Classic';
- let file,local=true;
- try{file=JSON.parse(localStorage.getItem(key))}catch{local=false}
- let {state,stats,sound}=V.restore(file);
+ let file,local=true,raw=null,welcome=false;
+ try{
+   raw=localStorage.getItem(key);file=JSON.parse(raw);
+   welcome=(!file||file.state?.choosing)&&!localStorage.getItem(key+'.intro');
+ }catch{local=false;welcome=true}
+ const profile=Saves.read(file);
+ let {state,stats,sound}=profile;
  let selectedMode=state.mode,selectedHero=state.hero||'knight';
  const kind=()=>state.weapon||'sword';
  const weaponName=()=>V.weapons[kind()].name;
  function save(){
-   try{localStorage.setItem(key,JSON.stringify({state,stats,sound}))}catch{local=false}
+   if(practice)return false;
+   Object.assign(profile,{state,chosen,sound});
+   Saves.retire(profile);
+   if(!local)return false;
+   try{
+     if(localStorage.getItem(key)!==raw){location.reload();return false}
+     const data=JSON.stringify(profile);
+     localStorage.setItem(key,data);raw=data;
+     return true;
+   }catch{
+     local=false;$('live').textContent='Storage unavailable. Keep this tab open.';
+     return false;
+   }
  }
- let chosen=-1, timer,context, modalPage='',guardUntil=0;
+ // A stale tab must not overwrite a newer run or revive a fallen Classic hero.
+ window.addEventListener('storage',e=>{if(e.key===key&&e.newValue!==raw)location.reload()});
+ function motion(){document.body.classList.toggle('still',profile.still)}
+ let chosen=profile.chosen, timer,context, modalPage='',guardUntil=0;
  const dialog=$('modal');
  function tone(event){
   if(!sound||!(window.AudioContext||window.webkitAudioContext))return;
@@ -32,16 +52,16 @@
     });
   }catch{}
  }
- $('title').innerHTML=emblem();
- $('guide').innerHTML=icon('book');$('restart').innerHTML=icon('restart');
+
+ $('guide').innerHTML=icon('book');$('pause').innerHTML=icon('pause');
  function volume(){
    $('audio').innerHTML=icon(sound?'sound':'quiet');
    $('audio').title='Turn sound '+(sound?'off':'on');
    $('audio').setAttribute('aria-label',$('audio').title);
  }
  $('audio').onclick=()=>{sound=!sound;volume();tone('pick');save()};
- $('guide').onclick=()=>open('guide');
- $('restart').onclick=()=>open('restart');
+ $('guide').onclick=()=>showGuide(Guide.context(state,chosen));
+ $('pause').onclick=()=>open('pause');
  $('mode').onclick=()=>open(state.hero?'hero':'restart');
  $('points').onclick=()=>open('stats');
  $('tool').onclick=()=>open('tool');
@@ -83,16 +103,16 @@
   $('potion').setAttribute('aria-label','Potion '+status+(V.arcade(s)?(s.pocket?', pocket +'+s.pocket+' HP':', pocket empty'):''));
   $('stock').innerHTML=icon('deck')+'<div class="numbers">'+s.deck.length+'<small>In deck</small></div>';
  }
- function card(c,i){
-  const [name,sprite,pal]=info(c,state),n=V.val(c),red=!V.monster(c);
-  const label=c[0]==='D'?n+' ATK':c[0]==='H'?'+'+V.potionValue(state,c)+' HP':n+' DMG';
-  const spent=c[0]==='H'&&state.drank;
-  const able=!red&&V.canHit(state,c);
-  const note=red?(spent?'Potion spent':''):(able?'Weapon usable':state.sword?'Above weapon limit':'No weapon');
+ function card(c,i,view=state){
+  const [name,sprite,pal]=info(c,view),n=V.val(c),red=!V.monster(c);
+  const label=c[0]==='D'?n+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':n+' DMG';
+  const spent=c[0]==='H'&&view.drank;
+  const able=!red&&V.canHit(view,c);
+  const note=red?(spent?'Potion spent':''):(able?'Weapon usable':view.sword?'Above weapon limit':'No weapon');
   const badge=red?'':'<span class="match '+(able?'usable':'locked')+'" title="'+note+'">'+icon(able?'crossed':'broken')+'</span>';
-  const trap=V.trapped(state,i);
-  const ribbon=trap?'<span class="trap-banner">'+icon('spikes')+'Trap +'+V.hazard(state,i)+'</span>':'<span class="rule"></span>';
-  const describe=name+', '+rank(n)+' of '+suits[c[0]]+', '+(spent?'0 HP':label)+(note?', '+note:'')+(trap?', trap adds '+V.hazard(state,i)+' damage':'');
+  const trap=V.trapped(view,i);
+  const ribbon=trap?'<span class="trap-banner">'+icon('spikes')+'Trap +'+V.hazard(view,i)+'</span>':'<span class="rule"></span>';
+  const describe=name+', '+rank(n)+' of '+suits[c[0]]+', '+(spent?'0 HP':label)+(note?', '+note:'')+(trap?', trap adds '+V.hazard(view,i)+' damage':'');
   return '<button class="card '+sprite+'-card '+(red?'red':'')+(spent?' spent':'')+(trap?' trapped':'')+'" aria-label="'+describe+'" aria-pressed="false" data-slot="'+i+'">'+
   '<span class="cut"></span><span class="back"></span><span class="face">'+
   '<span class="corners">'+rank(n)+icon(c[0],'suit')+'</span>'+badge+'<i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i>'+
@@ -140,7 +160,7 @@
    output+=button('camp','Campfire','fire','gold');
   }else if(!V.active(s)){
    line=s.status==='won'?'The vault is clear.':'Your journey ends here.';
-   output+=button('end','Score')+button('new','New run','restart','gold');
+   output+=button('end','Score')+button('new','New Game','crossed','gold');
   } else if(!c){
     const count=V.left(s);
     line=s.deck.length? (count===3?'Choose <em>3 cards</em>. The fourth stays.':'Choose <em>'+count+' more</em>. '+(s.drank?'Potion used.':'The fourth stays.')):count===2?'Final room. Take <em>both cards</em>.':'Take the <em>last card</em> to escape.';
@@ -187,11 +207,11 @@
  function choose(i){
    if(!V.active(state)||!state.room[i]||dialog.open)return;
    chosen=chosen===i?-1:i;
-   tone(chosen===-1?'back':'pick');hand();panel();
+   tone(chosen===-1?'back':'pick');hand();panel();save();
  }
  $('hand').onclick=e=>{const card=e.target.closest('[data-slot]');if(card)choose(Number(card.dataset.slot))};
  function act(action){
-   if((action==='flee'||action==='forge') && performance.now()<guardUntil)return;
+   if(!practice&&(action==='flee'||action==='forge') && performance.now()<guardUntil)return;
    if(action==='cancel'){choose(chosen);return}
    if(action==='hero'){open('hero');return}
    if(action==='camp'){open('camp');return}
@@ -227,9 +247,12 @@
   }
   if((hadGuard&&!state.guard)||(hadAmbush&&!state.ambush))msg=V.heroes[state.hero].skill+' spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
   if(hadShield&&!state.item)msg='Shield spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
+  if(practice&&!lessonStep()&&(!V.active(state)||V.floor(state)!==practice.room)){
+    render();finishCourse(!state.hp);return;
+  }
   if(state.status==='camp'){render();tone('camp');open('camp');return}
   if(!V.active(state)){
-    V.recordRun(stats,state);
+    if(!practice)V.recordRun(stats,state);
     msg='';tone(state.status);
   }else tone(action);
   render(chosen>=0?undefined:msg);
@@ -238,26 +261,301 @@
   if(!V.active(state))open('end');
  }
  $('actions').onclick=e=>{let b=e.target.closest('[data-act]');if(b)act(b.dataset.act)};
- function details(title,content){return '<details><summary>'+title+'</summary>'+content+'</details>'}
- function rules(){
-   return '<p>Clear 15 rooms with at least 1 HP. Tap a card to preview it. Tap again to put it back.</p>'+
-   details('Arcade and Classic','<p>Choose an Arcade class and start with a strength 5 sword. Tap your portrait or equipped weapon for your skill, gear and relics. Classic starts unarmed and has swords only, with no classes or campfires.</p><p>The circular arrow starts a new run. Each mode has its own records. Older runs and retries keep their original rules.</p>')+
-   details('Class skills','<p>Passives work automatically. Skills cost no pick. Use a skill in room 1 and it recharges in room 6. Fleeing never advances the counter. Armed skills last until triggered and cannot stack.</p>'+
-     Object.values(V.heroes).map(h=>'<p><strong>'+h.name+'</strong> · '+h.passive+' <strong>'+h.skill+'</strong> · '+h.effect+'</p>').join(''))+
-   details('Campfires and relics','<p>After rooms 5 and 10, take one reward. Rest for up to 5 HP, restore a spent Reforge or sharpen your weapon for +1 strength until replaced. Sharpening keeps your limit.</p><p>In a class run you can instead take a relic until the run ends. You always get a second chance to decline a curse.</p>'+
-     Object.entries(V.relics).map(([id,r])=>'<p><strong>Room '+r.room+' · '+r.name+'</strong> · '+relicText(id)+'</p>').join(''))+
-   details('Pocket potion','<p>In Arcade, select a potion and tap Store to keep up to 5 HP in your pocket or 7 as the Alchemist. Storing costs one pick and works even on a grey potion. Tap the bottle below the cards to drink from your pocket without using a pick. You can only drink once per room, from either source. You can refill an empty pocket.</p>')+
-   details('Single-use items','<p>New Arcade runs give you each item once per shuffled set of three. Tap the item below the cards to use it without spending a pick. Choose <strong>Retry this deal</strong> to replay the same cards with the same item, class and weapons.</p><p>The shield blocks up to 4 damage on the next hit that hurts. The crystal adds 2 to your weapon strength until you replace it. The scroll swaps a chosen card with the top of the deck and sends the old card to the bottom.</p>')+
-   details('Traps','<p>In Arcade rooms 3, 6, 9, 12 and 14, the first monster in reading order carries a trap. A trap adds 3 damage after weapon protection, or 1 for the Rogue. A staff hit disarms it. The attack buttons show the final HP cost. Bulwark blocks before the shield.</p><p>Leave the marked card for the next room, flee or swap it with a scroll to disarm the trap. A room with no monsters has no trap.</p>')+
-   details('Rooms and fleeing','<p>Start with 20 HP. Take three of four cards in any order. The one left stays in place for the next room. The bar shows your progress through 15 rooms.</p><p>Flee before taking a card to send all four to the bottom of the deck. You stay on the same room number and must face the next deal. You cannot flee the last room. Clear both final cards to win.</p>')+
-   details('Monsters and combat','<p>Spades ♠ and clubs ♣ are monsters. Crossed swords mean your weapon can hit. A broken blade means it cannot. Jacks deal 11 damage, queens 12, kings 13 and aces 14.</p><p>Bare hands preserve your weapon limit. A weapon blocks damage equal to its effective ATK. Select a monster to see the exact cost for each option. Either way, one attack resolves the card. At 0 HP the run ends.</p>')+
-   details('Weapons and Reforge','<p>Each diamond ♦ replaces your weapon and resets its limit. The card shows base ATK. Select it to check its special rules. A 7 sword against a 9 costs 2 HP. It can then hit monsters of 9 or lower. Use it against a 4 and the limit falls to 4, even though you took no damage.</p><p>Use a Reforge charge to lift that limit without changing your weapon’s base strength. You start with one charge in each mode. It is usable when the limit is below 14.</p>'+
-     Object.values(V.weapons).map(w=>'<p><strong>'+w.name+'</strong> · '+w.effect+'</p>').join(''))+
-   details('Potions','<p>Hearts ♥ heal up to 20 HP. Only the first potion you drink each room works, even if you are at full health. Grey potions marked Spent still count as picks and give no health. Leave one for the next room or store it in Arcade.</p>')+
-   details('Deck and score','<p>The 44 cards are all 26 black cards and the 2 to 10 of both red suits. The first run opens with a fixed hand, then a shuffled deck. New runs shuffle all 44.</p><p>In Arcade, earn 10 points per monster rank defeated, 50 per room cleared and 10 for each HP left on escape. A fatal attack earns nothing. Your earned points stay on defeat.</p><p>In Classic, win and score your remaining health. Finish on a potion at 20 HP and also score its full value. The highest score is 30. Lose and your score is zero minus the strength of all monsters left in the room and deck.</p>')+
-   details('Controls and credits','<p>Use keys 1 to 4 to select a card. Press S for your skill. Escape cancels. Tab and Enter also work. Tap the chart by the score or pick count to open statistics. The speaker toggles sound, the book opens this guide and the circular arrow opens the mode picker.</p><p>'+(local?'Your run and records save automatically in this browser.':'Browser storage is unavailable. Keep this tab open to retain your run.')+'</p><p>Embervault is an original dungeon solitaire game inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" rel="noopener noreferrer" target="_blank">Scoundrel by Zach Gage and Kurt Bieg (2011)</a>. Version 2.0.0.</p>')+
-   button('close','Back to game','','gold');
+ // The start screen is a separate surface. Opening it never deals a card.
+ const atHome=()=>$('game').hidden;
+ const runInfo=s=>modeName(s.mode)+(s.hero?' · '+V.heroes[s.hero].name:'')+' · '+(s.status==='camp'?'Camp ':'Room ')+V.floor(s)+' · '+s.hp+' HP';
+ function switchScreen(home){
+   $('home').hidden=!home;$('game').hidden=home;
+   // Only one wordmark can own the SVG gradient and glyph IDs at a time.
+   $('title').innerHTML=home?'':emblem();
+   if(!home)$('home').replaceChildren();
+   document.body.classList.toggle('lobby',home);
+   window.scrollTo(0,0);
  }
+ function welcomeDone(){
+   welcome=false;
+   try{localStorage.setItem(key+'.intro','seen')}catch{/* Offer again next visit if storage is blocked. */}
+ }
+ function showHome(){
+   dialog.close();clearTimeout(timer);
+   switchScreen(true);
+   const resume=Saves.ongoing(state),intro=welcome&&!resume;
+   const primary=(id,pic,title,gold,note='')=>button(id,title,pic,gold?'gold':'',note);
+   const sub=(id,pic,title)=>'<button data-act="'+id+'">'+icon(pic)+'<span>'+title+'</span></button>';
+   const fan=['potion','sword','slime'].map(pic=>'<i>'+icon(pic)+'</i>').join('');
+   $('home').innerHTML='<div class="crest"><h1>'+emblem()+'</h1><div class="subtitle">Dungeon Solitaire</div>'+
+     '<div class="fan" aria-hidden="true">'+fan+'</div></div>'+
+     '<div class="home-menu"><div class="primary">'+
+     (resume?primary('resume',state.hero||'go','Resume Game',true,runInfo(state)):'')+
+     primary('new','crossed','New Game',!resume)+primary('load','chest','Saved Games',false)+'</div>'+
+     (intro?'<div class="welcome"><button data-course="basics">'+icon('knight')+'<span><small>New here? Try</small>The Basics</span>'+icon('go')+'</button><button data-act="skip">Skip</button></div>':'')+
+     '<div class="secondary">'+sub('tutorial','scroll','Tutorial')+sub('guide','book','How to Play')+
+     sub('stats','runes','Statistics')+sub('settings','cog','Settings')+'</div>'+
+     '<div class="edition">'+(local?'v'+version:'Storage unavailable · Play in this tab only')+'</div></div>';
+ }
+ function resume(){
+   dialog.close();switchScreen(false);guardUntil=0;
+   render();
+   if(state.status==='camp')open('camp');
+ }
+ function pauseMenu(){
+   if(practice)return button('close','Continue','','gold')+button('leave','Exit tutorial');
+   return '<p class="summary">'+runInfo(state)+'</p>'+button('close','Continue','go','gold')+
+     (Saves.ongoing(state)?button('save','Save Game','chest'):'')+button('load','Saved Games','deck')+
+     button('new','New Game','crossed')+button('guide','How to Play','book')+button('home','Start screen','restart');
+ }
+ function settings(){
+   const toggle=(id,pic,name,value)=>'<button class="reward setting" data-setting="'+id+'" aria-pressed="'+value+'">'+icon(pic)+'<b>'+name+'</b><span>'+(value?'On':'Off')+'</span></button>';
+   return toggle('sound',sound?'sound':'quiet','Sound effects',sound)+toggle('still','fire','Reduce motion',profile.still)+
+     '<p class="copy">Motion also follows your device settings. '+(local?'Saves and records stay in this browser.':'Storage is unavailable. Keep this tab open to play.')+'</p>'+
+     '<p class="copy credits">Embervault '+version+' · Inspired by <a href="https://www.stfj.net/art/2011/Scoundrel.pdf" target="_blank" rel="noopener noreferrer">Scoundrel</a> by Zach Gage and Kurt Bieg.</p>'+button('close','Done','','gold');
+ }
+ let slotIndex=-1;
+ function slots(saving){
+   let html='<p class="copy">'+(saving?'Choose a slot for this snapshot. Resume updates separately.':'Load a snapshot from this browser. Your manual save stays in its slot.')+'</p>';
+   html+=profile.slots.map((slot,i)=>{
+     const title='Slot '+(i+1),detail=slot?runInfo(slot.state):'Empty';
+     return '<button class="reward slot-row" data-file="'+i+'" '+((!saving&&!slot)||!local?'disabled':'')+'>'+
+       icon(slot?.state.hero||'chest')+'<span><b>'+title+'</b><small>'+detail+'</small></span>'+
+       '<em>'+(saving?(slot?'Replace':'Save'):slot?'Load':'')+'</em></button>';
+   }).join('');
+   if(!local)html+='<p class="copy ouch">Storage unavailable. Check your browser settings.</p>';
+   else if((saving&&!V.arcade(state))||profile.slots.some(x=>x?.state.mode==='classic')){
+     html+='<p class="copy">A Classic defeat clears every snapshot of that attempt.</p>';
+   }
+   return html+button('close','Back');
+ }
+ function confirmSlot(overwrite){
+   const target=profile.slots[slotIndex].state;
+   return '<div class="supply">'+icon(target.hero||'chest')+'<p>'+runInfo(target)+'</p><p>'+
+     (overwrite?'Replace this snapshot with '+runInfo(state)+'?':Saves.ongoing(state)?'Loading replaces your current autosave. Manual slots stay intact.':'Continue this saved run?')+
+     '</p></div><div class="flex">'+button('slotsBack','Cancel')+button(overwrite?'write':'read',overwrite?'Replace':'Load game','',overwrite?'danger':'gold')+'</div>';
+ }
+ function writeSnapshot(){
+   const old=profile.slots[slotIndex];
+   if(!local||!Saves.writeSlot(profile,slotIndex,modalPage==='overwrite'))return;
+   if(!save()){
+     profile.slots[slotIndex]=old;open('save');return;
+   }
+   tone('store');open('saved');
+ }
+ function tutorials(){
+   return '<p class="copy">Practise with a Knight. Your run and records stay untouched.</p>'+
+     Object.entries(Lessons.courses).map(([id,c])=>'<button class="reward" data-course="'+id+'">'+icon(c.icon)+
+       '<span><b>'+c.name+'</b><small>'+c.intro+(id==='basics'?' 3–5 min.':'')+'</small></span></button>').join('')+
+     button('close','Back');
+ }
+ let topic='contents',exampleStep=0,fromGuide=false;
+ function guidePage(){
+   const index=Guide.ids.indexOf(topic);
+   const courseLink='<button class="practice-link" data-act="tutorial">'+icon('scroll')+'Play tutorials</button>';
+   if(index<0){
+     return courseLink+'<div class="contents">'+Guide.ids.map((id,i)=>{
+       const [name,pic]=Guide.topics[id];
+       return '<button data-topic="'+id+'">'+icon(pic)+'<span>'+name+'</span></button>';
+     }).join('')+'</div>';
+   }
+   const [,,copy]=Guide.topics[topic];
+   const demo=Guide.example(topic,exampleStep);
+   const picture=(part,i)=>{
+     const highlight=i===demo.highlight?' lit':'';
+     if(typeof part==='string')return '<span class="sample'+highlight+'">'+icon(part)+'</span>';
+     const c=demo.s.room[part];
+     return '<div class="slot'+highlight+'" inert>'+(c?card(c,part,demo.s):'')+'</div>';
+   };
+   const link=(id,label)=>'<button data-topic="'+(id||'contents')+'">'+label+'</button>';
+   const prev=Guide.ids[index-1],next=Guide.ids[index+1];
+   return '<div class="reader-bar">'+link('contents','Contents')+'<small>'+(index+1)+'/'+Guide.ids.length+'</small>'+courseLink+'</div>'+
+     '<div class="example"><div class="diagram count-'+demo.pics.length+(demo.highlight===-1?' lit':'')+'">'+demo.pics.map(picture).join('')+'</div>'+
+     '<p aria-live="polite">'+demo.caption+'</p><button class="try" data-act="example">'+demo.label+'</button></div>'+
+     '<p class="copy">'+copy+'</p><div class="turn">'+link(prev,'‹ Previous')+link(next,next?'Next ›':'Contents ›')+'</div>';
+ }
+ function showGuide(id,step=0){
+   topic=id;exampleStep=step;open('guide');
+ }
+ function dismiss(){
+   if(modalPage==='tutorial'&&fromGuide){showGuide(topic,exampleStep);return}
+   if(practice){dialog.close();return}
+   if(['overwrite','loadConfirm'].includes(modalPage)){open(modalPage==='overwrite'?'save':'load');return}
+   if(!atHome()&&['save','load','saved'].includes(modalPage)&&Saves.ongoing(state)){open('pause');return}
+   dialog.close();
+   if(!atHome()&&state.status==='camp')open('camp');
+ }
+ function menuAction(b){
+   const a=b.dataset.act;
+   if(b.dataset.topic){showGuide(b.dataset.topic);return true}
+   if(b.dataset.course){startCourse(b.dataset.course);return true}
+   if(b.dataset.setting){
+     const id=b.dataset.setting;
+     if(id==='sound'){sound=!sound;volume();tone('pick')}
+     else{profile.still=!profile.still;motion()}
+     save();open('settings');$('inside').querySelector('[data-setting="'+id+'"]').focus();return true;
+   }
+   if(b.dataset.file!==undefined){
+     slotIndex=Number(b.dataset.file);
+     if(modalPage==='load')open('loadConfirm');
+     else if(profile.slots[slotIndex])open('overwrite');
+     else writeSnapshot();
+     return true;
+   }
+   switch(a){
+     case 'skip':welcomeDone();showHome();break;
+     case 'close':case 'slotsBack':dismiss();break;
+     case 'resume':resume();break;
+     case 'home':showHome();break;
+     case 'save':case 'load':case 'stats':case 'settings':case 'pause':open(a);break;
+     case 'read':
+       if(Saves.loadSlot(profile,slotIndex)){
+         state=profile.state;chosen=profile.chosen;resume();
+       }
+       break;
+     case 'write':writeSnapshot();break;
+     case 'tutorial':fromGuide=dialog.open&&modalPage==='guide';open('tutorial');break;
+     case 'guide':showGuide(atHome()?'contents':Guide.context(state,chosen));break;
+     case 'example':{
+       const count=Guide.example(topic,exampleStep).count;
+       const offset=dialog.scrollTop;
+       showGuide(topic,(exampleStep+1)%count);
+       dialog.scrollTop=offset;
+       $('inside').querySelector('.try').focus({preventScroll:true});break;
+     }
+     case 'new':open('restart');break;
+     case 'leave':exitCourse();break;
+     case 'real':exitCourse(true);open('restart');break;
+     case 'fresh':case 'repeat':
+       welcomeDone();
+       Saves.start(profile,selectedMode,selectedHero,a==='repeat');
+       state=profile.state;chosen=-1;
+       tone('new');resume();guardUntil=performance.now()+325;
+       $('live').textContent=modeName(state.mode)+' run, 20 HP.';break;
+     default:return false;
+   }
+   return true;
+ }
+ $('home').onclick=e=>{const b=e.target.closest('button');if(b)menuAction(b)};
+ // A lesson temporarily borrows the board. The live state is held by
+ // reference and the persistence path is disabled for the entire lesson.
+ let practice=null;
+ const training=$('training'),coach=$('coach'),spot=$('spot');
+ const lessonStep=()=>practice?.course.steps[practice.index];
+ function startCourse(id){
+   const origin=practice?.origin||{state,chosen,home:atHome(),sound,
+     guide:fromGuide&&modalPage==='tutorial',topic,exampleStep};
+   if(practice)exitCourse(true);
+   if(welcome)welcomeDone();
+   practice={id,course:Lessons.courses[id],index:0,origin};
+   dialog.close();switchScreen(false);
+   state=Lessons.start(id);chosen=-1;guardUntil=0;
+   document.body.classList.add('learning');
+   render();teach();
+ }
+ function clearDirection(){
+   practice.target?.removeAttribute('aria-describedby');
+ }
+ function exitCourse(silent=false){
+   clearDirection();
+   const origin=practice.origin;
+   dialog.close();training.hidden=true;document.body.append(training);
+   document.body.classList.remove('learning','exercise');
+   practice=null;chosen=origin.chosen;state=origin.state;sound=origin.sound;volume();guardUntil=0;
+   if(origin.home)showHome();
+   else{switchScreen(false);hud();hand();panel()}
+   if(silent)return;
+   if(origin.guide)showGuide(origin.topic,origin.exampleStep);
+   else if(!origin.home&&state.status==='camp')open('camp');
+ }
+ function teach(){
+   const step=lessonStep(),course=practice.course;
+   training.hidden=false;
+   if(!step){
+     practice.room=V.floor(state);
+     document.body.classList.add('exercise');
+     $('game').prepend(training);
+     spot.hidden=true;
+     coach.innerHTML='<strong>Your turn · Take 3</strong><button data-coach="hint">Hint</button><button data-coach="exit">Exit</button>';
+     clearTimeout(timer);
+     $('prompt').textContent='Your turn. Choose any 3 cards.';
+     coach.querySelector('[data-coach="hint"]').focus({preventScroll:true});
+     return;
+   }
+   const root=dialog.open?dialog:$('game');
+   root.append(training);
+   const target=root.querySelector(step.target);
+   if(!target)throw Error('Missing lesson target '+step.target);
+   practice.target=target;
+   coach.innerHTML='<header><strong>'+course.name+'</strong><span>'+(practice.index+1)+' / '+course.steps.length+'</span>'+
+     '<button data-coach="exit">Exit</button></header><div><p id="direction" aria-live="polite">'+step.text+'</p>'+
+     (step.read?'<button class="next-step" data-coach="next">Next</button>':'')+'</div>';
+   const focus=step.read?coach.querySelector('.next-step'):target;
+   focus.setAttribute('aria-describedby','direction');
+   focus.focus({preventScroll:true});
+   if(dialog.open){
+     const bounds=dialog.getBoundingClientRect(),rect=target.getBoundingClientRect();
+     if(rect.top<bounds.top+8||rect.bottom>bounds.bottom-8)
+       dialog.scrollTop+=rect.top-bounds.top-(bounds.height-rect.height)/2;
+   }
+   spot.hidden=false;
+   // Compact or zoomed screens may need a small scroll to reach the action bar.
+   const rect=target.getBoundingClientRect();
+   if(!dialog.open&&(rect.top<4||rect.bottom>window.innerHeight-4))target.scrollIntoView({block:'nearest'});
+   placeCoach();
+ }
+ function placeCoach(){
+   if(!lessonStep()||training.hidden)return;
+   const r=practice.target.getBoundingClientRect();
+   const height=window.innerHeight;
+   Object.assign(spot.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
+   const above=r.top>height-r.bottom;
+   coach.classList.toggle('above',above);
+ }
+ window.addEventListener('resize',placeCoach);
+ document.addEventListener('scroll',placeCoach,true);
+ function advanceStep(){
+   clearDirection();practice.index++;
+   teach();
+ }
+ function finishCourse(lost){
+   training.hidden=true;
+   open(lost?'tryAgain':'complete');
+ }
+ function finishText(lost){
+   return '<div class="supply">'+icon(lost?'heart':'knight')+'<p>'+
+     (lost?'Try the practice room again. Your real run is safe.':practice.course.name+' complete. Your saved games and records are unchanged.')+'</p></div>'+
+     (lost?button('retryPractice','Retry room','','gold'):button('real','Start a real game','crossed','gold'))+
+     (!lost&&practice.id==='basics'?'<button class="control" data-course="advanced">Advanced Mechanics</button>':'')+
+     button('leave',practice.origin.guide?'Return to guide':practice.origin.home?'Return to menu':'Return to game');
+ }
+ function retryPractice(){
+   state=structuredClone(practice.challenge);
+   chosen=-1;dialog.close();render();teach();
+ }
+ // Hit-testing happens before normal event handlers. Advance only after
+ // the real control has completed its own click and redrawn the board.
+ let guidedClick=null;
+ document.addEventListener('click',e=>{
+   if(!practice)return;
+   const command=e.target.closest('[data-coach]')?.dataset.coach;
+   if(command){
+     e.stopImmediatePropagation();
+     if(command==='exit')exitCourse();
+     if(command==='next')advanceStep();
+     if(command==='hint')open('hint');
+     return;
+   }
+   if(!lessonStep())return;
+   if(lessonStep().read||!practice.target.contains(e.target)){
+     e.preventDefault();e.stopImmediatePropagation();
+     (lessonStep().read?coach.querySelector('.next-step'):practice.target).focus({preventScroll:true});
+     return;
+   }
+   guidedClick=e;
+ },true);
+ document.addEventListener('click',e=>{
+   if(e!==guidedClick)return;
+   guidedClick=null;
+   if(practice.index+1===practice.course.steps.length)practice.challenge=structuredClone(state);
+   advanceStep();
+ });
  function usePanel(pic,description,action='',label=''){
    const confirm=action&&V.active(state);
    return '<div class="supply">'+icon(pic)+'<p>'+description+'</p></div>'+
@@ -291,12 +589,12 @@
    const r=stats[statsMode],s=state;
    const tabs=['arcade','classic'].map(m=>'<button data-stats="'+m+'" aria-pressed="'+(statsMode===m)+'">'+modeName(m)+'</button>').join('');
    const table=rows=>'<dl>'+rows.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-   const now=statsMode===s.mode?'<h3>This run</h3>'+table([['Room',V.floor(s)+' / 15'],['Kills',s.kills],['Damage blocked',s.blocked]]):'';
+   const now=statsMode===s.mode&&!state.choosing&&!practice?'<h3>This run</h3>'+table([['Room',V.floor(s)+' / 15'],['Kills',s.kills],['Damage blocked',s.blocked]]):'';
    return '<div class="modes" role="group" aria-label="Records by mode">'+tabs+'</div>'+now+
      '<h3>Completed runs</h3>'+table([['Runs',r.runs],['Wins',r.won],['Win rate',r.runs?Math.round(1000*r.won/r.runs)/10+'%':'–'],
      ['Best score',r.best??'–'],['Deepest room',r.deepest||'–'],['Total kills',r.kills],['Damage blocked',r.blocked],
      ['Win streak',r.streak],['Best streak',r.longest]])+
-     '<small>Saved in this browser. Detailed records start in v1.2.</small>'+button('close','Back to game','','gold');
+     '<small>Saved in this browser. Detailed records start in v1.2.</small>'+button('close','Done','','gold');
  }
  function record(mode){
    const r=stats[mode];
@@ -320,8 +618,8 @@
    const opening=state.choosing;
    return '<div class="modes" role="group" aria-label="Choose mode">'+tabs+'</div>'+preview+
      (opening?(arcade?'<small>Tap your portrait during play to use your skill.</small>':''):record(selectedMode))+
-     (!opening&&V.active(state)?'<small>Starting a new run replaces this one.</small>':'')+
-     '<div class="flex">'+(opening?'':button('close','Cancel'))+button('fresh',arcade?(opening?'Play as '+V.heroes[selectedHero].name:'Start run'):'Start Classic','','gold')+'</div>';
+     (Saves.ongoing(state)?'<small>Starting a new game replaces your autosave.</small>':'')+
+     '<div class="flex">'+button('close','Cancel')+button('fresh',arcade?(opening?'Play as '+V.heroes[selectedHero].name:'Start game'):'Start Classic','','gold')+'</div>';
  }
  function relicText(id){
    const r=V.relics[id];
@@ -344,7 +642,8 @@
    const row=(id,pic,title,note,enabled)=>'<button data-reward="'+id+'" class="reward" '+(enabled?'':'disabled')+'>'+
      icon(pic)+'<span><b>'+title+'</b><small>'+note+'</small></span></button>';
    const offers=Object.keys(V.relics).filter(id=>r[id]).map(id=>row(id,id,V.relics[id].name,relicText(id),true)).join('');
-   return '<div class="fire">'+icon('fire')+'</div><h2 id="heading">Campfire</h2>'+
+   return (practice?'':'<button class="close" data-act="pause" aria-label="Pause menu">'+icon('pause')+'</button>')+
+     '<div class="fire">'+icon('fire')+'</div><h2 id="heading">Campfire</h2>'+
      '<p>Room '+V.floor(state)+' cleared · '+state.hp+' / 20 HP</p><p>Choose one reward</p>'+
      row('heal','heart','Rest',r.heal?'Heal '+r.heal+' HP to reach '+(state.hp+r.heal)+' / 20':'Already at full health',r.heal)+
      row('recharge','anvil','Recharge Reforge',r.recharge?'Restore one spent charge':'Charge still available',r.recharge)+
@@ -358,7 +657,8 @@
    else detail='Room '+V.floor(state)+' · '+state.cleared+' / 44 cards'+(V.arcade(state)?'':'<br>'+(-state.score)+' monster damage left.');
    detail+='<br>'+state.kills+' kills · '+state.blocked+' blocked';
    return '<div class="end">'+icon(won?'sword':'skull')+'<div class="score">'+state.score+' pts</div><p>'+(state.hero?V.heroes[state.hero].name:modeName(state.mode))+' · '+detail+'</p>'+record(state.mode)+'</div>'+
-     button('new','New run','restart','gold')+button('repeat','Retry this deal')+button('stats','Statistics','runes');
+     button('new','New Game','crossed','gold')+button('repeat','Retry this deal')+
+     (profile.slots.some(Boolean)?button('load','Saved Games','chest'):'')+button('home','Start screen');
  }
  function open(page){
    modalPage=page;
@@ -367,7 +667,15 @@
    if(page==='stats'){title='Statistics';statsMode=state.mode;body=statistics()}
    if(page==='pocket'){title=V.arcade(state)?'Pocket potion':'Potions';body=pocket()}
    if(page==='tool'){title=itemNames[state.item]||'Item used';body=tool()}
-   if(page==='guide'){title='How to play';body=rules()}
+   if(page==='guide'){title=Guide.topics[topic]?.[0]||'How to Play';body=guidePage()}
+   if(page==='settings'){title='Settings';body=settings()}
+   if(page==='pause'){title='Paused';body=pauseMenu()}
+   if(page==='load'||page==='save'){title=page==='load'?'Saved Games':'Save Game';body=slots(page==='save')}
+   if(page==='loadConfirm'||page==='overwrite'){title=(page==='overwrite'?'Replace':'Load')+' slot '+(slotIndex+1)+'?';body=confirmSlot(page==='overwrite')}
+   if(page==='saved'){title='Saved to slot '+(slotIndex+1);body='<p class="summary">'+runInfo(state)+'</p>'+button('resume','Continue','','gold')+button('home','Start screen')}
+   if(page==='tutorial'){title='Tutorial';body=tutorials()}
+   if(page==='hint'){title='Room hint';body='<p class="copy">'+practice.course.hint(state)+'</p>'+button('close','Keep playing','','gold')}
+   if(page==='complete'||page==='tryAgain'){title=page==='complete'?'Room cleared!':'You fell';body=finishText(page==='tryAgain')}
    if(page==='forge'){
     title=state.forged?'Reforge spent':'Reforge';
     body=state.forged?'<p>Equip a new weapon to clear the limit.'+(V.arcade(state)&&V.floor(state)<=10?' You can recharge at the next campfire.':'')+'</p>':'<p>Spend your charge to reset your weapon’s limit so it can hit any monster. Its strength stays the same.</p>';
@@ -378,23 +686,32 @@
       body+=button('close','Back to game','','gold');
     }
    }
-   if(page==='restart'){selectedMode=state.mode;selectedHero=state.hero||'knight';title=state.choosing?'Choose your hero':'New run';body=picker()}
+   if(page==='restart'){selectedMode=state.mode;selectedHero=state.hero||'knight';title='New Game';body=picker()}
    if(page==='end'){title=state.status==='won'?'Vault cleared!':'You fell';body=end()}
    $('inside').className='view-'+page;
-   const close=state.choosing?'':'<button class="close" data-act="close" aria-label="Close">×</button>';
+   const close=['complete','tryAgain'].includes(page)?'':'<button class="close" data-act="close" aria-label="Close">×</button>';
    $('inside').innerHTML=page==='camp'?camp():close+'<h2 id="heading">'+title+'</h2><div id="content">'+body+'</div>';
+   if(practice&&!lessonStep()&&!['complete','tryAgain','pause'].includes(page)){
+     $('inside').insertAdjacentHTML('beforeend','<button class="practice-link" data-act="leave">Exit tutorial</button>');
+   }
    if(!dialog.open)dialog.showModal();
    dialog.scrollTop=0;
  }
- dialog.oncancel=e=>{if(modalPage==='camp'||state.choosing)e.preventDefault()};
+ function cancelDialog(){
+   if(lessonStep()||modalPage==='camp')return;
+   if(modalPage==='complete'||modalPage==='tryAgain'){exitCourse();return}
+   dismiss();
+ }
+ dialog.oncancel=e=>{e.preventDefault();cancelDialog()};
  dialog.onclick=e=>{
    if(e.target===dialog){
-     if(modalPage==='camp'||state.choosing)return;
      const r=dialog.getBoundingClientRect();
-     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancelDialog();
      return;
    }
    const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.dataset.act==='retryPractice'){retryPractice();return}
+   if(menuAction(b))return;
    if(b.dataset.stats){
      statsMode=b.dataset.stats;
      $('content').innerHTML=statistics();
@@ -429,34 +746,28 @@
    }
    const action=b.dataset.act;
    if(action==='back'){open('camp');$('inside').querySelector('[data-reward]:enabled').focus();return}
-   if(action==='stats'){open('stats');$('content').querySelector('[aria-pressed=true]').focus();return}
-   if(action==='new'){open('restart');$('content').querySelector('[aria-pressed=true]').focus();return}
    dialog.close();
    if(action==='scroll')chosen=Number(b.dataset.index);
    if(['shield','scroll','crystal','sip','power'].includes(action)){commit(action);return}
    if(action==='confirm'&&modalPage==='forge')commit('forge');
-   if(action==='fresh'||action==='repeat'){
-     if(action==='repeat')state=V.retry(state);
-     else {
-       if(state.choosing){
-         if(selectedMode==='classic')state=V.fresh(false,state.initial,'classic');
-       }else state=V.fresh(false,null,selectedMode,state);
-       if(V.arcade(state))V.enlist(state,selectedHero);
-     }
-     chosen=-1;guardUntil=performance.now()+325;
-     $('live').textContent=modeName(state.mode)+' run, 20 HP.';
-     tone('new');render();
-   }
  };
  document.addEventListener('keydown',e=>{
-   if(e.repeat||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return;
+   if(e.repeat||atHome()||e.ctrlKey||e.altKey||e.metaKey)return;
+   if(lessonStep()){
+     if(e.key==='Escape'){e.preventDefault();exitCourse()}
+     if(e.key==='Tab'){
+       e.preventDefault();
+       const exit=coach.querySelector('[data-coach="exit"]');
+       const next=lessonStep().read?coach.querySelector('.next-step'):practice.target;
+       (document.activeElement===exit?next:exit).focus();
+     }
+     return;
+   }
+   if(dialog.open)return;
    if(['1','2','3','4'].includes(e.key))choose(+e.key-1);
-   if(e.key==='Escape'&&chosen>=0)choose(chosen);
-   if(e.key==='?')open('guide');
+   if(e.key==='Escape'){if(chosen>=0)choose(chosen);else open('pause')}
+   if(e.key==='?')showGuide(Guide.context(state,chosen));
    if(e.key.toLowerCase()==='s'&&state.hero)open('hero');
  });
- volume();render();
- if(state.choosing)open('restart');
- else if(state.status==='camp')open('camp');
- else if(!V.active(state))open('end');
+ volume();motion();showHome();
 })();
