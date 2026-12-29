@@ -82,27 +82,38 @@ A separate check ran 1,000 deals per class and pairing. At each camp the planner
 
 The Blood ruby and Bone charm did best for four classes. The Necromancer struggled with the ruby’s healing penalty alongside Blood pact. In human playtests, check how often players skip Rest for the ruby, when the crown’s higher limit pays off, and whether Rogue players save Ambush for large monsters. [Repeat both comparisons](DEVELOPMENT.md#compare-difficulty).
 
-## v2.1 · Start screen, saved games and tutorial
+## v2.1 · Start screen, saved games, guide and tutorials
 
-### Start screen
+### Start screen and pause menu
 
-- [ ] Offer **Resume Game**, **New Game** and **Saved Games**. Show Resume Game only when there’s a run in progress.
-- [ ] Let players keep multiple runs in separate slots on the same browser. Show the mode, class where applicable, room and HP for each occupied slot.
-- [ ] Keep the existing v2.0 save when upgrading. Resume from the exact hand or campfire and ask before overwriting an occupied slot.
+- [ ] Open the start screen on every fresh launch. Keep the existing 16-bit dungeon style, with flickering torches and floating embers. Respect reduced-motion settings.
+- [ ] Give **Resume Game**, **New Game** and **Saved Games** large, prominent buttons. Show Resume Game only when a run is in progress.
+- [ ] Group **Tutorial**, **How to Play**, **Statistics** and **Settings** below the main buttons. Use a smaller, distinct style and keep the tap targets comfortable on phones.
+- [ ] Replace the in-game restart arrow with a pause menu. Let players continue, save, start a new game or return to the start screen.
+
+### Saved games
+
+- [ ] Keep one automatic resume save and three separate manual save slots, all local to the current browser. Update the resume save after every game action. Only an explicit save can replace a manual snapshot.
+- [ ] Preserve existing v2.0 progress and records on upgrade. Resume the exact hand or campfire, including health, equipment, skill cooldowns, items, relics and curses.
+- [ ] Show the mode, class where applicable, room and HP for each occupied slot. Mark empty slots clearly and ask before overwriting an occupied slot.
+- [ ] In **Arcade**, let players load an earlier manual snapshot even after defeat. In **Classic**, enforce permadeath across all slots. Once a Classic run ends in defeat, no save of that run can revive it. Leave unrelated saves intact.
 
 ### Illustrated How to Play guide
 
-- [ ] Pair every section with an image from the game. Highlight the card, control or indicator the section explains and add a short caption.
-- [ ] Show the consequence of a move where useful. For example, show a weapon’s rank limit before and after a fight, then highlight the monsters it can still hit.
-- [ ] Keep images and labels legible on phones and laptops. Use outlines and text so the highlight works without relying on colour alone.
+- [ ] Give each topic its own page with a contents menu and **Previous** and **Next** controls.
+- [ ] Build an interactive example for every topic using the game's existing artwork and controls. Highlight the relevant card, control or indicator with an outline and a short caption. Keep examples legible on phones and laptops.
+- [ ] Show the result of a move. For example, let players try a weapon hit, see the rank limit change and identify which monsters the weapon can still hit.
+- [ ] When a card is selected, open the guide at the relevant topic. Keep examples separate from the live game and restore the same selection when the guide closes.
 
-### Playable tutorial
+### Two playable tutorials
 
-- [ ] Recommend **Play Tutorial** on the first visit. Let players skip it or replay it at any time from the start screen or the in-game guide.
-- [ ] Guide players through each part of the interface. Highlight one target at a time, say what to tap or click, then wait for the player to act before showing the result.
-- [ ] Use scripted practice rooms with the real game controls. Start with HP, room progress, the deck and card previews. Have players equip a weapon, fight, heal and see the fourth card carry over.
-- [ ] Introduce bare hands, rank limits, Reforge and fleeing. Then practise class skills, items, the potion pocket, traps and a campfire choice. Point out the score, statistics, sound, guide and game menu as players use them.
-- [ ] Let players exit practice at any step and return to their run. Keep tutorial play separate from saves, scores, streaks and the item draw.
+- [ ] Prominently recommend **The Basics** on the first visit, with a clear option to skip. Make both tutorials independently replayable at any time from the start screen and in-game guide. Aim for 3–5 minutes for the introductory walkthrough.
+- [ ] Use a fixed Knight, predetermined cards and the real game controls. Dim the rest of the screen, highlight one target and give one short tap or click instruction. During guided steps, block incorrect actions and wait for the intended action before showing its effect.
+- [ ] **The Basics** covers HP, room progress, the deck, card previews, equipping weapons, combat, bare hands, rank limits, potions, carrying the fourth card, fleeing and Reforge.
+- [ ] **Advanced Mechanics** covers classes, passives, active skills and cooldowns, weapon variants, single-use items, the potion pocket, traps, campfires, relics and optional curses.
+- [ ] Introduce each part of the interface in context, including the score, statistics, sound, guide and pause menu.
+- [ ] Finish with an independent practice room. Allow free choices and offer hints on request. On completion, offer to start a real game immediately.
+- [ ] Allow players to exit at any step and return to their previous screen or run. Practice must leave the autosave, manual slots, scores, streaks and item draw unchanged.
 
 ## v2.2 · Beyond the vault
 
