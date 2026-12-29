@@ -177,7 +177,7 @@ Keep the original five Arcade classes available from the start. Clearing room 15
 
 In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode will add more decisions to the same small screen.
 
-Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.3 before tuning difficulty. 
+Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.3 before tuning difficulty.
 
 ### Low effort, small reward
 
