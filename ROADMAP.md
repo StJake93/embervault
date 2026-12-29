@@ -144,3 +144,33 @@ The target is 50–60% wins across classes for the room planner. Each column use
 - Give each five-room chapter its own environment and boss with visible attack patterns.
 - Introduce Infinite mode. Reshuffle each 15-room deck, carry equipment forward and increase difficulty gradually.
 - Let Arcade winners bank the victory before continuing into Infinite. Track depth separately.
+
+## v2.3 · Mastery and feedback
+
+In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode will add more decisions to the same small screen.
+
+Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.2 before tuning difficulty. Treat the remaining ideas as candidates for later releases.
+
+### Low effort, small reward
+
+- [ ] Mark rooms 5, 10 and 15 on the progress bar.
+- [ ] Show how many HP a potion would waste before drinking.
+- [ ] Label disabled Flee with the reason it is unavailable.
+- [ ] Flag a new personal best on the results screen.
+- [ ] Label older save slots that use previous rules.
+
+### Medium effort, medium reward
+
+- [ ] When a weapon hit would put a visible monster out of reach, mark that monster in the preview.
+- [ ] Let players expand an attack cost to see weapon, trap, class and relic effects.
+- [ ] Summarise damage, wasted healing, retreats and unused resources after each run.
+- [ ] Compare a proposed weapon against the equipped one using the monsters in this room.
+- [ ] Track wins, attempts and deepest room by class, separating fresh deals from retries.
+
+### High effort, high reward
+
+- [ ] Replay any completed room in practice and try alternative moves without affecting records.
+- [ ] Offer a daily shared deal with fixed equipment and a shareable result.
+- [ ] Let each class choose between two skill upgrades at the first campfire.
+- [ ] Offer branching routes between chapters with visible risks and rewards.
+- [ ] Build a challenge book of handcrafted tactical puzzles with optional hints and multiple solutions.
