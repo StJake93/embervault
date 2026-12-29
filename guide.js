@@ -3,21 +3,21 @@
 // the same topic cannot affect the hand sitting behind the guide.
 const Guide=((V,L)=>{
   const topics={
-    rooms:['Rooms and health','heart','Clear 15 rooms with at least 1 HP. Take three of four cards in any order. The fourth stays in its slot. In room 15, resolve both remaining cards.'],
+    rooms:['Rooms and health','heart','Clear 15 rooms with at least 1 HP. Take three of four cards in any order. The fourth stays in its slot. In room 15, resolve both remaining cards. Arcade deals and flee redraws include a weapon or potion through room 5. Tap the deck to see counts.'],
     combat:['Fighting monsters','crossed','Clubs and spades are monsters. J, Q, K and A deal 11, 12, 13 and 14. A weapon blocks its effective ATK. Bare hands preserve your limit. Either attack clears the monster. At 0 HP you fall.'],
-    limits:['Limits and Reforge','anvil','A weapon hit sets the highest rank it can hit next. Equal ranks are allowed. Crossed swords mean a hit is legal. A broken blade marks a monster out of reach. Both modes start with one Reforge.'],
-    weapons:['Weapons','sword','Diamonds replace your weapon and clear the limit. The rank is its base ATK. Select a monster to see the actual damage and next limit. Classic has swords only.'],
+    limits:['Limits and Reforge','anvil','A weapon hit sets the highest rank it can hit next. Equal ranks are allowed. Crossed swords mean a hit is legal. A broken blade marks a monster out of reach. Both modes start with one Reforge. New Arcade runs restore a spent charge on entering room 15.'],
+    weapons:['Weapons','sword','Diamonds replace your weapon and clear the limit. The corner shows rank. ATK includes lasting bonuses. Select a monster to see the actual damage and next limit. Classic has swords only.'],
     potions:['Drinking potions','potion','Hearts heal up to 20 HP. Only the first drink each room works, even at full health. Grey hearts still cost a pick. Leave one for the next room or store it in Arcade.'],
     flee:['Fleeing','boot','Flee before choosing a card to move the entire hand to the bottom. The room number stays the same. You must face the replacement hand. You cannot flee the final room.'],
     skills:['Class skills','knight','In Arcade, tap your portrait or equipped weapon to see your class. Passives work automatically. Skills take no pick and recharge after five rooms. Armed effects cannot stack.'],
     pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Keep up to 5 HP, or 7 as Alchemist. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
     items:['Single-use items','shield','Each new Arcade deal gives one item. Each set of three deals includes all three items in shuffled order. Use one without spending a pick. A retry restores the original item.'],
     traps:['Traps','spikes','In Arcade rooms 3, 6, 9, 12 and 14, the first monster carries a trap. Add 3 damage after weapon protection, or 1 for a Rogue. Leave it behind, flee, swap it or use a staff to disarm it.'],
-    camp:['Campfires','fire','After Arcade rooms 5 and 10, take one reward. Rest for up to 5 HP, recharge a spent Reforge or sharpen your current weapon for +1 ATK. Sharpening keeps the limit. Switching weapons removes the upgrade.'],
+    camp:['Campfires','fire','The first Arcade campfire grants Tempered (+1 ATK on every weapon for this run). Choose one extra reward there and another after room 10. Rest for up to 5 HP, recharge a spent Reforge or sharpen your current weapon for +1 ATK. Sharpening keeps the limit. Switching weapons removes the upgrade.'],
     relics:['Relics and curses','ruby','You can spend a campfire reward on a relic. Its effect lasts until the run ends. Cursed relics ask for confirmation. Go back to decline before choosing another reward.'],
     score:['Modes and scoring','runes','The deck holds 26 monsters and the 2 to 10 of both red suits. Tap the chart to see statistics. Each mode keeps its own wins, best score and streaks.'],
     saves:['Saving a run','chest','Pause to save a snapshot in one of three slots. Resume Game opens your latest autosave. Saves stay in this browser. A Classic defeat clears every snapshot of that attempt. Arcade snapshots survive defeat.'],
-    controls:['Controls','pause','Tap a card to preview it and again to cancel. Press 1–4 to choose, S for your class, Escape to cancel or pause, and ? for help. Tab and Enter also work. Select a card before opening the book for its topic.']
+    controls:['Controls','pause','Tap a card to preview it and again to cancel. Press 1–4 to choose, S for your class, D for the Arcade deck, Escape to cancel or pause, and ? for help. Tab and Enter also work. Select a card before opening the book for its topic.']
   };
   const ids=Object.keys(topics);
   function context(s,i){
@@ -76,7 +76,7 @@ const Guide=((V,L)=>{
           ['11 HP. Store the 6 instead of drinking it.','11 HP. Pocket +5. You still have your drink.','16 HP. Pocket empty. You have two picks left.'][step],3);
       case 'items':
         return result([['shield','crystal','scroll'][step]],['Show crystal','Show scroll','Show shield'][step],
-          ['Shield · Arm to block up to 4 on the next damaging hit, including traps. Lower it to save it.','Crystal · Add 2 ATK until you change weapons. The rank limit stays.','Scroll · Swap one card with the top of the deck. The old card goes to the bottom.'][step],3);
+          ['Shield · Arm to block up to 4 on the next damaging hit, including traps. Lower it to save it.','Crystal · Add 2 ATK until you change weapons. The rank limit stays.','Scroll · Swap one card with the top of the deck. The old card returns halfway down the deck.'][step],3);
       case 'traps':
         if(step)move('shield');
         return result([2,'shield'],step?'Lower shield':'Arm shield', 'Sword 5 vs 9 plus a trap. '+(step?'Shield blocks 4. ':'')+'Lose '+V.forecast(s,2).blade+' HP.');
