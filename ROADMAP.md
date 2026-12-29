@@ -139,17 +139,45 @@ The target is 50–60% wins across classes for the room planner. Each column use
 
 [Repeat the simulation](DEVELOPMENT.md#compare-difficulty). Human win rates remain unknown. In playtests, watch how often players spend all three resources early and where they lose in the final two rooms.
 
-## v2.2 · Beyond the vault
+## v2.2 · Unlockable classes
+
+Keep the original five Arcade classes available from the start. Clearing room 15 with each one unlocks its counterpart for future Arcade runs.
+
+| Win as | Unlock | Active ability | Passive ability |
+| --- | --- | --- | --- |
+| Knight | Paladin | **Smite** instantly defeats one monster of rank 10 or lower. | **Blessing** reduces damage from spades by 1. |
+| Mage | Sorcerer | **Distort** reduces each of the next three incoming hits by 2. | **Wild Magic** makes powerful staves appear more often. |
+| Necromancer | Cleric | **Holy Light** restores up to 10 HP. | **Divinity** adds 1 HP to every potion. |
+| Alchemist | Artificer | **Experiment** swaps the stats of two chosen cards in the current room. Three uses per run. | **Firepower** preserves a weapon’s rank limit on its first use. |
+| Rogue | Assassin | **Guild Supplies** adds a dagger with a rank limit of 14 to the hand. | **Expert** raises the minimum rank limit of every dagger from 7 to 8. |
+
+### Unlocks and progression
+
+- [ ] Show locked portraits and the required win in class selection. Announce each new unlock on victory.
+- [ ] Store unlocks separately from run snapshots so loading an older save cannot undo progress. Practice and Classic do not award unlocks.
+- [ ] Show remaining hits and charges, preview targeted actions and allow cancellation before spending a use.
+- [ ] Add five portraits, update the tutorial and guide, and test save, retry and reload behaviour for each class.
+- [ ] Compare all ten classes on matching deals. Check win rates, early losses and how often each ability changes a fight.
+
+### Decisions before implementation
+
+- Existing records group wins by mode. Decide how to credit earlier wins when the winning class is unknown.
+- Confirm the existing five-room cooldown for all actives except Experiment. Decide whether Smite bypasses traps and whether fully blocked hits consume Distort.
+- Define the rank threshold and odds for Wild Magic, and how Divinity interacts with stored potions and the Blood ruby.
+- Define which stats Experiment exchanges across suits, how ranks above 10 work on red cards and whether Reforge resets Firepower.
+- Fresh weapons already accept rank 14. Define the supplied dagger’s ATK separately from its limit and decide how it enters a full four-card hand.
+
+## v2.3 · Beyond the vault
 
 - Give each five-room chapter its own environment and boss with visible attack patterns.
 - Introduce Infinite mode. Reshuffle each 15-room deck, carry equipment forward and increase difficulty gradually.
 - Let Arcade winners bank the victory before continuing into Infinite. Track depth separately.
 
-## v2.3 · Mastery and feedback
+## v2.4 · Mastery and feedback
 
 In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode will add more decisions to the same small screen.
 
-Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.2 before tuning difficulty. Treat the remaining ideas as candidates for later releases.
+Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.3 before tuning difficulty. 
 
 ### Low effort, small reward
 
@@ -167,10 +195,13 @@ Start with the weapon limit warning, damage breakdown and end-of-run review. Pla
 - [ ] Compare a proposed weapon against the equipped one using the monsters in this room.
 - [ ] Track wins, attempts and deepest room by class, separating fresh deals from retries.
 
-### High effort, high reward
+## v2.5 · Replay and challenges
 
 - [ ] Replay any completed room in practice and try alternative moves without affecting records.
 - [ ] Offer a daily shared deal with fixed equipment and a shareable result.
+- [ ] Build a challenge book of handcrafted tactical puzzles with optional hints and multiple solutions.
+
+## v3.1 · Class specialisations and branching paths
+
 - [ ] Let each class choose between two skill upgrades at the first campfire.
 - [ ] Offer branching routes between chapters with visible risks and rewards.
-- [ ] Build a challenge book of handcrafted tactical puzzles with optional hints and multiple solutions.
