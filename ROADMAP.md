@@ -47,9 +47,40 @@ The planner used the same 5,000 deals as the v1.1 test. The v1.2.1 Arcade result
 
 ## v2.0 · Characters and equipment
 
-- Prototype Knight, Rogue, Mage, Alchemist and Necromancer. Give each a passive effect and an active ability with a cooldown measured in rooms.
-- Try swords, axes, daggers, hammers and staves. Distinguish weapon behaviours before adding rarity.
-- Offer relics and optional curses with clear costs. Test for combinations that remove meaningful choices.
+- [x] Choose a Knight, Rogue, Mage, Alchemist or Necromancer before a new Arcade run. Each has a passive and a skill that recharges after five rooms.
+- [x] Give swords, axes, daggers, hammers and staves distinct effects. Show the next rank limit and actual damage before each hit.
+- [x] Offer a relic and an optional cursed relic alongside the normal rewards after rooms 5 and 10. Explain the cost before confirmation.
+- [x] Check combat previews across classes, weapons and relic pairs. Preserve Classic, existing runs, item draws and retries.
+
+### v2.0 balance check
+
+The same room planner played 5,000 matching deals per row. Each class received the same cards, weapon assignments and item on each deal. It used class skills and chose from Rest, Recharge and Sharpen at campfires. The first two rows repeat the previous rules for comparison.
+
+| Rules or class | Lost by room 5 | Reached room 15 | Won | Win rate |
+| --- | ---: | ---: | ---: | ---: |
+| Classic | 140 | 2,138 | 384 | 7.68% |
+| Arcade v1.2.1 | 12 | 3,753 | 1,497 | 29.94% |
+| Knight | 10 | 3,325 | 1,323 | 26.46% |
+| Rogue | 16 | 3,261 | 1,189 | 23.78% |
+| Mage | 14 | 3,383 | 1,383 | 27.66% |
+| Alchemist | 7 | 3,345 | 1,299 | 25.98% |
+| Necromancer | 19 | 3,324 | 1,262 | 25.24% |
+
+The planner won 25.8% of the 25,000 class runs. All five classes fell within the 20–30% playtest target, with fewer victories than the previous Arcade benchmark. The planner uses a fixed strategy and cannot tell us how often people will win.
+
+### Relic combinations
+
+A separate check ran 1,000 deals per class and pairing. At each camp the planner took the specified relic, even if it needed healing. Rates include runs that ended before a campfire.
+
+| Class | Ring + charm | Ring + crown | Ruby + charm | Ruby + crown |
+| --- | ---: | ---: | ---: | ---: |
+| Knight | 19.5% | 15.4% | 28.3% | 25.4% |
+| Rogue | 18.3% | 15.6% | 28.4% | 25.2% |
+| Mage | 25.1% | 20.7% | 33.7% | 31.6% |
+| Alchemist | 18.7% | 14.8% | 30.7% | 25.8% |
+| Necromancer | 17.0% | 15.3% | 16.0% | 17.2% |
+
+The Blood ruby and Bone charm did best for four classes. The Necromancer struggled with the ruby’s healing penalty alongside Blood pact. In human playtests, check how often players skip Rest for the ruby, when the crown’s higher limit pays off, and whether Rogue players save Ambush for large monsters. [Repeat both comparisons](DEVELOPMENT.md#compare-difficulty).
 
 ## v2.1 · Beyond the vault
 

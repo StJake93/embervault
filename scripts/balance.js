@@ -1,9 +1,9 @@
 'use strict';
-// Compare both modes using the same shuffled decks and the same room planner.
+// Compare classes and older rules using the same shuffled decks and the same room planner.
 // The planner can see only the cards in the current room. It favours health,
 // useful weapons, strong carry cards and keeping a Reforge in reserve.
 const V = require('../docs/engine.js');
-const samples = Number(process.argv[2] ?? 5000);
+const samples = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(samples) || samples < 1) throw Error('Expected a positive sample size');
 let seed = 222638;
 const random = () => (seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296;
@@ -83,14 +83,22 @@ function plan(state) {
 let itemSeed = 901;
 const itemRandom = () => (itemSeed = (Math.imul(itemSeed,1664525)+1013904223) >>> 0) / 4294967296;
 let previousArcade = null;
-function play(deck,mode) {
-  const s = V.fresh(false,deck,mode,mode==='arcade'?previousArcade:null,itemRandom);
-  if (mode==='arcade') previousArcade = s;
+// Each class gets the same deck, item and diamond assignments per trial.
+let gearSeed=481;
+const gearRandom=() => (gearSeed=(Math.imul(gearSeed,1664525)+1013904223)>>>0)/4294967296;
+function play(s,policy) {
+  let powers=0;
   while (V.active(s)) {
-    // Fixed policies for the three tools. Never inspect the next draw.
     if (s.item === 'shield' && !s.armed) V.move(s,'shield');
     if (s.item === 'crystal' && ((s.sword>=8 && (s.cap??14)>=10) || s.hp<=6 || V.floor(s)===15)) {
       V.move(s,'crystal');
+    }
+    if (s.hero && !V.powerHint(s) && (s.hero==='knight' || s.hero==='rogue' ||
+        (s.hero==='alchemist' && (s.hp<=17 || V.floor(s)===15)) ||
+        (s.hero==='mage' && s.room.some(c=>c&&V.monster(c)&&!V.canHit(s,c))) ||
+        (s.hero==='necromancer' && s.hp>=6 && s.sword>=5 && (s.cap??14)>=9))) {
+      if (!V.move(s,'power')) throw Error('Invalid class power');
+      powers++;
     }
     const moves = plan(s);
     if (s.item === 'scroll' && s.deck.length) {
@@ -101,30 +109,44 @@ function play(deck,mode) {
       },-1);
       const threat = V.forecast(s,worst);
       if (worst>=0 && (!moves || ((threat.blade??threat.fist)>=10 && V.floor(s)<12))) {
-        if (!V.move(s,'scroll',worst)) throw Error('Invalid scroll');
+        if (!V.move(s,'scroll',worst)) throw Error('Invalid swap');
         continue;
       }
     }
-    if (!moves) break; // No surviving path through the visible cards.
+    if (!moves) break;
     for (const [action,i] of moves) {
       if (!V.move(s,action,i)) throw Error('Illegal action in plan');
     }
     if (s.status === 'camp') {
-      const choice = s.hp <= 13 ? 'heal' : s.forged ? 'recharge' : s.hp < 20 ? 'heal' : 'upgrade';
+      const usual=s.hp <= 13 ? 'heal' : s.forged ? 'recharge' : s.hp < 20 ? 'heal' : 'upgrade';
+      const choice=policy?.[V.floor(s)===5?0:1] ?? usual;
       if (!V.rest(s,choice)) throw Error('Invalid campfire choice');
     }
   }
-  return {room:V.floor(s),won:s.status === 'won'};
+  if (!V.valid(s)) throw Error('Invalid save');
+  return {room:V.floor(s),won:s.status === 'won',powers};
 }
 
-const results = ['classic','arcade'].map(mode => ({mode, samples, earlyLosses:0, finalRooms:0, wins:0}));
+// Force each legal pair of relics for a separate stress test.
+const compare=process.argv[3]==='relics';
+const policies=compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
+const results=(compare?[]:['classic','arcade']).concat(Object.keys(V.heroes)).flatMap(hero=>
+  policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0})));
 for (let i=0; i<samples; i++) {
   const deck = shuffle();
+  previousArcade=V.fresh(false,deck,'arcade',previousArcade,itemRandom);
+  const savedSeed=gearSeed;
   for (const row of results) {
-    const run = play(deck,row.mode);
+    const s=row.hero==='classic'?V.fresh(false,deck,'classic'):V.retry(previousArcade);
+    if (V.heroes[row.hero]) {
+      gearSeed=savedSeed;
+      if(!V.enlist(s,row.hero,gearRandom)) throw Error('Invalid class');
+    }
+    const run = play(s,row.policy);
     if (run.room <= 5 && !run.won) row.earlyLosses++;
     if (run.room === 15) row.finalRooms++;
     if (run.won) row.wins++;
+    row.powers+=run.powers;
   }
 }
-console.table(results.map(row => ({...row,winRate:(100*row.wins/samples).toFixed(2)+'%'})));
+console.table(results.map(row => ({...row,policy:row.policy?.join('+')??'standard',winRate:(100*row.wins/samples).toFixed(2)+'%'})));

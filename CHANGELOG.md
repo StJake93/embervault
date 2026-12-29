@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Added Knight, Rogue, Mage, Alchemist and Necromancer to new Arcade runs. Each class has a passive and a skill that recharges after five rooms.
+- Added original pixel portraits and distinct swords, axes, daggers, hammers and staves. Combat previews include weapon effects, abilities, traps and relics.
+- Added two relic choices to each campfire. A cursed relic shows its cost and asks for confirmation.
+- Preserved Classic, existing runs, records and the shuffled item cycle. Retrying a class run restores its class, card order, weapon assignments and original item.
+- Added tests for class interactions and a repeatable balance comparison for all five classes and every relic pair.
+
 ## 1.2.1
 
 - Fixed the opening hand always awarding a shield. Arcade now draws items separately from the cards.

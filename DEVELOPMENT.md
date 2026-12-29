@@ -26,12 +26,20 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 9. Store a spent potion, reload and drink it in the next room. Check the crystal keeps the rank limit, then replace the sword.
 10. Open statistics. Verify a finished run increments the correct mode once, including after a reload.
 11. From a fresh save, start six Arcade deals. Check that each group of three contains one of each item, with no consecutive repeats. Reload or retry midway and confirm the same item returns.
+12. Start an Arcade run as each class. Select a monster and use a skill. Check the cost updates immediately, the skill costs no pick and the next available room persists after reloading.
+13. Equip each type of weapon. Check the next limit, effective ATK and HP paid. Reforge a used hammer. Test a Rogue’s bare-handed hit with and without Ambush.
+14. Choose a cursed relic, go back, then accept. Reload and check the class panel and combat or healing preview. Retry and verify the same class, deck, gear assignments and item without any relics.
+15. Open a v1.2.1 save, resume it and confirm diamonds are still swords. Use the circular arrow to start a new Arcade class run.
 
 ## Compare difficulty
 
-Run `node scripts/balance.js 5000` to repeat the [v1.2 comparison](ROADMAP.md#v12-balance-check). The optional argument sets the number of deals per mode. A fixed seed gives both modes the same shuffled deck in each pair. A separate seed controls the Arcade item draw so it cannot change the test decks.
+Run `node scripts/balance.js 5000` to repeat the [v2.0 comparison](ROADMAP.md#v20-balance-check). The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds keep decks, items and weapon assignments identical across the five classes.
 
-The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong sword or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded. Use these results to compare changes alongside human playtests.
+The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong weapon or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded.
+
+The planner arms Bulwark and Ambush when available, raises the limit when a monster is out of reach and brews when missing at least 3 HP or in the last room. It casts Blood pact at 6 HP or higher with at least 5 base strength and a limit of at least 9. It does not optimise for each weapon or predict unseen draws.
+
+Run `node scripts/balance.js 1000 relics` to force each of the four relic combinations for each class. It takes the specified relic whenever it reaches a camp, even at low HP. This measures the risk of always choosing a pairing. Use human playtests to check how players adapt to the hand and the choice of rewards.
 
 ## GitHub Pages
 

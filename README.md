@@ -1,31 +1,32 @@
 # Embervault
 
-A single-player dungeon card game for phones and laptops. Pick three cards, leave one for the next room and survive all 15 rooms. Each monster you defeat with a sword changes what that sword can fight next.
+A single-player dungeon card game for phones and laptops. Choose three cards, leave one for the next room and survive all 15 rooms.
 
-[Play on GitHub Pages](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
+[Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Choose a mode
+## Play v2.0
 
-**Arcade** is the default in v1.2. Start with a strength 5 sword and a single-use item. Save a potion for later, dodge traps and choose a reward after rooms 5 and 10. You keep your points if you die.
+**Arcade** starts you with a strength 5 sword, one Reforge and a shield, crystal or scroll. Choose a class before the deal. Your class stays with you for the run.
 
-**Classic** keeps the original challenge. Start with bare hands, one Reforge and no campfires. Each mode tracks its own runs, wins and best score.
+- **Knight** can block 2 points of the next damaging hit and takes less damage from kings and aces.
+- **Rogue** can halve a bare-handed hit and takes less damage from traps.
+- **Mage** can raise a weapon’s rank limit and hits high spades harder.
+- **Alchemist** can brew a free heal and store larger potions.
+- **Necromancer** can trade HP for weapon strength and takes less damage from weak monsters when fighting barehanded.
 
-Tap the mode name below the cards or the circular arrow to change modes. Starting a new run replaces the current one.
+Tap your portrait below the cards to use a skill or inspect your gear. Each skill recharges after five rooms. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. At the campfires after rooms 5 and 10, choose a standard reward or a relic. Some relics carry a curse that lasts for the rest of the run.
 
-## New in v1.2
+**Classic** keeps the original challenge. Start with bare hands, swords only and one Reforge. There are no classes, items, pockets, traps or campfires. Each mode tracks its own records.
 
-- Select a heart and tap **Store** to pocket up to 5 HP. Tap the bottle below the cards to drink it later.
-- Tap the shield, crystal or scroll below the cards to see its effect. Each shuffled set of three new Arcade runs gives you one of each. Retrying a deal restores its original item.
-- A red **Trap +3** strip warns of extra damage. Leave that monster for the next room to disarm it.
-- Tap the bar chart beside the score or pick count for your statistics in either mode.
+## First room
 
-## First run
+Tap a card to preview its cost. Tap it again to cancel. Try equipping the 7, fighting the 9 with it and drinking the potion. You’ll start the next room at full health. Crossed swords mark monsters your weapon can hit.
 
-Tap a card to see what it will cost. Tap it again to cancel. Try equipping the 7, fighting the 9 with it and taking the potion. You'll enter the next room on full health with a sword that can hit monsters up to rank 9.
+Tap the bottle to use a stored potion, the chart for records, the book for rules or the speaker for sound. On a keyboard, use 1 to 4 to select a card, S to open your class, Escape to cancel, and Tab and Enter to choose an action.
 
-Crossed swords show which monsters you can hit with your weapon. The potion indicator tells you whether you can still heal this room. Use the book for the rules and the speaker for sound. On a keyboard, use 1 to 4 to select a card, Escape to cancel, and Tab and Enter to choose an action.
+## Returning players
 
-The game saves automatically in this browser. Existing v1.0 saves at the same site address open in Classic. Existing v1.1 saves keep their mode, hand and score. A new device, browser or domain starts with a separate save.
+The game saves automatically in this browser. Existing runs and retries keep their old rules. **To choose a class, tap the circular arrow, select Arcade and start a new run.** This replaces your current run. Each set of three new Arcade deals still gives you all three items in shuffled order. Retrying restores the same item, class, deck and weapon types.
 
 ## Run locally
 
@@ -49,4 +50,4 @@ See [Development and publishing](DEVELOPMENT.md) for the file layout, phone chec
 
 ## Credits
 
-Embervault draws on the dungeon solitaire mechanics of [Scoundrel](https://www.stfj.net/art/2011/Scoundrel.pdf) by Zach Gage and Kurt Bieg (2011). Embervault adds Reforge, Arcade scoring, campfire choices, original pixel graphics and a dungeon backdrop.
+Embervault draws on the dungeon solitaire mechanics of [Scoundrel](https://www.stfj.net/art/2011/Scoundrel.pdf) by Zach Gage and Kurt Bieg (2011). Embervault adds classes, weapon effects, relics, curses, Reforge, Arcade scoring, original pixel graphics and a dungeon backdrop.
