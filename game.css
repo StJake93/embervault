@@ -426,3 +426,96 @@ a{color:var(--sun);text-underline-offset:3px}
  #inside.view-stats{padding:18px 14px}
  .view-stats dl{font-size:15px}
 }
+
+/* Class portraits reuse a ledger slot, so the hand stays the same size. */
+.axe-card small,.hammer-card small,.dagger-card small,.staff-card small{color:#225777}
+#ledger #mode.portrait{gap:7px;padding:3px 10px 4px 6px;text-align:left;border-color:#daaa60;background:#302442}
+#mode.portrait:after{display:none}
+#ledger .portrait .px{width:34px;height:34px}
+#ledger .portrait small{color:#ffda82;font-size:.8em}
+#mode.portrait span{display:grid;gap:1px}
+#ledger #mode.waiting{border-color:#696b95;background:#222342}
+#ledger .waiting small{color:#d8d7ef}
+#ledger #mode.charged{border-color:#66cfb5;background:#18323f}
+#ledger .charged small{color:#acffdd}
+button.equipment{justify-content:flex-start}
+button.equipment:hover b{color:var(--sun)}
+@container (max-width:490px){
+ #ledger #mode.portrait{padding:2px 7px 4px 4px;gap:4px}
+ #ledger .portrait .px{width:27px;height:27px}
+ #ledger .portrait small{font-size:12px}
+}
+@container (max-width:310px){
+ #ledger #mode.portrait{padding:2px 3px 3px 2px;gap:2px}
+ #ledger .portrait .px{width:24px;height:24px}
+ #ledger #points .px{display:none}
+ #ledger #potion{padding:4px}
+ #ledger button{gap:3px}
+}
+
+.party{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:19px 0}
+.party :where(button),.hero-name{--aura:#5f334a}
+[data-hero=rogue],.hero-name.rogue{--aura:#235c4a}
+[data-hero=mage],.hero-name.mage{--aura:#473078}
+[data-hero=alchemist],.hero-name.alchemist{--aura:#7b4a2e}
+[data-hero=necromancer],.hero-name.necromancer{--aura:#214667}
+.party button{border-radius:4px;padding:7% 4% 4%;aspect-ratio:.95;align-items:flex-end;min-width:0;background:linear-gradient(#131428,var(--aura));box-shadow:inset 0 0 0 2px #626382,0 3px #09091b}
+.party .px{width:92%;height:auto;filter:drop-shadow(0 2px #100b20)}
+.party [aria-pressed=true]{background:linear-gradient(#614833,#d18a41);box-shadow:inset 0 0 0 3px #ffdc77,0 3px #995127,0 0 13px #ffcb422e}
+.party [aria-pressed=true]:after{content:'';width:9px;height:9px;background:#ffcf64;position:absolute;bottom:-6px;transform:rotate(45deg)}
+.party button:hover{filter:brightness(1.25)}
+.hero-name{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--sun);font-size:29px;line-height:1.15;padding:8px 0 10px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--aura),transparent 25%),transparent)}
+.hero-name strong,.traits b,.kit b{font-weight:normal}
+.hero-name .px{width:76px;height:76px;filter:drop-shadow(0 4px #100c23)}
+.traits{display:grid;margin:3px 0 12px;text-align:left}
+.traits>div,.kit{padding:11px 2px;border-top:2px solid #353654;line-height:1.28}
+.traits b,.kit b{color:#ffda80;font-size:20px}
+.traits>div:first-child b{color:#84e9d1}
+#inside .traits small{display:inline-block;font-size:15px;margin-left:6px;color:#d6c7ff}
+#inside .traits p,#inside .kit small{font:15px/1.35 system-ui,sans-serif;color:#f0edfa;margin:4px 0 0}
+#inside .kit small{font-size:14px}
+.kit{display:flex;align-items:center;gap:16px}
+.kit .px{width:39px;height:39px}
+.kit .ouch,.reward .ouch{display:block;margin-top:4px;color:#ffa9a4}
+.power-note{background:#262745;padding:10px;text-align:center;border-radius:4px;color:#dbd6ef}
+.view-hero .kit:first-of-type,.view-hero .power-note+.kit,.view-hero .control+.kit{margin-top:22px}
+.view-restart .flex:has(:only-child){display:flex}
+.view-restart .flex:has(:only-child) b{font-size:20px}
+.view-restart .stats{margin:6px 0;font-size:16px}
+.view-restart .flex{grid-template-columns:1fr 2fr}
+.view-restart .control{padding:8px 4px}
+#inside.view-camp{padding:21px}
+.view-camp .fire .px{width:54px;height:54px}
+#inside.view-camp p{margin-bottom:6px}
+.view-camp h3{color:#94e6d8;margin-top:14px;font-size:17px}
+.view-camp .reward{padding:10px 13px}
+.reward[data-reward=ruby],.reward[data-reward=crown]{background:#38243a;border-color:#b66577}
+@media(max-width:500px),(max-height:735px){
+ #inside.view-restart,#inside.view-hero,#inside.view-camp{padding:19px 16px 23px}
+ .view-restart h2,.view-hero h2{padding-bottom:12px}
+ .view-restart .modes button{padding:8px 3px;font-size:18px}
+ .party{gap:6px;margin:14px 0}
+ .hero-name{padding:7px 0;gap:10px;font-size:25px}
+ .hero-name .px{width:63px;height:63px}
+ .traits>div{padding:9px 1px}
+ .traits{margin-bottom:5px}
+ .traits b,.kit b{font-size:18px}
+ #inside .traits small{font-size:14px}
+ #inside.view-restart #content>small,.view-restart .stats{font-size:15px;line-height:1.25}
+ .view-restart .flex{margin-top:16px}
+ .view-camp .fire .px{width:42px;height:42px}
+ .view-camp .reward{margin:8px 0;padding:8px 10px}
+ #inside .reward small{font-size:15px;margin-top:3px}
+}
+@media(max-height:640px){
+ #inside.view-restart{padding:12px 14px 17px}
+ .view-restart h2{font-size:21px;padding-bottom:9px}
+ .view-restart .modes button{padding:5px}
+ .party{margin:10px 0}
+ .hero-name .px{width:47px;height:47px}
+ .hero-name{font-size:22px}
+ #inside .traits p{font-size:14px}
+ .traits>div{padding:6px 0}
+ .view-restart .flex{margin-top:11px}
+ .view-restart .control{min-height:47px}
+}
