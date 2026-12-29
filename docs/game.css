@@ -519,3 +519,31 @@ button.equipment:hover b{color:var(--sun)}
  .view-restart .flex{margin-top:11px}
  .view-restart .control{min-height:47px}
 }
+
+/* The Arcade deck is a count, never a preview of the draw order. */
+#stock{text-align:left;text-shadow:inherit}
+#stock:disabled{cursor:default}
+#stock:enabled small{color:var(--sun);text-decoration:underline;text-underline-offset:3px}
+#stock:enabled:hover{color:var(--sun)}
+#stock:enabled::before{content:"";position:absolute;inset:-6px 0}
+.deck-list{list-style:none;margin:15px 0;padding:0}
+.deck-list li{display:flex;align-items:center;gap:14px;border-top:2px solid #363958;padding:12px 5px}
+.deck-list .px{width:35px;height:35px}
+.deck-list strong{margin-left:auto;color:var(--sun);font-weight:normal;font-size:24px}
+.unlock{display:flex;align-items:center;justify-content:center;gap:12px;background:#30283c;border:2px solid #a47d50;border-radius:5px;color:var(--sun);padding:9px;margin:10px 0;font-size:18px}
+.unlock .px{width:32px}
+#inside .unlock small{display:block;color:var(--ivory);font:14px/1.3 system-ui,sans-serif;margin:4px 0 0}
+.tempered{position:absolute;left:-4px;top:-6px;z-index:1;background:#372638;border:1px solid #ffc655;border-radius:3px;padding:2px;box-shadow:0 2px #110f20}
+.tempered .px{width:16px;height:14px}
+.tempered~span b{color:var(--sun)}
+.tempered.earned{animation:temper .65s steps(5)}
+@keyframes temper{0%{transform:translateY(-10px);filter:brightness(2)}60%{transform:translateY(2px);filter:brightness(1.6)}}
+@media(max-width:760px),(max-height:480px){
+ .tempered{top:-5px;left:-2px;padding:1px}
+ .tempered .px{width:12px;height:10px}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:540px){
+ .tempered{position:static;display:flex;align-items:center;gap:4px;padding:0 4px;color:var(--sun);font:11px/1.15 system-ui,sans-serif}
+ .tempered::after{content:"Tempered"}
+ #actions .tempered~span:last-child{gap:2px}
+}

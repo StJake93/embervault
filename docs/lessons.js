@@ -38,7 +38,7 @@ const Lessons=(V=>{
       steps:[
         look('#life','Stay alive through 15 rooms. This is your health. At 0 HP, the run ends.'),
         look('#floor','The gold bar tracks rooms cleared. Take three cards in each room. The fourth stays.'),
-        look('#stock','40 cards are still in the deck. In the last room, take both remaining cards to escape.'),
+        look('#stock','40 cards remain. During play, tap the deck to count monsters, weapons and potions. In the last room, take both cards.'),
         pick(1,'Diamonds are weapons. Tap the 7 to preview the sword.'),
         act('equip','Your starting sword blocks 5. Equip this one to block 7.'),
         pick(2,'Spades and clubs are monsters. Tap the bat to see both ways to fight.'),
@@ -49,7 +49,7 @@ const Lessons=(V=>{
         pick(0,'The slime stayed when the other cards refilled. Tap the slime.'),
         act('fist','Using your sword would drop its limit to 4. Take 4 damage with bare hands to keep the limit at 9.'),
         pick(1,'The broken blade marks a monster above your limit. Tap the queen, worth 12.'),
-        act('forge','You have one Reforge charge. Tap Reforge to see what it does.'),
+        act('forge','Tap Reforge. Even if you spend your charge now, you’ll get it back in room 15.'),
         act('confirm','Confirm Reforge to remove the limit. This costs no card pick.'),
         act('blade','Your sword can hit the queen now. Use it to block 7 of the 12 damage.'),
         pick(3,'You have one pick left. Tap the 5 of hearts.'),
@@ -94,7 +94,7 @@ const Lessons=(V=>{
         act('blade','Your first strike blocks 12. Use the hammer.'),
         pick(2,'That potion is ready again. Tap it.'),
         act('drink','Drink to finish room 5. A campfire appears after rooms 5 and 10.'),
-        tap('[data-reward="ruby"]','Choose just one reward. Preview the Blood ruby to see its benefit and curse before deciding.'),
+        tap('[data-reward="ruby"]','Tempered adds 1 ATK to all weapons for the rest of the run. You also get one reward. Tap the Blood ruby to preview its curse.'),
         act('back','The ruby adds 2 ATK, but future hearts heal 3 less. Tap Back to decline the curse.'),
         tap('[data-reward="ring"]','Take the Flint ring instead. Its +1 ATK against clubs lasts even if you replace your weapon.')
       ]

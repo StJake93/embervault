@@ -13,6 +13,8 @@ Choose **New Game** on the start screen or in the pause menu. Pick a class in Ar
 
 The 44-card deck contains all 26 clubs and spades plus the 2 through 10 of diamonds and hearts. The Arcade starting sword is extra equipment. The 5 of diamonds is still in the deck.
 
+These Arcade rules apply to new v2.1.2 runs. Earlier runs and their retries keep their original balance.
+
 ## Arcade classes
 
 Choose a portrait before starting a new Arcade run. The passive works automatically. Tap the portrait below the cards, tap your equipped weapon or press **S** to open the class panel. It shows your skill, weapon, relics and curses.
@@ -29,6 +31,8 @@ A skill costs no pick and recharges after five rooms. Use it in room 1 and you c
 
 ## Rooms
 
+- In Arcade, tap **In deck** or press **D** to count monsters, weapons and potions left to draw. This excludes the visible room and costs no pick.
+- In Arcade rooms 1–5, opening deals and flee redraws always include a weapon or potion. If all four cards would be monsters, the last new card trades places with the next heart or diamond. The carried card stays put. Scroll swaps can still leave four monsters.
 - Choose three of four cards in any order. The remaining card stays in its slot when you move on.
 - To flee, send all four cards to the bottom of the deck before taking a card. Face the next deal at the same room number. You cannot flee twice in a row.
 - In room 15, take both remaining cards. You cannot flee this room.
@@ -59,7 +63,7 @@ Tap the item below the cards to see its effect. Each item works once and costs n
 | --- | --- |
 | Shield | Arm it to block up to 4 damage on the next hit that hurts, including trap damage. A harmless attack leaves it armed. Lower it to save it for later. |
 | Crystal | Add 2 to your current weapon's strength. Its rank limit stays the same. The bonus disappears when you equip another weapon. |
-| Scroll | Choose one visible card. Send it to the bottom of the deck and draw its replacement immediately. The scroll needs at least one card in the deck. |
+| Scroll | Choose one visible card. Draw its replacement immediately, then return the chosen card halfway down the remaining deck, rounding up. The scroll needs at least one card in the deck. |
 
 ## Arcade traps
 
@@ -77,11 +81,11 @@ Fight barehanded to preserve your weapon’s limit. A weapon subtracts its effec
 
 With a 7 sword, fighting a 9 costs 2 HP and sets the limit to 9. Fighting a 3 next costs nothing, but reduces the limit to 3. Taking the 3 barehanded instead keeps your options open for a stronger enemy.
 
-Both modes start with one **Reforge** charge. Use it to clear a limit below 14. It preserves strength and costs no pick.
+Both modes start with one **Reforge** charge. Use it to clear a limit below 14. It preserves strength and costs no pick. Entering Arcade room 15 restores a spent charge, up to one. Your current limit stays until you use the charge.
 
 ## Arcade weapons
 
-Each new class run shuffles one sword and two of each other weapon across the nine diamonds. Every diamond shows its base ATK. Tap it to check the effect. The Equip button includes any lasting changes from relics. Equipping removes the old weapon’s upgrades and Blood pact.
+Each new class run shuffles one sword and two of each other weapon across the nine diamonds. The corner shows rank. The ATK label and Equip button include Tempered and flat relic effects. Tap a diamond to check its weapon effect. Equipping removes the old weapon’s upgrades and Blood pact.
 
 | Weapon | When you use it |
 | --- | --- |
@@ -91,9 +95,11 @@ Each new class run shuffles one sword and two of each other weapon across the ni
 | Hammer | +2 ATK on the first weapon hit after equipping or Reforging. −3 on later hits. Phase does not reset the hammer. |
 | Staff | Ignores traps on weapon hits. −2 ATK against all monsters. |
 
-Your equipped strength includes upgrades, Blood pact and any flat relic bonuses or penalties. Select a monster to see effective ATK against that target and the next limit. ATK cannot fall below zero. Both attack buttons show the exact HP cost after all effects. The gold button highlights the cheaper surviving attack, favouring the weapon on a tie.
+Your equipped strength includes Tempered, upgrades, Blood pact and any flat relic bonuses or penalties. Select a monster to see effective ATK against that target and the next limit. ATK cannot fall below zero. Both attack buttons show the exact HP cost after all effects. The gold button highlights the cheaper surviving attack, favouring the weapon on a tie.
 
 ## Arcade campfires
+
+The first campfire grants **Tempered** automatically when you take your reward. Every weapon gains +1 ATK for the rest of this run, including weapons you equip later. The anvil badge beside your weapon marks the bonus. You can still sharpen on top of it.
 
 After clearing rooms 5 and 10, pick one reward before the next three cards appear. Your remaining card stays in place.
 

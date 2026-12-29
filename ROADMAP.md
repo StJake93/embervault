@@ -115,6 +115,30 @@ The Blood ruby and Bone charm did best for four classes. The Necromancer struggl
 - [x] Finish with an independent practice room. Allow free choices and offer hints on request. On completion, offer to start a real game immediately.
 - [x] Allow players to exit at any step and return to their previous screen or run. Practice must leave the autosave, manual slots, scores, streaks and item draw unchanged.
 
+## v2.1.2 · Arcade rebalance
+
+- [x] Include a weapon or potion in each opening deal and flee redraw in rooms 1–5.
+- [x] Grant Tempered (+1 ATK on every weapon) after room 5 in addition to the player's reward.
+- [x] Restore a spent Reforge at the start of room 15.
+- [x] Return the scroll target halfway down the deck after drawing its replacement.
+- [x] Show remaining monster, weapon and potion counts without revealing the draw order.
+- [x] Keep prior saves, retries and Classic on their original balance.
+
+### Balance check
+
+The target is 50–60% wins across classes for the room planner. Each column uses the same 1,000 initial shuffles per class in two batches of 500. The planner considers only the current hand. The HP-first strategy prioritises immediate health and uses the planner's other criteria to break ties.
+
+| Class | v2.1.1 planner | v2.1.2 planner | v2.1.2 HP first |
+| --- | ---: | ---: | ---: |
+| Knight | 26.1% | 60.3% | 45.7% |
+| Rogue | 23.0% | 56.9% | 35.8% |
+| Mage | 28.5% | 60.6% | 43.4% |
+| Alchemist | 27.5% | 61.0% | 36.0% |
+| Necromancer | 24.8% | 55.5% | 36.2% |
+| **Overall** | **25.98%** | **58.86%** | **39.42%** |
+
+[Repeat the simulation](DEVELOPMENT.md#compare-difficulty). Human win rates remain unknown. In playtests, watch how often players spend all three resources early and where they lose in the final two rooms.
+
 ## v2.2 · Beyond the vault
 
 - Give each five-room chapter its own environment and boss with visible attack patterns.

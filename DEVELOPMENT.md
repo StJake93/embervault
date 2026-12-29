@@ -18,6 +18,8 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 
 ## Save compatibility
 
+New class runs carry `arcadeRules: 2`. Missing markers preserve older rules, including on retry. Tempered derives from the room after the first reward. The last Reforge refresh happens only when dealing room 15, never on reload.
+
 Keep the `embervault.run.v1` browser key. The v2.0 top-level `state`, `stats` and `sound` fields still work. The v2.1 profile adds an attempt ID, selected card, three slots, the current item draw cycle and a reduced-motion preference. Only game state, attempt ID and card selection belong to a snapshot. A retry gets its own ID even if the deck is identical. Classic defeat clears slots by ID before saving. A change from another tab reloads the older view.
 
 Guide examples create independent hands. A tutorial temporarily swaps in a practice hand and disables profile writes and record updates. The first-visit prompt uses a separate `embervault.run.v1.intro` flag.
@@ -47,7 +49,16 @@ Guide examples create independent hands. A tutorial temporarily swaps in a pract
 
 ## Compare difficulty
 
-Run `node scripts/balance.js 5000` to repeat the [v2.0 comparison](ROADMAP.md#v20-balance-check). The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds keep decks, items and weapon assignments identical across the five classes.
+For the v2.1.2 balance check, run both batches with each strategy and sum wins across the five class rows. Each strategy covers 5,000 class runs. Exclude the Classic and classless Arcade controls. To reproduce older results, use the corresponding historical checkout.
+
+```sh
+node scripts/balance.js 500
+node scripts/balance.js 500 --batch=2
+node scripts/balance.js 500 --hp-first
+node scripts/balance.js 500 --hp-first --batch=2
+```
+
+The HP-first comparison maximises health at the end of each room and flees when the best surviving path costs more than 7 HP or no path survives. The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds keep decks, items and weapon assignments identical across the five classes.
 
 The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong weapon or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded.
 

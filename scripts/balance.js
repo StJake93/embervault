@@ -5,7 +5,9 @@
 const V = require('../docs/engine.js');
 const samples = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(samples) || samples < 1) throw Error('Expected a positive sample size');
-let seed = 222638;
+const second=process.argv.includes('--batch=2');
+const hpFirst=process.argv.includes('--hp-first');
+let seed = second?293757:222638;
 const random = () => (seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296;
 const cards = V.fresh().initial.sort();
 function shuffle() {
@@ -37,7 +39,8 @@ function plan(state) {
   function search(s,left,moves) {
     if (!left) {
       const carry = s.room.find(Boolean);
-      const score = s.hp + (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) +
+      // In the HP-first comparison use the usual planner only to break ties.
+      const score = s.hp + (hpFirst ? 0.01 : 1) * (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) +
         carryValue(carry,s.hp) + (s.forged ? 0 : 6));
       if (score > grade) { grade = score; best = moves; }
       return;
@@ -75,16 +78,16 @@ function plan(state) {
   }
   search(state,V.left(state),[]);
   const before = state.hp + state.pocket * .85 + weapon(state.sword,state.cap) + (state.forged ? 0 : 6);
-  if (V.canFlee(state) && grade < before - 7) return [['flee']];
+  if (V.canFlee(state) && (hpFirst ? Math.round(grade)<state.hp-7 : grade<before-7)) return [['flee']];
   return best;
 }
 
 // Keep the card shuffle identical across versions and randomise items separately.
-let itemSeed = 901;
+let itemSeed = second?5030:901;
 const itemRandom = () => (itemSeed = (Math.imul(itemSeed,1664525)+1013904223) >>> 0) / 4294967296;
 let previousArcade = null;
 // Each class gets the same deck, item and diamond assignments per trial.
-let gearSeed=481;
+let gearSeed=second?4370:481;
 const gearRandom=() => (gearSeed=(Math.imul(gearSeed,1664525)+1013904223)>>>0)/4294967296;
 function play(s,policy) {
   let powers=0;
@@ -128,7 +131,7 @@ function play(s,policy) {
 }
 
 // Force each legal pair of relics for a separate stress test.
-const compare=process.argv[3]==='relics';
+const compare=process.argv.includes('relics');
 const policies=compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
 const results=(compare?[]:['classic','arcade']).concat(Object.keys(V.heroes)).flatMap(hero=>
   policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0})));

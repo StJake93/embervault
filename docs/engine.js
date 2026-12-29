@@ -12,6 +12,21 @@ const Vault = (() => {
   const left = s => Math.min(3-s.took,44-s.cleared);
   const floor = s => Math.min(15,1+Math.floor((s.cleared-s.took)/3));
   const canHit = (s,card) => !!s.sword && monster(card) && (s.cap===null || val(card)<=s.cap);
+  // A missing marker identifies an older run. Never change its rules on load or retry.
+  const rebalanced=s=>s.arcadeRules===2;
+  const tempered=s=>rebalanced(s)&&floor(s)>5;
+  function deckCounts(s){
+    const counts={monsters:0,weapons:0,potions:0};
+    for(const c of s.deck)counts[monster(c)?'monsters':c[0]==='D'?'weapons':'potions']++;
+    return counts;
+  }
+  // Keep the survivor in its slot. Exchange only the last fresh card, with
+  // no extra random draw and no change to the original retry deck.
+  function protectOpening(s,slot){
+    if(!rebalanced(s)||floor(s)>5||!s.room.every(c=>c&&monster(c)))return;
+    const i=s.deck.findIndex(c=>!monster(c));
+    if(i>=0)[s.room[slot],s.deck[i]]=[s.deck[i],s.room[slot]];
+  }
 
   // Classless deals keep the v1 rules, including on retry. Only a new Arcade
   // deal can be given a class, and the draw order stays independent of gear.
@@ -56,13 +71,15 @@ const Vault = (() => {
     setHero(s,id,shuffle(armory.slice(),random));
     return true;
   }
-  function setHero(s,id,gear){
+  function setHero(s,id,gear,current=true){
     delete s.choosing;
     Object.assign(s,{hero:id,weapon:'sword',gear,readyAt:1,guard:false,ambush:false,blood:false,relics:[]});
+    if(current)s.arcadeRules=2;
+    protectOpening(s,3);
   }
-  // Base ATK includes the crystal and sharpening. Other modifiers last across
-  // gear changes or depend on the opponent, so apply them at preview time.
-  const base=s=>s.sword+(s.blood?3:0)+(has(s,'ruby')?2:0)-(has(s,'crown')?1:0);
+  // Keep permanent bonuses separate from the equipped weapon so changing
+  // weapons drops sharpening and crystal upgrades but retains Tempered.
+  const base=s=>s.sword+(tempered(s)?1:0)+(s.blood?3:0)+(has(s,'ruby')?2:0)-(has(s,'crown')?1:0);
   function strength(s,c){
     const n=val(c);
     let atk=base(s);
@@ -103,7 +120,10 @@ const Vault = (() => {
   function swap(s,i){
     if(!Number.isInteger(i)||!s.room[i]||!s.deck.length)return false;
     if(trapped(s,i))s.trap=null;
-    s.deck.push(s.room[i]);s.room[i]=s.deck.shift();
+    const outgoing=s.room[i];
+    s.room[i]=s.deck.shift();
+    const index=rebalanced(s)?Math.ceil(s.deck.length/2):s.deck.length;
+    s.deck.splice(index,0,outgoing);
     return true;
   }
   function power(s){
@@ -144,7 +164,7 @@ const Vault = (() => {
   }
   function retry(s){
     const next=start(s.initial,s.mode,s.itemCycle);
-    if(s.hero)setHero(next,s.hero,s.gear.slice());
+    if(s.hero)setHero(next,s.hero,s.gear.slice(),rebalanced(s));
     return next;
   }
   function fresh(first=false,ordered=null,mode='classic',previous=null,random=Math.random){
@@ -171,8 +191,14 @@ const Vault = (() => {
   }
   function advance(s){
     // The survivor stays in its original position. Only empty slots refill.
-    for(let i=0;i<4 && s.deck.length;i++)if(!s.room[i])s.room[i]=s.deck.shift();
+    let last=-1;
+    for(let i=0;i<4 && s.deck.length;i++)if(!s.room[i]){
+      s.room[i]=s.deck.shift();
+      last=i;
+    }
     s.drank=false;s.skipped=false;s.took=0;s.status='active';
+    if(last>=0)protectOpening(s,last);
+    if(rebalanced(s)&&floor(s)===15)s.forged=false;
     // Traps belong to the room. A carried card loses its old trap.
     s.trap=arcade(s)&&traps.includes(floor(s)) ? s.room.find(c=>c&&monster(c))||null : null;
   }
@@ -204,6 +230,7 @@ const Vault = (() => {
       if(!canFlee(s))return false;
       s.deck.push(...s.room);
       s.room=s.deck.splice(0,4);s.skipped=true;s.fled++;s.trap=null;
+      protectOpening(s,3);
       return true;
     }
     if(action==='forge'){
@@ -275,6 +302,7 @@ const Vault = (() => {
 
   const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
   function validBuild(s){
+    if(s.arcadeRules!==undefined&&(!rebalanced(s)||!s.hero))return false;
     if(s.choosing!==undefined && (s.choosing!==true||!arcade(s)||s.hero||s.cleared||s.fled||s.armed||!s.item||!active(s)))return false;
     if(s.hero===undefined)return ['gear','weapon','readyAt','guard','ambush','blood','relics'].every(k=>s[k]===undefined);
     if(!arcade(s)||typeof s.hero!=='string'||!Object.hasOwn(heroes,s.hero))return false;
@@ -369,6 +397,7 @@ const Vault = (() => {
     return {state:valid(state)?state:{...fresh(true,null,'arcade'),choosing:true},stats,sound:file?.sound===true};
   }
   return {heroes,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
+    rebalanced,tempered,deckCounts,
     fresh,retry,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

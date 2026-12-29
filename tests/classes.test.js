@@ -23,6 +23,9 @@ function play(s,action,c){
 // A four-card room with a correctly sized deck and optional earlier loot.
 function room(hero,num,hand,relics=[]){
   const s=deal(hero,hand);
+  // Later rooms can have four monsters, even when the opening deal cannot.
+  s.room=s.initial.slice(0,4);
+  s.deck=s.initial.slice(4);
   s.cleared=(num-1)*3;
   s.deck.splice(s.deck.length-s.cleared,s.cleared);
   s.relics=relics;
@@ -202,11 +205,11 @@ test('Campfires offer distinct relics with permanent benefits and optional costs
   assert.equal(V.rest(s,'crown'),false);
   const t=structuredClone(s);
   assert.ok(V.rest(t,'ring'));
-  assert.equal(V.strength(t,'C5'),3);
-  assert.equal(V.strength(t,'S5'),2);
+  assert.equal(V.strength(t,'C5'),4);
+  assert.equal(V.strength(t,'S5'),3);
   s.pocket=7;s.hp=7;
   assert.ok(V.rest(s,'ruby'));
-  assert.equal(V.base(s),6);
+  assert.equal(V.base(s),7);
   assert.equal(V.forecast(s,0).drink,4);
   play(s,'sip');assert.equal(s.hp,14);
   assert.equal(V.forecast(s,0).store,4);
@@ -218,9 +221,9 @@ test('Campfires offer distinct relics with permanent benefits and optional costs
   assert.ok(V.rest(w,'charm'));
   assert.equal(V.forecast(w,3).fist,5);
   assert.ok(V.rest(v,'crown'));
-  assert.equal(v.cap,11);assert.equal(V.base(v),5);
+  assert.equal(v.cap,11);assert.equal(V.base(v),6);
   play(v,'blade','C7');assert.equal(v.cap,11);
-  play(v,'equip','D10');assert.equal(V.base(v),11);
+  play(v,'equip','D10');assert.equal(V.base(v),12);
   assert.deepEqual(reload(v).relics,['ruby','crown']);
   const retry=V.retry(v);
   assert.deepEqual(retry.gear,v.gear);

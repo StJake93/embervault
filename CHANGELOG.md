@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.2
+
+- Protected new Arcade deals and flee redraws through room 5. Each includes at least one weapon or potion.
+- Added Tempered at the first campfire. Every weapon gains +1 ATK for the run alongside the chosen reward.
+- Restored a spent Reforge on entering room 15. Scroll swaps now return the chosen card halfway down the remaining deck.
+- Added remaining card counts to the Arcade deck button and the D key. Updated weapon previews, tutorials and How to Play.
+- Kept Classic and earlier runs on their existing rules, including retries. Added regression tests and a second set of simulation seeds.
+
 ## 2.1.1
 
 - Redrew the axe and dagger with matching edges, balanced the hammer and centred the staff's orb.

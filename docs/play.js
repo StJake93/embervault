@@ -63,6 +63,7 @@
  $('guide').onclick=()=>showGuide(Guide.context(state,chosen));
  $('pause').onclick=()=>open('pause');
  $('mode').onclick=()=>open(state.hero?'hero':'restart');
+ $('stock').onclick=()=>open('deck');
  $('points').onclick=()=>open('stats');
  $('tool').onclick=()=>open('tool');
  $('potion').onclick=()=>open('pocket');
@@ -101,11 +102,16 @@
   $('potion').innerHTML=icon('potion')+'<span>'+status+'</span>'+(s.pocket?'<b>+'+s.pocket+'</b>':'');
   $('potion').className=(s.drank?'spent ':'')+(s.pocket?'filled':'');
   $('potion').setAttribute('aria-label','Potion '+status+(V.arcade(s)?(s.pocket?', pocket +'+s.pocket+' HP':', pocket empty'):''));
-  $('stock').innerHTML=icon('deck')+'<div class="numbers">'+s.deck.length+'<small>In deck</small></div>';
+  const stock=$('stock');
+  stock.disabled=!V.arcade(s);
+  stock.title=stock.disabled?'':'View remaining cards';
+  stock.setAttribute('aria-label',s.deck.length+' in deck'+(stock.disabled?'':'. View remaining card counts'));
+  stock.innerHTML=icon('deck')+'<span class="numbers">'+s.deck.length+'<small>In deck</small></span>';
  }
+ function equipAttack(s,n){return V.base({...s,sword:n,blood:false})}
  function card(c,i,view=state){
   const [name,sprite,pal]=info(c,view),n=V.val(c),red=!V.monster(c);
-  const label=c[0]==='D'?n+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':n+' DMG';
+  const label=c[0]==='D'?equipAttack(view,n)+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':n+' DMG';
   const spent=c[0]==='H'&&view.drank;
   const able=!red&&V.canHit(view,c);
   const note=red?(spent?'Potion spent':''):(able?'Weapon usable':view.sword?'Above weapon limit':'No weapon');
@@ -124,7 +130,7 @@
    state.room.forEach((c,i)=>{
     const el=$('hand').children[i];
     const changed=el.dataset.card!==String(c);
-    const marker=(c?.[0]==='D'?V.weaponFor(state,c):c?.[0]==='H'?V.potionValue(state,c):String(V.hazard(state,i)))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
+    const marker=(c?.[0]==='D'?V.weaponFor(state,c)+equipAttack(state,V.val(c)):c?.[0]==='H'?V.potionValue(state,c):String(V.hazard(state,i)))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
     if(changed||el.dataset.marker!==String(marker)){
       el.dataset.card=String(c);el.dataset.marker=String(marker);el.innerHTML=c?card(c,i):'';
       if(c&&changed){const b=el.firstElementChild;b.classList.add('dealt');b.style.animationDelay=i*30+'ms';b.onanimationend=()=>{b.classList.remove('dealt');b.style.animationDelay=''};}
@@ -141,8 +147,9 @@
  function gear(){
     const {sword,cap,hero}=state;
     const art=sword?icon(kind(),'',info('D'+sword)[2]):icon('fist');
+    const badge=V.tempered(state)?'<i class="tempered" role="img" aria-label="Tempered, plus one attack">'+icon('anvil')+'</i>':'';
     const start=hero?'<button data-act="hero" class="equipment" aria-haspopup="dialog" title="Equipment and relics">':'<div class="equipment">';
-    return start+'<span class="gear-icon">'+art+'</span><span><b>'+(sword?weaponName()+' '+V.base(state):'Bare hands')+'</b><small>'+
+    return start+badge+'<span class="gear-icon">'+art+'</span><span><b>'+(sword?weaponName()+' '+V.base(state):'Bare hands')+'</b><small>'+
       (sword?(cap===null||cap===14?'Any monster':'Hits up to '+cap):'No weapon')+'</small></span>'+(hero?'</button>':'</div>');
  }
  function attack(which,value){
@@ -178,7 +185,7 @@
   } else if(c[0]==='D'){
     const id=V.weaponFor(s,c);
     line=s.hero?V.weapons[id].effect:s.sword?'Replace your '+s.sword+' sword. Reset the limit.':'This sword blocks up to <em>'+n+' damage</em>.';
-    const atk=V.base({...s,sword:n,blood:false});
+    const atk=equipAttack(s,n);
     output+=button('cancel','Cancel')+button('equip',s.blood?'Equip, lose pact':'Equip',id,'gold',atk+' ATK');
   } else {
     if(opts.blade!==null){
@@ -225,7 +232,7 @@
  }
  function commit(action){
   const before=state.hp,prev=V.floor(state),old=state.room[chosen],oldScore=state.score;
-  const hadShield=state.armed,hadGuard=state.guard,hadAmbush=state.ambush;
+  const spentForge=state.forged,hadShield=state.armed,hadGuard=state.guard,hadAmbush=state.ambush;
   if(!V.move(state,action,chosen))return;
   if(!['forge','shield','crystal','sip','power'].includes(action)){chosen=-1;guardUntil=performance.now()+325}
   let msg;
@@ -238,7 +245,7 @@
   if(action==='sip')msg='<em class="gain">+'+delta+' HP</em>. Pocket empty.';
   if(action==='shield')msg=state.armed?'Shield armed. Blocks up to <em>4 damage</em>.':'Shield saved for later.';
   if(action==='crystal')msg='Crystal used. '+weaponName()+' strength <em>'+V.base(state)+'</em>.';
-  if(action==='scroll')msg='Scroll used. Card sent to the bottom.';
+  if(action==='scroll')msg=V.rebalanced(state)?'Scroll used. Card moved halfway down.':'Scroll used. Card sent to the bottom.';
   if(action==='drink')msg=delta?'<em class="gain">+'+delta+' HP</em>. Potion used.':'Potion spent. No health gained.';
   if(action==='fist'||action==='blade')msg=info(old)[0]+' slain. '+(delta?'<em class="ouch">−'+(-delta)+' HP</em>.':'<em class="gain">No damage.</em>');
   if(prev!==V.floor(state))msg=state.deck.length?'Room '+V.floor(state)+'. Choose <em>3 cards</em>.':'Final room! Resolve <em>both cards</em>.';
@@ -247,6 +254,7 @@
   }
   if((hadGuard&&!state.guard)||(hadAmbush&&!state.ambush))msg=V.heroes[state.hero].skill+' spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
   if(hadShield&&!state.item)msg='Shield spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
+  if(prev===14&&V.floor(state)===15&&spentForge&&!state.forged)msg='Final room · <em>Reforge restored</em>';
   if(practice&&!lessonStep()&&(!V.active(state)||V.floor(state)!==practice.room)){
     render();finishCourse(!state.hp);return;
   }
@@ -356,6 +364,7 @@
      }).join('')+'</div>';
    }
    const [,,copy]=Guide.topics[topic];
+   const legacy=!atHome()&&V.arcade(state)&&!V.rebalanced(state);
    const demo=Guide.example(topic,exampleStep);
    const picture=(part,i)=>{
      const highlight=i===demo.highlight?' lit':'';
@@ -368,7 +377,7 @@
    return '<div class="reader-bar">'+link('contents','Contents')+'<small>'+(index+1)+'/'+Guide.ids.length+'</small>'+courseLink+'</div>'+
      '<div class="example"><div class="diagram count-'+demo.pics.length+(demo.highlight===-1?' lit':'')+'">'+demo.pics.map(picture).join('')+'</div>'+
      '<p aria-live="polite">'+demo.caption+'</p><button class="try" data-act="example">'+demo.label+'</button></div>'+
-     '<p class="copy">'+copy+'</p><div class="turn">'+link(prev,'‹ Previous')+link(next,next?'Next ›':'Contents ›')+'</div>';
+     '<p class="copy">'+copy+'</p>'+(legacy?'<p class="copy">This saved run uses earlier rules. Start a new Arcade game for the updated rules.</p>':'')+'<div class="turn">'+link(prev,'‹ Previous')+link(next,next?'Next ›':'Contents ›')+'</div>';
  }
  function showGuide(id,step=0){
    topic=id;exampleStep=step;open('guide');
@@ -568,6 +577,14 @@
    const hint=s.drank?'You already drank this room. Try again in the next one.':!amount?'You are at full health.':'Heal to '+(s.hp+amount)+' / 20 HP. This uses your potion for the room and costs no pick.';
    return usePanel('potion','Stored +'+s.pocket+' HP. '+hint,amount?'sip':'','Drink +'+amount);
  }
+ function deck(){
+   const counts=V.deckCounts(state);
+   const row=(id,name,count)=>'<li>'+icon(id)+name+'<strong>'+count+'</strong></li>';
+   return '<p>'+state.deck.length+' cards left to draw</p><ul class="deck-list">'+
+     row('ghost','Monsters',counts.monsters)+row('sword','Weapons',counts.weapons)+row('potion','Potions',counts.potions)+
+     '</ul><p class="copy">'+(state.deck.length?'Cards in this room are excluded.':'The deck is empty. Only the cards in this room remain.')+'</p>'+
+     button('close','Back to game','','gold');
+ }
  function tool(){
    const s=state;
    if(!s.item)return usePanel(s.itemCycle.at(-1),'You used your item. Each Arcade deal comes with one shield, crystal or scroll.');
@@ -581,7 +598,7 @@
      return '<button data-act="scroll" data-index="'+i+'" class="swap">'+icon(sprite,'',palette)+
        '<span>'+name+' '+rank(V.val(c))+'<small>'+desc+'</small></span></button>';
    }).join('');
-   return '<div class="supply">'+icon('scroll')+'<p>Pick a card to send to the bottom of the deck. Draw its replacement now. Single use, no pick.</p></div>'+
+   return '<div class="supply">'+icon('scroll')+'<p>Swap one card now. It returns '+(V.rebalanced(s)?'halfway down the deck':'to the bottom of the deck')+'. Single use, no pick.</p></div>'+
      '<div class="swaps">'+options+'</div>'+button('close','Cancel');
  }
  let statsMode;
@@ -635,19 +652,24 @@
    const loot=s.relics.map(id=>'<div class="kit">'+icon(id)+'<div><b>'+V.relics[id].name+'</b><small>'+relicText(id)+'</small></div></div>').join('');
    return portrait(s.hero)+heroText(s.hero)+action+
      '<div class="kit">'+icon(kind())+'<div><b>'+weaponName()+' · '+V.base(s)+' ATK</b><small>'+V.weapons[kind()].effect+'</small></div></div>'+
+     (V.tempered(s)?'<div class="kit">'+icon('anvil')+'<div><b>Tempered · +1 ATK</b><small>Included on every weapon for the rest of this run.</small></div></div>':'')+
      loot+button('close','Back to game');
  }
  function camp(){
    const r=V.rewards(state);
+   const unlock=V.rebalanced(state)&&V.floor(state)===5;
+   const atk=V.base(state)+(unlock?1:0);
    const row=(id,pic,title,note,enabled)=>'<button data-reward="'+id+'" class="reward" '+(enabled?'':'disabled')+'>'+
      icon(pic)+'<span><b>'+title+'</b><small>'+note+'</small></span></button>';
    const offers=Object.keys(V.relics).filter(id=>r[id]).map(id=>row(id,id,V.relics[id].name,relicText(id),true)).join('');
    return (practice?'':'<button class="close" data-act="pause" aria-label="Pause menu">'+icon('pause')+'</button>')+
      '<div class="fire">'+icon('fire')+'</div><h2 id="heading">Campfire</h2>'+
-     '<p>Room '+V.floor(state)+' cleared · '+state.hp+' / 20 HP</p><p>Choose one reward</p>'+
+     '<p>Room '+V.floor(state)+' cleared · '+state.hp+' / 20 HP</p>'+
+     (unlock?'<div class="unlock">'+icon('anvil')+'<span>Tempered · +1 ATK<small>All weapons for the rest of this run</small></span></div>':'')+
+     '<p>Choose one reward</p>'+
      row('heal','heart','Rest',r.heal?'Heal '+r.heal+' HP to reach '+(state.hp+r.heal)+' / 20':'Already at full health',r.heal)+
      row('recharge','anvil','Recharge Reforge',r.recharge?'Restore one spent charge':'Charge still available',r.recharge)+
-     row('upgrade',kind(),'Sharpen '+kind(),'Strength '+V.base(state)+' to '+(V.base(state)+1)+' until replaced',true)+
+     row('upgrade',kind(),'Sharpen '+kind(),'Strength '+atk+' to '+(atk+1)+' until replaced',true)+
      (offers?'<h3>Relics · Last until the run ends</h3>'+offers:'<small>Sharpening keeps your current rank limit.</small>');
  }
  function end(){
@@ -663,6 +685,7 @@
  function open(page){
    modalPage=page;
    let title,body;
+   if(page==='deck'){title='In the deck';body=deck()}
    if(page==='hero'){title='Arcade';body=sheet()}
    if(page==='stats'){title='Statistics';statsMode=state.mode;body=statistics()}
    if(page==='pocket'){title=V.arcade(state)?'Pocket potion':'Potions';body=pocket()}
@@ -679,6 +702,7 @@
    if(page==='forge'){
     title=state.forged?'Reforge spent':'Reforge';
     body=state.forged?'<p>Equip a new weapon to clear the limit.'+(V.arcade(state)&&V.floor(state)<=10?' You can recharge at the next campfire.':'')+'</p>':'<p>Spend your charge to reset your weapon’s limit so it can hit any monster. Its strength stays the same.</p>';
+    if(V.rebalanced(state)&&V.floor(state)<15)body+='<p>Enter room 15 with a fresh charge, even if you spend this one.</p>';
     if(V.canForge(state)){
       body+='<p>Clear the current limit of '+state.cap+'?</p><div class="flex">'+button('close','Cancel')+button('confirm','Reforge','','gold')+'</div>';
     }else{
@@ -741,7 +765,9 @@
      if(!V.rest(state,b.dataset.reward))return;
      dialog.close();guardUntil=performance.now()+325;
      tone(b.dataset.reward==='heal'?'drink':b.dataset.reward==='upgrade'?'equip':'forge');
-     render('Room '+V.floor(state)+'. Choose <em>3 cards</em>.');
+     const unlocked=V.tempered(state)&&V.floor(state)===6;
+     render(unlocked?'Room 6 · <em>Tempered +1 ATK</em>':'Room '+V.floor(state)+'. Choose <em>3 cards</em>.');
+     if(unlocked)$('actions').querySelector('.tempered').classList.add('earned');
      return;
    }
    const action=b.dataset.act;
@@ -767,6 +793,7 @@
    if(['1','2','3','4'].includes(e.key))choose(+e.key-1);
    if(e.key==='Escape'){if(chosen>=0)choose(chosen);else open('pause')}
    if(e.key==='?')showGuide(Guide.context(state,chosen));
+   if(e.key.toLowerCase()==='d'&&V.arcade(state))open('deck');
    if(e.key.toLowerCase()==='s'&&state.hero)open('hero');
  });
  volume();motion();showHome();

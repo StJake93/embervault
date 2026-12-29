@@ -4,7 +4,11 @@ A single-player dungeon card game for phones and laptops. Choose three cards, le
 
 [Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Play v2.1
+## Play v2.1.2
+
+Start a **new Arcade game** for the updated balance. Rooms 1–5 always open with a weapon or potion, even after fleeing. The first campfire grants **Tempered** (+1 ATK on all weapons for the rest of the run) alongside your reward. Room 15 restores a spent Reforge. Scrolls now return the swapped card halfway down the deck.
+
+Tap **In deck** or press **D** in Arcade to count remaining monsters, weapons and potions. Existing saves and retries keep their original rules.
 
 Choose **New Game** to pick a mode or **Resume Game** to continue your latest hand or campfire. Resume appears only while you have a run in progress.
 
