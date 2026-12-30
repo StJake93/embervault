@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+- Added Thornwood, Iron Foundry and Frostvault with a boss every five rooms. The highlighted strike updates on each pick. Fight previews include the extra damage.
+- Added campfire shopping, 3 Embers per visit, one saved Ember, free Tempered and an 8 HP Rest. Pending selections survive saving and closing the game.
+- Added Infinite mode, including the option to continue a recorded Arcade win. Keep your equipment as enemies grow stronger. Track depth and cumulative score separately.
+- Updated How to Play and Advanced Mechanics. Older deals and their retries keep their original campfires and combat. Classic is unchanged.
+- Added save, purchase, boss and descent checks, plus a comparison of three spending strategies in the balance simulator.
+
 ## 2.2.1
 
 - Hid ability descriptions for locked classes in the picker and guide. The unlock condition stays visible.

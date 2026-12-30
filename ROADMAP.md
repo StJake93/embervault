@@ -216,11 +216,14 @@ The planner played the same 1,000 deals per class. These runs use standard camp 
 
 Two Experiments still won 87.1% of deals. Reducing Holy Light to 8 HP in a separate trial gave 72.2%. Prioritise Paladin in playtests. Try spending the current Reforge charge on the second Smite if two unrestricted uses consistently make the final room too easy. Preserve the first as an emergency move.
 
-### Proposed campfire playtest for v2.3
+## v2.3 · Beyond the vault · Released
 
-The live game keeps one reward per camp. Doubling Rest from 5 to 10 HP in a separate 5,000-run test moved starter wins from 58.70% to 60.12%. The planner already takes Rest when low. This measures survival and leaves player preference open.
-
-Test a small camp budget before expanding the number of shops or currencies. Grant **3 embers at each camp**, carry up to one unspent ember to the next and reset at the end of the run. Everyone arrives with enough for a relic, even after a rough chapter. Grant Tempered separately as today.
+- [x] Give each five-room chapter a distinct setting and a boss with a visible pattern. Mark boss rooms on the progress bar.
+- [x] Add Infinite to New Game and to the victory screen. Record the Arcade result before continuing. Track Infinite depth and score separately.
+- [x] Reshuffle every 15 rooms. Keep equipment and run bonuses, heal up to 5 HP and increase monster damage by 1 per completed vault.
+- [x] Give players 3 Embers per camp and carry up to one to the next. Grant Tempered for free once, at the first camp.
+- [x] Preview HP, ATK, curses and unspent Embers. Save selections until confirmation. Allow each purchase once and one relic per camp.
+- [x] Teach the first boss and camp in Advanced Mechanics. Preserve older runs, retries and Classic.
 
 | Purchase | Embers | Effect |
 | --- | ---: | --- |
@@ -230,23 +233,37 @@ Test a small camp budget before expanding the number of shops or currencies. Gra
 | Cursed relic | 2 | A strong conditional bonus with a visible drawback |
 | Regular relic | 3 | A lasting effect without a penalty |
 
-Allow each purchase once per camp and at most one relic. Show the resulting HP, ATK, curse and remaining embers before confirmation. Compare players choosing Rest plus Sharpen, Rest plus a curse, or a safe relic. Watch for a dominant combination, unused embers and longer pauses on phones. Test a 10 HP Rest under the existing one-reward rule as a simpler alternative.
+### Balance check
 
-## v2.3 · Beyond the vault
+The same planner played 1,000 matched deals per class in two batches. It spent on healing, then Recharge and then Sharpen when affordable. Starter wins moved from 58.70% to **59.94%**, specialist wins from 72.98% to **71.86%**. These are simulated Arcade wins. Human play and Infinite need separate checks.
 
-- Give each five-room chapter its own environment and boss with visible attack patterns.
-- Introduce Infinite mode. Reshuffle each 15-room deck, carry equipment forward and increase difficulty gradually.
-- Let Arcade winners bank the victory before continuing into Infinite. Track depth separately.
+| Starter | Won | Specialist | Won |
+| --- | ---: | --- | ---: |
+| Knight | 61.1% | Paladin | 83.2% |
+| Rogue | 59.0% | Assassin | 64.9% |
+| Mage | 61.1% | Sorcerer | 66.7% |
+| Alchemist | 60.4% | Artificer | 72.3% |
+| Necromancer | 58.1% | Cleric | 72.2% |
+
+A smaller comparison used the same 100 deals for each class and policy. The planner repeated each strategy at both camps and added Rest whenever affordable and useful.
+
+| Camp strategy | Starter wins | Specialist wins |
+| --- | ---: | ---: |
+| Sharpen and Rest | 36.4% | 59.6% |
+| Cursed relic and Rest | 63.0% | 78.6% |
+| Regular relic | 52.6% | 73.8% |
+
+For playtesting, check whether players skip Recharge to afford a curse, how often they replace a sharpened weapon and whether Paladin can still bypass the last room too easily. Track unused Embers and time spent shopping on phones. Test Infinite survival after the first reshuffle before changing its difficulty.
 
 ## v2.4 · Mastery and feedback
 
-In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode will add more decisions to the same small screen.
+In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode add more decisions to the same small screen.
 
 Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.3 before tuning difficulty.
 
 ### Low effort, small reward
 
-- [ ] Mark rooms 5, 10 and 15 on the progress bar.
+- [x] Mark rooms 5, 10 and 15 on the progress bar. Shipped in v2.3.
 - [ ] Show how many HP a potion would waste before drinking.
 - [ ] Label disabled Flee with the reason it is unavailable.
 - [ ] Flag a new personal best on the results screen.

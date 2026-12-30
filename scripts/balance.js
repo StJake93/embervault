@@ -5,6 +5,7 @@
 const V = require('../docs/engine.js');
 const samples = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(samples) || samples < 1) throw Error('Expected a positive sample size');
+const legacy=process.argv.includes('--legacy');
 const skills=!process.argv.includes('--passives-only');
 const second=process.argv.includes('--batch=2');
 const hpFirst=process.argv.includes('--hp-first');
@@ -164,7 +165,19 @@ function play(s,policy) {
       const usual=s.hp <= 13 ? 'heal' : s.forged ? 'recharge' : s.hp < 20 ? 'heal' : 'upgrade';
       const pick=policy?.[V.floor(s)===5?0:1];
       const choice=rotating?V.offered(s,V.floor(s))[pick==='regular'?0:1]:pick??usual;
-      if (!V.rest(s,choice)) throw Error('Invalid campfire choice');
+      // Spend on survival first, then add attack if the budget allows.
+      let basket=choice;
+      if(V.journey(s)&&camp){
+        const [regular,cursed]=V.offered(s,V.floor(s));
+        basket=pick==='regular'?[regular]:[pick==='curse'?cursed:'upgrade'];
+        if(V.quote(s,basket.concat('heal')))basket.push('heal');
+      }else if(V.journey(s)&&!policy){
+        basket=[];
+        for(const id of ['heal','recharge','upgrade']){
+          if(V.quote(s,basket.concat(id)))basket.push(id);
+        }
+      }
+      if (!V.rest(s,basket)) throw Error('Invalid campfire choice');
     }
   }
   if (!V.valid(s)) throw Error('Invalid save');
@@ -174,8 +187,10 @@ function play(s,policy) {
 // Force each legal pair of relics for a separate stress test.
 const compare=process.argv.includes('relics');
 const rotating=process.argv.includes('--rotating');
-const policies=rotating?[['regular','regular'],['regular','cursed'],['cursed','regular'],['cursed','cursed']]:compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
-const classes=(compare||rotating||!skills?[]:['classic','arcade']).concat(Object.keys(V.heroes));
+const camp=process.argv.includes('--camp');
+if(camp&&(legacy||compare||rotating))throw Error('Use --camp on its own');
+const policies=camp?['sharpen','curse','regular'].map(id=>[id,id]):rotating?[['regular','regular'],['regular','cursed'],['cursed','regular'],['cursed','cursed']]:compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
+const classes=(camp||compare||rotating||!skills?[]:['classic','arcade']).concat(Object.keys(V.heroes));
 const filter=process.argv.find(arg=>arg.startsWith('--classes='))?.slice(10).split(',');
 const results=classes.filter(id=>!filter||filter.includes(id)).flatMap(hero=>
   policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0,skillFights:0})));
@@ -188,6 +203,7 @@ for (let i=0; i<samples; i++) {
     if (V.heroes[row.hero]) {
       gearSeed=savedSeed;
       if(!V.enlist(s,row.hero,gearRandom,()=>compare ? .999 : ((i*13+(second?7:0))%16)/16)) throw Error('Invalid class');
+      if(!legacy)V.begin(s);
     }
     const run = play(s,row.policy);
     if (run.room <= 5 && !run.won) row.earlyLosses++;

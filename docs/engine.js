@@ -16,7 +16,26 @@ const Vault = (() => {
   const canHit = (s,card) => !!s.sword && monster(card) && (s.cap===null || rank(s,card)<=s.cap);
   // A missing marker identifies an older run. Never change its rules on load or retry.
   const rebalanced=s=>s.arcadeRules===2;
-  const tempered=s=>rebalanced(s)&&floor(s)>5;
+  // Missing lap marks an older deal. Deck-local rules use floor, records use depth.
+  const journey=s=>s.lap!==undefined;
+  const depth=s=>roomNumber(s,floor(s));
+  const points=s=>s.lap?s.banked+s.score:s.score;
+  const roomNumber=(s,room)=>(s.lap||0)*15+room;
+  const tempered=s=>rebalanced(s)&&depth(s)>5;
+  const chapters=[
+    {name:'Thornwood',id:'stag',scene:'vines',boss:'Thorn King',pattern:[2,0,1]},
+    {name:'Iron Foundry',id:'warden',scene:'chains',boss:'Iron Warden',pattern:[0,3,2]},
+    {name:'Frostvault',id:'wyrm',scene:'ice',boss:'Frost Wyrm',pattern:[0,3]}
+  ];
+  const chapter=s=>chapters[Math.floor((floor(s)-1)/5)];
+  const boss=s=>journey(s)&&floor(s)%5===0&&active(s)?chapter(s):null;
+  const strike=s=>boss(s)?.pattern[s.took]??0;
+  const threat=s=>strike(s)+(s.lap||0);
+  function begin(s,endless=false){
+    if(typeof endless!=='boolean'||!arcade(s)||!s.hero||journey(s)||s.cleared||s.fled||!active(s)||!rebalanced(s))return false;
+    Object.assign(s,{lap:0,endless,banked:0,embers:0});
+    return true;
+  }
   function deckCounts(s){
     const counts={monsters:0,weapons:0,potions:0};
     for(const c of s.deck)counts[monster(c)?'monsters':c[0]==='D'?'weapons':'potions']++;
@@ -81,7 +100,11 @@ const Vault = (() => {
   const offers=[['crest','ring'],['fang','ruby'],['bell','charm'],['mask','crown']];
   function offered(s,room){
     const start=room===5?0:2;
-    return offers.slice(start,start+2).map((pair,i)=>pair[((s.offerRoll??15)>>(start+i))&1]);
+    return offers.slice(start,start+2).map((pair,i)=>{
+      const index=((s.offerRoll??15)>>(start+i))&1;
+      if(!s.lap||!s.relics.includes(pair[index]))return pair[index];
+      return s.relics.includes(pair[1-index])?null:pair[1-index];
+    }).filter(Boolean);
   }
   const has=(s,id)=>s.relics?.includes(id);
   const weaponFor=(s,c)=>s.gear?.[val(c)-2]??'sword';
@@ -151,7 +174,8 @@ const Vault = (() => {
     const block=blade?strength(s,c):(has(s,'charm')?2:0)+(s.hero==='necromancer'&&n<=5?1:0);
     const penalty=blade&&s.weapon==='staff'?0:hazard(s,i);
     const attack=!blade&&s.ambush?Math.ceil(n/2):n;
-    let loss=Math.max(0,attack-block)+penalty;
+    // A red pick dodges the boss. A fight takes its strike after weapon protection.
+    let loss=Math.max(0,attack+(s.lap||0)-block)+penalty+strike(s);
     if((s.hero==='knight'&&n>=13)||(s.hero==='paladin'&&c[0]==='S'))loss=Math.max(0,loss-1);
     if(has(s,'bell')&&left(s)===1)loss=Math.max(0,loss-3);
     const guard=s.guard&&loss>0;
@@ -167,7 +191,7 @@ const Vault = (() => {
     if(s.uses===0)return 'No uses left';
     if(s.distort)return s.distort+' protected '+(s.distort===1?'hit':'hits')+' left';
     if(s.reserve)return 'Dagger in reserve';
-    if(cooldown(s))return s.readyAt>15?'Spent for this run':'Ready in room '+s.readyAt;
+    if(cooldown(s))return s.readyAt>15?(s.endless?'Ready next vault':'Spent for this run'):'Ready in room '+roomNumber(s,s.readyAt);
     if(s.hero==='knight'&&s.guard)return 'Bulwark already armed';
     if(s.hero==='rogue'&&s.ambush)return 'Ambush already armed';
     if(s.hero==='mage'&&(s.cap??14)===14)return 'Weapon can hit any rank';
@@ -247,6 +271,7 @@ const Vault = (() => {
     const next=start(s.initial,s.mode,s.itemCycle);
     if(s.hero)setHero(next,s.hero,s.gear.slice(),rebalanced(s),s.skillRules===2);
     if(s.offerRoll!==undefined)next.offerRoll=s.offerRoll;
+    if(journey(s))begin(next,s.endless);
     return next;
   }
   function fresh(first=false,ordered=null,mode='classic',previous=null,random=Math.random){
@@ -257,6 +282,22 @@ const Vault = (() => {
     const starter=first?['C4','D7','S9','H6']:[];
     const deck=all.filter(c=>!starter.includes(c));
     return start(starter.concat(shuffle(deck,random)),mode,next);
+  }
+  // Each descent replaces the deck, never the prior Arcade result.
+  function descend(s,random=Math.random){
+    if(!journey(s)||s.status!=='won'||(!s.endless&&!s.recorded))return false;
+    const next=fresh(false,null,'arcade',s,random);
+    setHero(next,s.hero,loadout(s.hero,random));
+    begin(next,true);
+    Object.assign(next,{lap:s.lap+1,banked:points(s),embers:s.embers,
+      offerRoll:Math.floor(random()*16),hp:Math.min(maxHP,s.hp+5),sword:s.sword,
+      weapon:s.weapon,cap:s.cap,blood:s.blood,guard:s.guard,ambush:s.ambush,
+      relics:s.relics.slice(),pocket:s.pocket});
+    for(const key of ['firepower','reserve','distort'])if(s[key]!==undefined)next[key]=s[key];
+    // These ongoing powers are already in effect. Do not stack a fresh use.
+    if(s.guard||s.ambush||s.blood||s.distort||s.reserve)next.readyAt=6;
+    if(s.item)Object.assign(next,{item:s.item,itemCycle:s.itemCycle.slice(),armed:s.armed});
+    return next;
   }
   function forecast(s,i){
     const c=s.room[i];
@@ -289,19 +330,60 @@ const Vault = (() => {
   }
   function rewards(s){
     if(!arcade(s)||s.status!=='camp')return null;
-    const options={heal:Math.min(5,maxHP-s.hp),recharge:s.forged,upgrade:s.sword+1};
+    const options={heal:Math.min(journey(s)?8:5,maxHP-s.hp),recharge:s.forged,upgrade:s.sword+1};
     if(s.hero)for(const id of offered(s,floor(s)))options[id]=true;
     return options;
   }
-  function rest(s,choice){
-    const options=rewards(s);
-    if(!options||typeof choice!=='string'||!Object.hasOwn(options,choice)||!options[choice])return false;
+  const price=id=>id==='heal'||id==='recharge'?1:id==='upgrade'||relics[id]?.curse?2:3;
+  const budget=s=>3+s.embers;
+  function grant(s,choice,options){
     if(choice==='heal')s.hp+=options.heal;
     if(choice==='recharge')s.forged=false;
     if(choice==='upgrade')s.sword=options.upgrade;
     if(Object.hasOwn(relics,choice)){
       s.relics=s.relics.concat(choice);
       if(choice==='crown'&&s.cap!==null)s.cap=Math.max(11,s.cap);
+    }
+  }
+  // Preview on a copy. Only checkout deals the next room and commits the basket.
+  function quote(s,cart){
+    if(!journey(s)||s.status!=='camp'||!Array.isArray(cart)||cart.length>4||
+       new Set(cart).size!==cart.length)return null;
+    const options=rewards(s),after={...s};
+    let left=budget(s),relic=false;
+    for(const id of cart){
+      if(typeof id!=='string'||!Object.hasOwn(options,id)||!options[id])return null;
+      if(Object.hasOwn(relics,id)){
+        if(relic||s.relics.includes(id))return null;
+        relic=true;
+      }
+      left-=price(id);
+      if(left<0)return null;
+      grant(after,id,options);
+    }
+    return {hp:after.hp,atk:base(after)+(depth(s)===5?1:0),left,carry:Math.min(1,left),
+      cap:after.cap??14,forged:after.forged};
+  }
+  function select(s,id){
+    if(!journey(s)||s.status!=='camp'||typeof id!=='string')return false;
+    const cart=s.cart.includes(id)?s.cart.filter(x=>x!==id):s.cart.concat(id);
+    if(!quote(s,cart))return false;
+    s.cart=cart;
+    return true;
+  }
+  function rest(s,choice){
+    const options=rewards(s);
+    if(!options)return false;
+    if(journey(s)){
+      const cart=choice===undefined?s.cart:Array.isArray(choice)?choice:[choice];
+      const plan=quote(s,cart);
+      if(!plan)return false;
+      for(const id of cart)grant(s,id,options);
+      s.embers=plan.carry;
+      delete s.cart;
+    }else{
+      if(typeof choice!=='string'||!Object.hasOwn(options,choice)||!options[choice])return false;
+      grant(s,choice,options);
     }
     advance(s);
     return true;
@@ -359,7 +441,7 @@ const Vault = (() => {
       else s.readyAt=floor(s)+heroFor(s).cooldown;
     }
     if(monster(c)){
-      const raw=n+(trapped(s,i)?trapDamage:0);
+      const raw=n+threat(s)+(trapped(s,i)?trapDamage:0);
       const {guard,shield,distort}=action==='smite'?{}:impact(s,i,action==='blade');
       if(distort)s.distort--;
       s.blocked+=raw-cost[action];
@@ -390,7 +472,10 @@ const Vault = (() => {
       else {s.bonus=s.hp===maxHP && c[0]==='H'?n:0;s.score=s.hp+s.bonus}
     }else if(s.took===3){
       // Pause before dealing. Saving now cannot reveal the next hand or award twice.
-      if(arcade(s)&&[5,10].includes(floor(s)))s.status='camp';
+      if(arcade(s)&&[5,10].includes(floor(s))){
+        s.status='camp';
+        if(journey(s))s.cart=[];
+      }
       else advance(s);
     }
     return true;
@@ -426,14 +511,24 @@ const Vault = (() => {
     if(typeof s.ambush!=='boolean'||(s.ambush&&s.hero!=='rogue'))return false;
     if(typeof s.guard!=='boolean'||typeof s.blood!=='boolean'||(s.guard&&s.hero!=='knight')||
        (s.blood&&s.hero!=='necromancer')||((s.guard||s.ambush||s.blood)&&s.readyAt===1))return false;
-    if(!Array.isArray(s.relics)||s.relics.length>2)return false;
+    if(!Array.isArray(s.relics)||s.relics.length>(s.lap?8:2)||new Set(s.relics).size!==s.relics.length)return false;
     let last=0;
     for(const id of s.relics){
-      if(typeof id!=='string'||!Object.hasOwn(relics,id)||relics[id].room<=last||relics[id].room>=floor(s))return false;
+      if(typeof id!=='string'||!Object.hasOwn(relics,id))return false;
+      if(s.lap)continue;
+      if(relics[id].room<=last||relics[id].room>=floor(s))return false;
       if(!offered(s,relics[id].room).includes(id))return false;
       last=relics[id].room;
     }
     return s.cap===null||s.cap>=minLimit(s);
+  }
+  function validJourney(s){
+    if(!journey(s))return ['embers','cart','endless','banked'].every(k=>s[k]===undefined);
+    if(!arcade(s)||!rebalanced(s)||!s.hero||typeof s.endless!=='boolean'||!integer(s.lap,0,1e9)||
+       !integer(s.embers,0,1)||!integer(s.banked,0,3390*s.lap)||!integer(s.offerRoll,0,15)||
+       (s.lap&&!s.endless)||(s.endless&&s.recorded))return false;
+    if(s.status==='camp')return !!quote(s,s.cart);
+    return s.cart===undefined;
   }
   function valid(s){
     if(!s||!modes.includes(s.mode)||!Array.isArray(s.initial)||!Array.isArray(s.room)||!Array.isArray(s.deck))return false;
@@ -444,18 +539,19 @@ const Vault = (() => {
        (s.cleared-s.took)%3!==0||s.room.filter(Boolean).length!==Math.min(4,44-s.cleared+s.took)-s.took)return false;
     // At most three rank exchanges can add 12 each to total monster strength.
     const extra=s.hero==='artificer'?12*heroFor(s).uses:0;
-    if(!integer(s.kills,0,26)||!integer(s.blocked,0,208+extra+traps.length*trapDamage)||
+    if(!validBuild(s)||!validJourney(s))return false;
+    const attacks=journey(s)?11+26*s.lap:0;
+    if(!integer(s.kills,0,26)||!integer(s.blocked,0,208+extra+traps.length*trapDamage+attacks)||
        ![s.recorded,s.armed].every(v=>typeof v==='boolean'))return false;
     if(s.recorded&&!['won','lost'].includes(s.status))return false;
     const cycle=s.itemCycle;
     if(!Array.isArray(cycle)||cycle.length>items.length||new Set(cycle).size!==cycle.length||
        !cycle.every(item=>items.includes(item))||(arcade(s)&&!cycle.length))return false;
     if((s.item!==null&&s.item!==cycle.at(-1))||(s.armed&&s.item!=='shield'))return false;
-    if(!validBuild(s))return false;
     if(s.pocket!==0&&!integer(s.pocket,has(s,'ruby')?1:2,capacity(s)))return false;
     if(s.trap!==null&&(!traps.includes(floor(s))||s.skipped||!s.room.includes(s.trap)||!monster(s.trap)))return false;
     if(!arcade(s)&&(s.item||s.pocket||s.trap))return false;
-    if(!(s.sword===0&&!arcade(s))&&!integer(s.sword,2,extra?18:arcade(s)?14:10))return false;
+    if(!(s.sword===0&&!arcade(s))&&!integer(s.sword,2,(extra?18:arcade(s)?14:10)+4*(s.lap||0)))return false;
     if(s.cap!==null&&(!s.sword||!integer(s.cap,2,14)))return false;
     if(![s.drank,s.forged,s.skipped].every(v=>typeof v==='boolean')||!integer(s.fled,0,14)||!integer(s.bonus,0,200))return false;
     if(arcade(s)?!integer(s.score,0,3030+10*extra):s.score!==null&&!integer(s.score,-208,30))return false;
@@ -468,7 +564,7 @@ const Vault = (() => {
     return {won:0,runs:0,best:null,deepest:0,kills:0,blocked:0,streak:0,longest:0};
   }
   function recordRun(stats,s){
-    if(s.recorded||!['won','lost'].includes(s.status))return false;
+    if(s.endless||s.recorded||!['won','lost'].includes(s.status))return false;
     const r=stats[s.mode];
     r.runs++;
     if(s.status==='won'){r.won++;r.streak++}else r.streak=0;
@@ -488,7 +584,7 @@ const Vault = (() => {
       {
         const out=stats[mode];
         Object.assign(out,{runs:r.runs,won:r.won,best:r.best});
-        for(const [key,max] of Object.entries({deepest:15,kills:26*r.runs,blocked:259*r.runs,streak:r.won,longest:r.won})){
+        for(const [key,max] of Object.entries({deepest:15,kills:26*r.runs,blocked:270*r.runs,streak:r.won,longest:r.won})){
           if(integer(r[key],0,max))out[key]=r[key];
         }
         if(out.won)out.deepest=15;
@@ -511,7 +607,7 @@ const Vault = (() => {
     }
     return {state:valid(state)?state:{...fresh(true,null,'arcade'),choosing:true},stats,sound:file?.sound===true};
   }
-  return {heroes,heroFor,offered,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
+  return {begin,journey,roomNumber,depth,points,chapter,chapters,boss,strike,threat,descend,budget,quote,select,price,heroes,heroFor,offered,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
     rebalanced,tempered,deckCounts,
     fresh,retry,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();

@@ -7,13 +7,14 @@ Start with 20 HP. Clear all 44 cards without reaching zero. Tap a card to previe
 | Mode | Starting weapon | Campfires | Score |
 | --- | --- | --- | --- |
 | Arcade | Strength 5 sword | After rooms 5 and 10 | Points for kills, rooms and surviving |
+| Infinite | Strength 5 sword or carried equipment | After rooms 5 and 10 of each vault | Cumulative points and deepest room |
 | Classic | Bare hands | None | Health on victory or a penalty on defeat |
 
-Choose **New Game** on the start screen or in the pause menu. Pick a class in Arcade or switch to Classic. Each mode has its own records.
+Choose **New Game** on the start screen or in the pause menu. Pick a class in Arcade or Infinite, or switch to Classic. Each mode has its own records.
 
 The 44-card deck contains all 26 clubs and spades plus the 2 through 10 of diamonds and hearts. The Arcade starting sword is extra equipment. The 5 of diamonds is still in the deck.
 
-These Arcade rules apply to new v2.2.1 runs. Earlier runs and retries keep their class skills and relic offers. All newly dealt rooms follow the updated trap rule.
+New Arcade and Infinite games use v2.3 rules. Infinite follows the Arcade rules below with the changes listed under Infinite. Earlier saves and retries keep their original campfires, skills and relic offers. Only new deals have bosses and the option to descend.
 
 ## Arcade classes
 
@@ -29,7 +30,7 @@ Choose a portrait before starting a new Arcade run. The passive works automatica
 
 ### Unlockable classes
 
-Clear room 15 in Arcade to unlock the portrait directly below your class. Retries and saved games count. Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
+Clear room 15 in Arcade to unlock the portrait directly below your class. Retries and saved games count. Infinite, Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
 
 <details>
 <summary>Reveal the five unlockable classes and their abilities</summary>
@@ -92,6 +93,18 @@ The trap adds 3 damage after weapon protection, or 1 for a Rogue. Using a staff 
 
 Leave the marked card for the next room to disarm it. You can also flee before picking a card or use a scroll to swap out the trapped monster. A replacement card arrives safely.
 
+## Bosses
+
+| Rooms | Chapter | Boss | Extra damage per pick |
+| --- | --- | --- | --- |
+| 1–5 | Thornwood | Thorn King | +2, 0, +1 |
+| 6–10 | Iron Foundry | Iron Warden | 0, +3, +2 |
+| 11–15 | Frostvault | Frost Wyrm | 0, +3 |
+
+The boss appears in the last room of each chapter. Tap the portrait for help. The highlighted number applies to your next pick. A fight takes that much extra damage after weapon protection. Defences such as a shield can still reduce the cost. Red cards and instant kills dodge the strike. Free actions leave the pattern in place. Fleeing only changes your hand.
+
+For example, use a diamond on the Thorn King’s first pick to dodge +2, fight on the zero and drink a potion to dodge +1. Clear the room normally to defeat the boss. In the last room you must resolve both cards.
+
 ## Combat
 
 Crossed swords show that your weapon can hit a monster. A broken blade means you need a weapon or the monster exceeds your current limit.
@@ -100,7 +113,7 @@ Fight barehanded to preserve your weapon’s limit. A weapon subtracts its effec
 
 With a 7 sword, fighting a 9 costs 2 HP and sets the limit to 9. Fighting a 3 next costs nothing, but reduces the limit to 3. Taking the 3 barehanded instead keeps your options open for a stronger enemy.
 
-Both modes start with one **Reforge** charge. Use it to clear a limit below 14. It preserves strength and costs no pick. Entering Arcade room 15 restores a spent charge, up to one. Your current limit stays until you use the charge.
+All modes start with one **Reforge** charge. Use it to clear a limit below 14. It preserves strength and costs no pick. Entering Arcade room 15 restores a spent charge, up to one. Your current limit stays until you use the charge.
 
 ## Arcade weapons
 
@@ -118,17 +131,21 @@ Your equipped strength includes Tempered, upgrades, Blood pact and any flat reli
 
 ## Arcade campfires
 
-The first campfire grants **Tempered** automatically when you take your reward. Every weapon gains +1 ATK for the rest of this run, including weapons you equip later. The anvil in Inventory marks the bonus. You can still sharpen on top of it.
+The first campfire grants **Tempered** automatically when you leave camp. Every weapon gains +1 ATK for the rest of this run, including weapons you equip later. The anvil in Inventory marks the bonus. You can still sharpen on top of it.
 
-After clearing rooms 5 and 10, pick one reward before the next three cards appear. Your remaining card stays in place.
+After clearing rooms 5 and 10, collect **3 Embers**. Tap a choice to preview it and tap again to remove it. Each purchase is available once per visit. Choose at most one relic. Check your HP, ATK, any curse and the Embers left, then confirm. One unused Ember carries over to the next camp, even across vaults. Any excess is lost. A new run starts with none. Your remaining card stays in place.
 
-- **Rest** restores up to 5 HP, capped at 20.
-- **Recharge Reforge** restores a spent charge. You can hold only one charge. You still need to use Reforge to lift the limit.
-- **Sharpen** adds 1 strength to the equipped weapon and keeps its rank limit. Replacing the weapon removes the upgrade.
+| Purchase | Cost | Effect |
+| --- | ---: | --- |
+| Rest | 1 | Recover up to 8 HP, capped at 20 |
+| Recharge | 1 | Restore a spent Reforge. Use it separately to clear the limit |
+| Sharpen | 2 | Add 1 ATK to this weapon until replaced. Keep its limit |
+| Cursed relic | 2 | Gain a lasting benefit and a drawback |
+| Regular relic | 3 | Gain a lasting benefit |
 
 Open **Inventory** or press **I** in a class run to see the current weapon and limit, item, pocket, Reforge, active bonuses and curses. Weapon ATK includes flat bonuses. Check each monster to see any conditional changes. Tempered and relics last until the end of the run. Class unlocks last across runs.
 
-Each new Arcade class deal draws one regular relic and one cursed relic at each camp. Reloading, loading a snapshot and retrying the same deal preserve the offers. You can spend your one reward on a relic instead. Its effects last for the rest of the run, even if you change weapons. Cursed relics ask for confirmation. **Back** lets you choose again.
+Each new Arcade class deal draws one regular relic and one cursed relic at each camp. Reloading, loading a snapshot and retrying the same deal preserve the offers. Relic effects last for the rest of the run, even when you change weapons. Later vaults skip relics you already own. Once you own both relics of one type at a camp, that offer disappears.
 
 | After room | Relic | Benefit | Curse |
 | --- | --- | --- | --- |
@@ -141,7 +158,17 @@ Each new Arcade class deal draws one regular relic and one cursed relic at each 
 | 10 | Bone charm | Block 2 with bare hands | None |
 | 10 | Hollow crown | Raise the current and future minimum weapon limit to 11 | −1 ATK with every weapon |
 
-Unavailable rewards are greyed out. Reloading at a campfire returns you to the same choice.
+Unavailable rewards are greyed out. Reloading at a campfire restores the pending selections.
+
+## Infinite
+
+Start from **New Game → Infinite** or choose **Continue into Infinite** after a new Arcade victory. The win and any unlock are recorded before you continue. Returning to the start screen preserves the option until you start or load another game.
+
+Each 15-room vault uses a fresh deck and weapon distribution. Depth counts every room across vaults. You enter the second vault at depth 16. All monsters deal 1 extra damage per completed vault before weapon protection. Their ranks and your weapon limit stay the same.
+
+Keep your HP, class, equipped weapon and limit, boosts, relics, curses, pocket, saved Ember and unused item. Recover up to 5 HP and refresh Reforge. Replace a spent item. Limited skill uses refill each vault. Ongoing powers carry over and delay the next activation until the sixth room of the new vault. Swapped ranks stay with the old cards.
+
+Your score includes all previous vaults, including an Arcade victory you continued. Infinite records the greatest depth and score reached, even if you later load an earlier save. A loss leaves your Arcade streak intact. **Retry this deal** is available only in the first vault.
 
 ## Score
 
@@ -171,7 +198,7 @@ Every launch opens the start screen. **Resume Game** continues an unfinished run
 
 | On defeat | What happens to manual saves |
 | --- | --- |
-| Arcade | Reload any earlier snapshot, including one from the defeated run. |
+| Arcade and Infinite | Reload any earlier snapshot, including one from the defeated run. |
 | Classic | Every snapshot of that attempt disappears. Saves of other attempts stay intact. |
 
 ## Starting again

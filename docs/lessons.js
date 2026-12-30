@@ -7,6 +7,7 @@ const Lessons=(V=>{
     const deck=order.concat(cards.filter(c=>!order.includes(c)));
     const s=V.fresh(false,deck,'arcade',null,()=>0);
     V.enlist(s,'knight',()=>.999);
+    V.begin(s);
     s.gear=['axe','hammer','dagger','staff','staff','sword','axe','dagger','hammer'];
     s.cleared=(room-1)*3;
     if(s.cleared){
@@ -89,15 +90,17 @@ const Lessons=(V=>{
         act('blade','Use the dagger. The next limit will be 7 instead of 4.'),
         pick(1,'The dagger can still hit the 6. Tap the goblin.'),
         act('blade','Use the dagger and carry the spent potion into the next room.'),
+        look('#boss','The Thorn King adds 2 damage to the first pick, 0 on pick two and 1 on pick three. Pick a red card to dodge a strike.'),
         pick(0,'Tap the hammer. Its first strike gains 2 ATK. Later hits lose 3 until you Reforge.'),
         act('equip','Equip the hammer for a strong opening strike.'),
         pick(3,'Tap the jack. Its rank is 11.'),
         act('blade','Your first strike blocks 12. Use the hammer.'),
         pick(2,'That potion is ready again. Tap it.'),
         act('drink','Drink to finish room 5. A campfire appears after rooms 5 and 10.'),
-        tap('[data-reward="ruby"]','Tempered adds 1 ATK to all weapons for the rest of the run. You also get one reward. Tap the Blood ruby to preview its curse.'),
-        act('back','The ruby adds 2 ATK, but future hearts heal 3 less. Tap Back to decline the curse.'),
-        tap('[data-reward="ring"]','Take the Flint ring instead. Its +1 ATK against clubs lasts even if you replace your weapon.')
+        tap('[data-buy="ruby"]','You get Tempered for free and 3 Embers to spend. Tap the Blood ruby to preview its curse.'),
+        tap('[data-buy="ruby"]','The ruby adds 2 ATK, but future hearts heal 3 less. Tap it again to remove it.'),
+        tap('[data-buy="ring"]','Choose the Flint ring for 3 Embers. It adds 1 ATK against clubs for the whole run.'),
+        act('checkout','Confirm your purchase. At each camp, you can save one unused Ember for later.')
       ]
     }
   };

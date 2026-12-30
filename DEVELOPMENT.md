@@ -18,6 +18,10 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 
 ## Save compatibility
 
+For v2.3 deals, call `Vault.begin` after enlisting. A missing `lap` keeps legacy combat and camp choices. The engine shares Arcade mechanics between Arcade and Infinite. Check `endless` before granting wins or unlocks. Use `floor` for deck rules, `depth` for cumulative progress and `points` for cumulative score. Infinite personal bests live outside slots.
+
+Only camp states have a pending `cart`. Use `quote` to preview and `select` to toggle. Only `rest` applies the purchases and advances the room. The saved `embers` field is the carry, never the grant. Use `Saves.descend` only after recording an Arcade victory or completing an Infinite vault.
+
 New class runs carry `arcadeRules: 2`. Missing markers preserve older rules, including on retry. Tempered derives from the room after the first reward. The last Reforge refresh happens only when dealing room 15, never on reload.
 
 The v2.2 profile adds an `unlocked` array outside slots. Award only after a live Arcade victory. On read, also credit a valid retained victory. Use `Saves.start` for the class gate. The simulator can enlist any class directly. Use `Vault.rank(s,c)` for displayed and effective rank. The original ID still determines weapon type, suit and trap identity. Retries keep the same gear distribution and discard any swapped ranks.
@@ -55,9 +59,13 @@ Guide examples create independent hands. A tutorial temporarily swaps in a pract
 23. Open a locked class and cycle through the guide. Verify the skill stays hidden until a qualifying win. Check every regular and cursed relic pairing, then reopen Inventory after switching weapons.
 24. Carry a monster into a trap room and confirm only a fresh monster receives a trap. Smite an ace and discard a weapon. Check the two picks, one kill and unchanged equipment.
 
+25. Check the three attack patterns. Compare both attack previews with actual health, dodge with red cards and check that a free action holds the current strike.
+26. Save a mixed basket and reload. Check the carry, expired Embers, free Tempered and single relic limit. Confirm and reload again.
+27. Continue a recorded Arcade win. Verify equipment, score and depth 16 after reload. Check class unlocks, Arcade streaks and Infinite records after defeat and loading a snapshot.
+
 ## Compare difficulty
 
-For v2.2.1, run both standard batches. The two additional passive-only batches reproduce the v2.2 comparison on that release. Sum each class across both batches. Exclude the Classic and classless Arcade controls. The optional HP-first comparison uses `--hp-first` in place of `--passives-only`. To reproduce older results, use the corresponding historical checkout.
+For v2.3, run both standard batches. Add `--legacy` to reproduce v2.2.1. The two additional passive-only batches reproduce the v2.2 comparison on that release. Sum each class across both batches. Exclude the Classic and classless Arcade controls. The optional HP-first comparison uses `--hp-first` in place of `--passives-only`. To reproduce older results, use the corresponding historical checkout.
 
 ```sh
 node scripts/balance.js 500
@@ -70,11 +78,13 @@ Use `--classes=paladin,cleric` to check a subset. For the alternative Rest trial
 
 The HP-first comparison maximises health at the end of each room and flees when the best surviving path costs more than 7 HP or no path survives. The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds match decks, items and weapon rolls across all ten classes. Wild Magic changes only the resulting weapon distribution.
 
-The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong weapon or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded.
+The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong weapon or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it prioritises Rest, then Recharge and finally Sharpen when affordable. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded.
 
 The planner arms Bulwark and Ambush when available, raises the limit when a monster is out of reach and brews when missing at least 3 HP or in the last room. It casts Blood pact at 6 HP or higher with at least 5 base strength and a limit of at least 9. It does not optimise for each weapon or predict unseen draws.
 
 The planner values unspent Smite charges at six points each early, three from room 12 and zero in the final room. It includes all eligible targets in its search, arms Distort when available and heals with Holy Light at 11 HP or less or in the final room. It swaps the strongest monster with the lowest red card for a difference of at least 7 ranks, or 3 from room 12. It reserves a dagger when available and considers equipping during room planning. The comparison with active skills disabled keeps the same passives, draws and evaluation strategy.
+
+Run `node scripts/balance.js 100 --camp` for the v2.3 camp comparison. Each policy buys the same type at both camps and adds Rest whenever possible.
 
 Run `node scripts/balance.js 1000 --rotating` to compare regular and cursed choices across the 16 possible camp menus. Use `node scripts/balance.js 1000 relics` for the four original pairings. It takes the specified relic whenever it reaches a camp, even at low HP. This measures the risk of always choosing a pairing. Use human playtests to check how players adapt to the hand and the choice of rewards.
 

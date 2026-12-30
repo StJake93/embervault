@@ -173,10 +173,11 @@ function playScript(id,atCamp=()=>{}){
     if(kind==='slot'){
       index=Number(key);
       assert.ok(V.forecast(s,index),step.text);
-    }else if(kind==='reward'){
-      assert.ok(V.rewards(s)[key]);
-      if(key==='ruby')atCamp(s);
-      else assert.ok(V.rest(s,key),step.text);
+    }else if(kind==='buy'){
+      if(key==='ruby'&&!s.cart.length)atCamp(s);
+      assert.ok(V.select(s,key),step.text);
+    }else if(key==='checkout'){
+      assert.ok(V.rest(s),step.text);
     }else if(!['forge','back'].includes(key)){
       assert.ok(V.move(s,key==='confirm'?'forge':key,index),step.text);
     }
