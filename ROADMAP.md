@@ -146,26 +146,53 @@ Keep the original five Arcade classes available from the start. Clearing room 15
 | Win as | Unlock | Active ability | Passive ability |
 | --- | --- | --- | --- |
 | Knight | Paladin | **Smite** instantly defeats one monster of rank 10 or lower. | **Blessing** reduces damage from spades by 1. |
-| Mage | Sorcerer | **Distort** reduces each of the next three incoming hits by 2. | **Wild Magic** makes powerful staves appear more often. |
-| Necromancer | Cleric | **Holy Light** restores up to 10 HP. | **Divinity** adds 1 HP to every potion. |
-| Alchemist | Artificer | **Experiment** swaps the stats of two chosen cards in the current room. Three uses per run. | **Firepower** preserves a weapon’s rank limit on its first use. |
-| Rogue | Assassin | **Guild Supplies** adds a dagger with a rank limit of 14 to the hand. | **Expert** raises the minimum rank limit of every dagger from 7 to 8. |
+| Mage | Sorcerer | **Distort** reduces each of the next three damaging hits by 2. | **Wild Magic** makes powerful staves appear more often. |
+| Necromancer | Cleric | **Holy Light** restores up to 10 HP twice per run. | **Divinity** adds 1 HP to every potion. |
+| Alchemist | Artificer | **Experiment** swaps the ranks of two chosen cards in the current room. Three uses per run. | **Firepower** preserves a weapon’s rank limit on its first use. |
+| Rogue | Assassin | **Guild Supplies** equips or reserves an 8 ATK dagger with a limit of 14. | **Expert** raises the minimum rank limit of every dagger from 7 to 8. |
 
 ### Unlocks and progression
 
-- [ ] Show locked portraits and the required win in class selection. Announce each new unlock on victory.
-- [ ] Store unlocks separately from run snapshots so loading an older save cannot undo progress. Practice and Classic do not award unlocks.
-- [ ] Show remaining hits and charges, preview targeted actions and allow cancellation before spending a use.
-- [ ] Add five portraits, update the tutorial and guide, and test save, retry and reload behaviour for each class.
-- [ ] Compare all ten classes on matching deals. Check win rates, early losses and how often each ability changes a fight.
+- [x] Show locked portraits and the required win in class selection. Announce each new unlock on victory.
+- [x] Store unlocks separately from run snapshots so loading an older save cannot undo progress. Practice and Classic do not award unlocks.
+- [x] Show remaining hits and charges, preview targeted actions and allow cancellation before spending a use.
+- [x] Add five portraits, update the tutorial and guide, and test save, retry and reload behaviour for each class.
+- [x] Compare all ten classes on matching deals. Check win rates, early losses and how often each ability changes a fight.
 
-### Decisions before implementation
+See the [class rules](RULES.md#unlockable-classes) for targeting, costs and cooldowns. A retained Arcade win counts if the save identifies its class. Earlier mode totals cannot establish which classes won.
 
-- Existing records group wins by mode. Decide how to credit earlier wins when the winning class is unknown.
-- Confirm the existing five-room cooldown for all actives except Experiment. Decide whether Smite bypasses traps and whether fully blocked hits consume Distort.
-- Define the rank threshold and odds for Wild Magic, and how Divinity interacts with stored potions and the Blood ruby.
-- Define which stats Experiment exchanges across suits, how ranks above 10 work on red cards and whether Reforge resets Firepower.
-- Fresh weapons already accept rank 14. Define the supplied dagger’s ATK separately from its limit and decide how it enters a full four-card hand.
+### v2.2 balance check
+
+Each class played 1,000 matched deals twice, first with all abilities and then with only its passive. The planner sees the current room and never looks ahead in the deck. Counts and averages describe the full class runs. [Repeat the comparison](DEVELOPMENT.md#compare-difficulty).
+
+| Class | Lost by room 5 | Reached room 15 | Won | Won with passive only | Skill uses per run | Fights involving skill per run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Knight | 0 | 890 | 60.3% | 52.4% | 3.00 | 2.85 |
+| Rogue | 3 | 882 | 56.9% | 47.4% | 2.99 | 2.91 |
+| Mage | 1 | 899 | 60.6% | 52.6% | 2.29 | 1.16 |
+| Alchemist | 0 | 888 | 61.0% | 45.7% | 2.37 | 0.00 |
+| Necromancer | 2 | 878 | 55.5% | 43.3% | 2.90 | 8.16 |
+| Paladin | 0 | 930 | 69.8% | 58.0% | 2.99 | 2.99 |
+| Sorcerer | 0 | 952 | 75.1% | 51.7% | 3.00 | 8.98 |
+| Cleric | 0 | 941 | 81.9% | 53.1% | 1.34 | 0.00 |
+| Artificer | 0 | 993 | 95.6% | 49.6% | 3.00 | 3.00 |
+| Assassin | 1 | 935 | 66.0% | 42.3% | 2.88 | 7.97 |
+
+A fight counts when a skill absorbs damage, triggers Ambush or Smite, enables a previously out-of-reach attack with Phase, changes the monster’s rank, or supplies the weapon or pact used in a strike. These counts measure use, even if a different move could have worked. Healing happens outside combat. The count excludes indirect effects such as an improved weapon from Experiment.
+
+The starting classes repeated their v2.1.2 average of **58.86%**. Unlockable classes averaged **77.68%** against a provisional 60–70% target. These are simulation results. Player win rates are unknown.
+
+Experiment raised the planner’s win rate by 46 percentage points. Swapping a strong monster with a weak weapon removes a threat and provides a strong weapon in one move. For the Assassin, reserving a dagger until it helps a fight produced 66.0% wins against 48.2% with an early equip strategy.
+
+### Follow-up playtest
+
+A separate simulation tried lighter abilities on the same 1,000 deals per class. The live release keeps the original abilities. Before changing them, check whether players discover the strongest cross-suit swaps and whether they remember to heal before a lethal hit.
+
+| Class | Live | Trial rule | Trial win rate |
+| --- | ---: | --- | ---: |
+| Artificer | 95.6% | One Experiment per run | 70.1% |
+| Cleric | 81.9% | One Holy Light per run | 75.2% |
+| Sorcerer | 75.1% | Distort covers two damaging hits | 68.1% |
 
 ## v2.3 · Beyond the vault
 

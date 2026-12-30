@@ -251,7 +251,9 @@ test('All classes, weapons and relic pairings match both HP previews on trapped 
       const s=room(hero,12,['C2','S10','C13','S14'],[first,second]);
       s.weapon=weapon;s.hp=15;
       if(hero==='mage')s.cap=11;
-      play(s,'power');play(s,'shield');
+      if(hero==='assassin')assert.ok(V.move(s,'power','reserve'));
+      else if(!['paladin','artificer'].includes(hero))play(s,'power');
+      play(s,'shield');
       for(let i=0;i<4;i++)for(const action of ['fist','blade']){
         s.trap=s.room[i];
         const t=reload(s);
@@ -266,5 +268,5 @@ test('All classes, weapons and relic pairings match both HP previews on trapped 
       }
     }
   }
-  assert.ok(moves>=750);
+  assert.ok(moves>=1500);
 });

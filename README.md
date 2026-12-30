@@ -4,9 +4,19 @@ A single-player dungeon card game for phones and laptops. Choose three cards, le
 
 [Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Play v2.1.2
+## Play v2.2.0
 
-Start a **new Arcade game** for the updated balance. Rooms 1–5 always open with a weapon or potion, even after fleeing. The first campfire grants **Tempered** (+1 ATK on all weapons for the rest of the run) alongside your reward. Room 15 restores a spent Reforge. Scrolls now return the swapped card halfway down the deck.
+Choose **New Game → Arcade**. Win with any top-row class to unlock the portrait directly below it. Tap a locked portrait to see its abilities. Your unlocks stay in this browser when you change save slots.
+
+| Win as | Unlock | Try this |
+| --- | --- | --- |
+| Knight | Paladin | Smite a trapped 10 without spending your shield. |
+| Mage | Sorcerer | Arm Distort and use a staff to bypass a trap. |
+| Necromancer | Cleric | Cast Holy Light even after drinking a potion. |
+| Alchemist | Artificer | Swap a rank 3 axe with a rank 13 monster. |
+| Rogue | Assassin | Save a dagger for when your current weapon can’t reach a monster. |
+
+Rooms 1–5 always open with a weapon or potion, even after fleeing. The first campfire grants **Tempered** (+1 ATK on all weapons for the rest of the run) alongside your reward. Room 15 restores a spent Reforge. Scrolls now return the swapped card halfway down the deck.
 
 Tap **In deck** or press **D** in Arcade to count remaining monsters, weapons and potions. Existing saves and retries keep their original rules.
 
@@ -14,7 +24,7 @@ Choose **New Game** to pick a mode or **Resume Game** to continue your latest ha
 
 New here? Try **Tutorial → The Basics**. The Knight walks you through the first few rooms, then you clear one on your own. **Advanced Mechanics** covers class skills, items, traps and campfire choices. You can take either lesson at any time without affecting your game.
 
-Open **How to Play** for 15 illustrated examples. During a run, select a card and tap the book to jump to its topic. Try a move, then close the guide to return to the same selection.
+Open **How to Play** for 16 illustrated topics. During a run, select a card and tap the book to jump to its topic. Try a move, then close the guide to return to the same selection.
 
 ## Choose a mode
 
@@ -26,7 +36,7 @@ Open **How to Play** for 15 illustrated examples. During a run, select a card an
 - **Alchemist** can brew a free heal and store larger potions.
 - **Necromancer** can trade HP for weapon strength and takes less damage from weak monsters when fighting barehanded.
 
-Tap your portrait below the cards to use a skill or inspect your gear. Each skill recharges after five rooms. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. At the campfires after rooms 5 and 10, choose a standard reward or a relic. Some relics carry a curse that lasts for the rest of the run.
+Tap your portrait below the cards to use a skill or inspect your gear. Holy Light and Experiment have limited uses per run. Other skills recharge after five rooms. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. At the campfires after rooms 5 and 10, choose a standard reward or a relic. Some relics carry a curse that lasts for the rest of the run.
 
 **Classic** keeps the original challenge. Start with bare hands, swords only and one Reforge. There are no classes, items, pockets, traps or campfires. Each mode tracks its own records.
 
@@ -43,7 +53,7 @@ The game updates one autosave after each move. Choose **Pause → Save Game** to
 - **Arcade** lets you load a snapshot after defeat.
 - **Classic** removes all snapshots of the defeated attempt. Other runs are safe.
 
-Saves and records stay in this browser on this device. Clearing site data removes them. Existing v2.0 runs and records carry over automatically on the same site. Older classless runs keep their original rules. Start a new Arcade game to choose a class.
+Saves, unlocks and records stay in this browser on this device. Clearing site data removes them. Existing v2.0 runs and records carry over automatically on the same site. Older classless runs keep their original rules. Start a new Arcade game to choose a class.
 
 New Arcade deals give all three items in shuffled order before repeating. Loading or retrying preserves the next draw.
 

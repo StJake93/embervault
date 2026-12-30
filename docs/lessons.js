@@ -69,6 +69,7 @@ const Lessons=(V=>{
         'Compare the damage previews. Leave the hardest fight for later and take the other three cards.',
       steps:[
         look('#floor','You’re a Knight in room 3. Each Arcade class has a passive effect and a skill you can activate.'),
+        look('#mode','Win Arcade as a Knight to unlock the Paladin. Each starting class unlocks the portrait below it. Practice wins don’t count.'),
         tap('#mode','Tap your Knight portrait to inspect your passive and skill.'),
         act('power','Kings and aces automatically deal 1 less. Arm Bulwark to block another 2 on the next hit that hurts.'),
         pick(0,'Your skill is armed. Tap the 8 of diamonds to inspect the axe.'),

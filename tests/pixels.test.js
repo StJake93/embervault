@@ -35,7 +35,7 @@ test('Front-facing monsters, equipment and portraits have centred outlines',()=>
   // Leave the Knight's plume and the tip of the Rogue's hood free to one side.
   const start={knight:7,rogue:3};
   for(const name of ['ghost','eye','slime','bat','goblin','skull','devil','potion',
-    'crossed','charm','knight','rogue','alchemist','necromancer']){
+    'crossed','charm','paladin','sorcerer','cleric','assassin','artificer','lock','knight','rogue','alchemist','necromancer']){
     silhouette(name).forEach((row,y)=>{
       if(y>=(start[name]||0))assert.equal(row,[...row].reverse().join(''),name+' row '+y);
     });

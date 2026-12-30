@@ -5,6 +5,7 @@
 const V = require('../docs/engine.js');
 const samples = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(samples) || samples < 1) throw Error('Expected a positive sample size');
+const skills=!process.argv.includes('--passives-only');
 const second=process.argv.includes('--batch=2');
 const hpFirst=process.argv.includes('--hp-first');
 let seed = second?293757:222638;
@@ -25,11 +26,11 @@ function weapon(strength,limit) {
     strength * 1.15 - Math.max(0,13-cap) * .28 - Math.max(0,8-cap) * .53;
 }
 
-function carryValue(card,hp) {
+function carryValue(s,card,hp) {
   if (!card) return 0;
-  if (card[0] === 'D') return 1 + V.val(card) * .44;
-  if (card[0] === 'H') return Math.min(22-hp,V.val(card)) * .75;
-  return -V.val(card) * .47;
+  if (card[0] === 'D') return 1 + V.rank(s,card) * .44;
+  if (card[0] === 'H') return Math.min(22-hp,V.rank(s,card)) * .75;
+  return -V.rank(s,card) * .47;
 }
 
 function plan(state) {
@@ -40,8 +41,8 @@ function plan(state) {
     if (!left) {
       const carry = s.room.find(Boolean);
       // In the HP-first comparison use the usual planner only to break ties.
-      const score = s.hp + (hpFirst ? 0.01 : 1) * (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) +
-        carryValue(carry,s.hp) + (s.forged ? 0 : 6));
+      const score = s.hp + (hpFirst ? 0.01 : 1) * (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) + (s.reserve?4:0) +
+        carryValue(s,carry,s.hp) + (s.forged ? 0 : 6));
       if (score > grade) { grade = score; best = moves; }
       return;
     }
@@ -62,6 +63,13 @@ function plan(state) {
       V.move(next,'sip');
       search(next,left,[...moves,['sip']]);
     }
+    // Keep the dagger until it improves the current fight. Reserve it again
+    // only on a later turn, once the summon cooldown has elapsed.
+    if(s.reserve&&s.room.some((c,i)=>c&&V.monster(c)&&(V.forecast(s,i).blade??15)>0)){
+      const next={...s};
+      V.move(next,'supply');
+      search(next,left,[...moves,['supply']]);
+    }
     s.room.forEach((card,i) => {
       if (!card) return;
       if (card[0] === 'H') {
@@ -70,6 +78,7 @@ function plan(state) {
       }
       else if (card[0] === 'D') tryMove('equip',i);
       else {
+        if(skills&&s.hero==='paladin'&&V.forecast(s,i).smite===0)tryMove('smite',i);
         tryMove('fist',i);
         if (V.canHit(s,card)) tryMove('blade',i);
         else if (V.canForge(s)) tryMove('blade',i,true);
@@ -86,20 +95,34 @@ function plan(state) {
 let itemSeed = second?5030:901;
 const itemRandom = () => (itemSeed = (Math.imul(itemSeed,1664525)+1013904223) >>> 0) / 4294967296;
 let previousArcade = null;
-// Each class gets the same deck, item and diamond assignments per trial.
+// Each class gets the same deck, item and gear seed per trial.
 let gearSeed=second?4370:481;
 const gearRandom=() => (gearSeed=(Math.imul(gearSeed,1664525)+1013904223)>>>0)/4294967296;
 function play(s,policy) {
-  let powers=0;
+  let powers=0,skillFights=0,supplied=false,oldLimit=null;
   while (V.active(s)) {
+    if(skills&&s.hero==='artificer'&&!V.powerHint(s)){
+      const ids=s.room.map((_,i)=>i).filter(i=>s.room[i]).sort((a,b)=>V.rank(s,s.room[a])-V.rank(s,s.room[b]));
+      const low=ids.find(i=>!V.monster(s.room[i])),high=ids.reverse().find(i=>V.monster(s.room[i]));
+      if(low!==undefined&&high!==undefined&&V.rank(s,s.room[high])-V.rank(s,s.room[low])>=(V.floor(s)>=12?3:7)){
+        if(!V.move(s,'power',[low,high]))throw Error('Invalid experiment');
+        powers++;
+      }
+    }
+    if(skills&&s.hero==='assassin'){
+      if(!V.powerHint(s)&&V.move(s,'power','reserve'))powers++;
+    }
     if (s.item === 'shield' && !s.armed) V.move(s,'shield');
     if (s.item === 'crystal' && ((s.sword>=8 && (s.cap??14)>=10) || s.hp<=6 || V.floor(s)===15)) {
       V.move(s,'crystal');
     }
-    if (s.hero && !V.powerHint(s) && (s.hero==='knight' || s.hero==='rogue' ||
+    if (skills && s.hero && !V.powerHint(s) && (s.hero==='sorcerer' ||
+        (s.hero==='cleric' && (s.hp<=11 || V.floor(s)===15)) ||
+        s.hero==='knight' || s.hero==='rogue' ||
         (s.hero==='alchemist' && (s.hp<=17 || V.floor(s)===15)) ||
         (s.hero==='mage' && s.room.some(c=>c&&V.monster(c)&&!V.canHit(s,c))) ||
         (s.hero==='necromancer' && s.hp>=6 && s.sword>=5 && (s.cap??14)>=9))) {
+      if(s.hero==='mage'&&oldLimit===null)oldLimit=s.cap;
       if (!V.move(s,'power')) throw Error('Invalid class power');
       powers++;
     }
@@ -118,6 +141,19 @@ function play(s,policy) {
     }
     if (!moves) break;
     for (const [action,i] of moves) {
+      if(action==='supply')supplied=true;
+      if(action==='equip')supplied=false;
+      if(action==='forge'||action==='equip')oldLimit=null;
+      if(action==='smite'){powers++;skillFights++}
+      if(action==='blade'||action==='fist'){
+        const c=s.room[i];
+        if(s.guard&&V.forecast({...s,guard:false},i)[action]>V.forecast(s,i)[action] ||
+           s.ambush&&action==='fist'||s.blood&&action==='blade'||supplied&&action==='blade'||
+           s.distort&&V.forecast({...s,distort:0},i)[action]>V.forecast(s,i)[action]||
+           (oldLimit!==null&&action==='blade'&&V.rank(s,c)>oldLimit)||
+           V.rank(s,c)!==V.val(c))skillFights++;
+        if(action==='blade')oldLimit=null;
+      }
       if (!V.move(s,action,i)) throw Error('Illegal action in plan');
     }
     if (s.status === 'camp') {
@@ -127,14 +163,15 @@ function play(s,policy) {
     }
   }
   if (!V.valid(s)) throw Error('Invalid save');
-  return {room:V.floor(s),won:s.status === 'won',powers};
+  return {room:V.floor(s),won:s.status === 'won',powers,skillFights};
 }
 
 // Force each legal pair of relics for a separate stress test.
 const compare=process.argv.includes('relics');
 const policies=compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
-const results=(compare?[]:['classic','arcade']).concat(Object.keys(V.heroes)).flatMap(hero=>
-  policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0})));
+const classes=(compare||!skills?[]:['classic','arcade']).concat(Object.keys(V.heroes));
+const results=classes.flatMap(hero=>
+  policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0,skillFights:0})));
 for (let i=0; i<samples; i++) {
   const deck = shuffle();
   previousArcade=V.fresh(false,deck,'arcade',previousArcade,itemRandom);
@@ -149,7 +186,7 @@ for (let i=0; i<samples; i++) {
     if (run.room <= 5 && !run.won) row.earlyLosses++;
     if (run.room === 15) row.finalRooms++;
     if (run.won) row.wins++;
-    row.powers+=run.powers;
+    row.powers+=run.powers;row.skillFights+=run.skillFights;
   }
 }
 console.table(results.map(row => ({...row,policy:row.policy?.join('+')??'standard',winRate:(100*row.wins/samples).toFixed(2)+'%'})));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+
+- Added Paladin, Sorcerer, Cleric, Artificer and Assassin. Each unlocks after a win with its paired starting class.
+- Added five pixel portraits, locked previews, a victory reveal, skill counters, a dagger reserve and confirmations for targeted skills.
+- Preserved unlocks across snapshots. Credited a retained Arcade victory when the old save identifies its class.
+- Added an illustrated unlock guide, an advanced tutorial step and regression tests for the new classes. Kept Classic and all five starting classes on their existing rules.
+- Compared ten classes on matched deals with and without their active skills. See the [roadmap](ROADMAP.md#v22--unlockable-classes).
+
 ## 2.1.2
 
 - Protected new Arcade deals and flee redraws through room 5. Each includes at least one weapon or potion.

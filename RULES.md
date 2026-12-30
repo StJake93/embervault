@@ -13,7 +13,7 @@ Choose **New Game** on the start screen or in the pause menu. Pick a class in Ar
 
 The 44-card deck contains all 26 clubs and spades plus the 2 through 10 of diamonds and hearts. The Arcade starting sword is extra equipment. The 5 of diamonds is still in the deck.
 
-These Arcade rules apply to new v2.1.2 runs. Earlier runs and their retries keep their original balance.
+These Arcade rules apply to new v2.2 runs. Earlier runs and their retries keep their original balance.
 
 ## Arcade classes
 
@@ -27,7 +27,21 @@ Choose a portrait before starting a new Arcade run. The passive works automatica
 | Alchemist | Store up to 7 HP in your pocket. | **Brew** heals up to 3 HP even after you’ve drunk a potion. The room’s drink allowance stays as it was. |
 | Necromancer | Bare hands block 1 against ranks 2 to 5. | **Blood pact** spends 3 HP for +3 ATK until the weapon is replaced. You need at least 4 HP to cast it. |
 
-A skill costs no pick and recharges after five rooms. Use it in room 1 and you can use it next in room 6, then room 11. Fleeing does not advance the counter. Bulwark, Ambush and Blood pact cannot stack with themselves, even if the cooldown ends before the effect does.
+### Unlockable classes
+
+Clear room 15 in Arcade to unlock the portrait directly below your class. Retries and saved games count. Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
+
+| Win as | Unlock | Passive | Skill |
+| --- | --- | --- | --- |
+| Knight | Paladin | **Blessing** reduces damage from spades by 1 after protection, down to zero. | **Smite** defeats one monster of rank 10 or below for one pick and normal points. It bypasses traps, preserves your weapon limit and leaves your shield armed. |
+| Mage | Sorcerer | **Wild Magic** gives four staves, at least two of rank 7 or higher. Staves lose only 1 ATK. | **Distort** blocks up to 2 damage on each of the next three hits that hurt, including traps. A shield applies first. Fully blocked hits preserve the charge. Unused hits carry across rooms. |
+| Necromancer | Cleric | **Divinity** adds 1 HP after the Blood ruby penalty and before the pocket cap of 6. Drinking a stored potion applies the bonus only once. | **Holy Light** heals up to 10 HP, twice per run. It cannot be spent at full health and leaves your potion allowance alone. |
+| Alchemist | Artificer | **Firepower** keeps the limit at 14 on the first weapon hit with the starting sword and each new weapon. Reforge does not renew it. | **Experiment** exchanges the ranks of two visible cards, three times per run. Suits, weapon types and traps stay on their original cards. |
+| Rogue | Assassin | **Expert** raises the minimum dagger limit to 8. The −3 ATK penalty still applies above rank 7. | **Guild Supplies** summons an 8 ATK dagger with limit 14. Equip it immediately or reserve it in the class panel. Equipping replaces your weapon. |
+
+Only Smite costs a pick. Except for Holy Light and Experiment, skills recharge after five rooms. Cast in room 1 to be ready in room 6. Fleeing does not advance the counter. Armed effects cannot stack. Guild Supplies recharges from the room where you summon the dagger. Equip a reserved dagger before summoning another. Neither choice changes the room or deck.
+
+Open the class panel to select a Smite target or two different ranks for Experiment. Check the preview, then confirm or close the panel to cancel. Swapping a rank 13 monster with a rank 3 axe leaves a rank 3 monster and a rank 13 axe. Red cards can reach 14. Changed ranks persist when carried, fled or returned to the deck by a scroll. Retrying restores the original ranks.
 
 ## Rooms
 
@@ -49,7 +63,7 @@ The potion indicator changes from **Ready** to **Used** after the first drink. D
 
 ## Arcade pocket
 
-Select a potion and choose **Store** to put up to 5 HP in your empty pocket, or 7 as the Alchemist. Storing costs a pick and does not count as a drink. Normally a 3 stores 3 HP and a 9 stores 5 HP. The Blood ruby reduces each new heart’s value before the pocket limit applies. The bottle below the cards shows the stored amount.
+Select a potion and choose **Store** to put up to 5 HP in your empty pocket, 6 as the Cleric or 7 as the Alchemist. Storing costs a pick and does not count as a drink. Normally a 3 stores 3 HP and a 9 stores 5 HP. The Blood ruby reduces each new heart’s value before the pocket limit applies. The bottle below the cards shows the stored amount.
 
 Tap the bottle to drink. This uses the room's one drink and costs no pick. You can refill the pocket once empty. You cannot drink from your pocket at full health or store the very last card.
 
@@ -85,7 +99,7 @@ Both modes start with one **Reforge** charge. Use it to clear a limit below 14. 
 
 ## Arcade weapons
 
-Each new class run shuffles one sword and two of each other weapon across the nine diamonds. The corner shows rank. The ATK label and Equip button include Tempered and flat relic effects. Tap a diamond to check its weapon effect. Equipping removes the old weapon’s upgrades and Blood pact.
+The nine diamonds normally contain one sword and two of each other weapon. The Sorcerer exchanges an axe and a dagger for two more staves. The corner shows rank. The ATK label and Equip button include Tempered and flat relic effects. Tap a diamond to check its weapon effect. Equipping removes the old weapon’s upgrades and Blood pact.
 
 | Weapon | When you use it |
 | --- | --- |
@@ -120,7 +134,7 @@ Unavailable rewards are greyed out. Reloading at a campfire returns you to the s
 
 ## Score
 
-**Arcade** awards 10 points per monster rank defeated, 50 for each room cleared and 10 for each HP left when you escape. Defeating a rank 9 monster earns 90 points even if the weapon blocks all the damage. A fatal move earns nothing and you keep the points already earned. The maximum is 3,030.
+**Arcade** awards 10 points per monster rank defeated, 50 for each room cleared and 10 for each HP left when you escape. Defeating a rank 9 monster earns 90 points even if the weapon blocks all the damage. A fatal move earns nothing and you keep the points already earned. The usual maximum is 3,030. Experiment changes the ranks used for scoring, so an Artificer can score more or less for clearing every monster.
 
 **Classic** awards your remaining HP on victory. Finish at 20 HP on a potion to add its full value, for up to 30 points. If you die, subtract the damage of all unresolved monsters in the room and the deck from zero.
 
@@ -142,7 +156,7 @@ Select a card and tap the book or press **?** to open its guide page. Try the ex
 
 Every launch opens the start screen. **Resume Game** continues an unfinished run, including a pending campfire choice. The autosave updates as you play. Use **Pause → Save Game** to keep a snapshot in any of three manual slots. Confirm before replacing an occupied slot. You can also pause at a campfire before choosing a reward.
 
-**Saved Games** shows the mode, class if applicable, room and HP. Loading a slot replaces your autosave. The snapshot stays in the slot as you play. Settings, lifetime records and the next Arcade item draw stay current. Saves are local to this browser and site. Clearing site data removes them.
+**Saved Games** shows the mode, class if applicable, room and HP. Loading a slot replaces your autosave. The snapshot stays in the slot as you play. Unlocks, settings, lifetime records and the next Arcade item draw stay current. Saves are local to this browser and site. Clearing site data removes them.
 
 | On defeat | What happens to manual saves |
 | --- | --- |

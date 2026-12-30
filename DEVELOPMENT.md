@@ -20,6 +20,8 @@ Keep paths relative so the same files work under the project's `/embervault/` UR
 
 New class runs carry `arcadeRules: 2`. Missing markers preserve older rules, including on retry. Tempered derives from the room after the first reward. The last Reforge refresh happens only when dealing room 15, never on reload.
 
+The v2.2 profile adds an `unlocked` array outside slots. Award only after a live Arcade victory. On read, also credit a valid retained victory. Use `Saves.start` for the class gate. The simulator can enlist any class directly. Use `Vault.rank(s,c)` for displayed and effective rank. The original ID still determines weapon type, suit and trap identity. Retries keep the same gear distribution and discard any swapped ranks.
+
 Keep the `embervault.run.v1` browser key. The v2.0 top-level `state`, `stats` and `sound` fields still work. The v2.1 profile adds an attempt ID, selected card, three slots, the current item draw cycle and a reduced-motion preference. Only game state, attempt ID and card selection belong to a snapshot. A retry gets its own ID even if the deck is identical. Classic defeat clears slots by ID before saving. A change from another tab reloads the older view.
 
 Guide examples create independent hands. A tutorial temporarily swaps in a practice hand and disables profile writes and record updates. The first-visit prompt uses a separate `embervault.run.v1.intro` flag.
@@ -37,7 +39,7 @@ Guide examples create independent hands. A tutorial temporarily swaps in a pract
 9. Store a spent potion, reload and drink it in the next room. Check the crystal keeps the rank limit, then replace the sword.
 10. Open statistics. Verify a finished run increments the correct mode once, including after a reload.
 11. From a fresh save, start six Arcade deals. Check that each group of three contains one of each item, with no consecutive repeats. Reload or retry midway and confirm the same item returns.
-12. Start an Arcade run as each class. Select a monster and use a skill. Check the cost updates immediately, the skill costs no pick and the next available room persists after reloading.
+12. Start an Arcade run as each class. Select a monster and use a skill. Check the cost updates immediately, only Smite costs a pick and charges, cooldowns and reserves persist after reloading.
 13. Equip each type of weapon. Check the next limit, effective ATK and HP paid. Reforge a used hammer. Test a Rogue’s bare-handed hit with and without Ambush.
 14. Choose a cursed relic, go back, then accept. Reload and check the class panel and combat or healing preview. Retry and verify the same class, deck, gear assignments and item without any relics.
 15. Open a v1.2.1 save, resume it and confirm diamonds are still swords. Choose **Pause → New Game** to start a new Arcade class run.
@@ -46,23 +48,29 @@ Guide examples create independent hands. A tutorial temporarily swaps in a pract
 18. Save one Classic attempt twice and a different run once. Lose the first attempt. Verify only its two slots disappear. Repeat in Arcade and load the earlier snapshot after defeat.
 19. Select a trapped monster. Open the guide, try the example and enter a tutorial. Exit mid-step, close the guide and check the same monster is selected. Test the guide navigation on a phone.
 20. Complete both courses with taps and keyboard controls. Try an unrelated card during a guided step. In the last room, ask for a hint and find a different solution. Compare the real profile before and after practice.
+21. Preview a locked class, win as its paired starter and dismiss the reveal. Load a pre-win slot and confirm the new class stays unlocked. Replay the same win and confirm the reveal appears only once.
+22. Check Smite and Experiment on a small phone. Cancel from the preview, reopen and confirm. Check the rank, trap, attack and pick indicators before and after each action.
 
 ## Compare difficulty
 
-For the v2.1.2 balance check, run both batches with each strategy and sum wins across the five class rows. Each strategy covers 5,000 class runs. Exclude the Classic and classless Arcade controls. To reproduce older results, use the corresponding historical checkout.
+For the v2.2 balance check, run both 500-deal batches with and without active skills. Sum each class across both batches. Exclude the Classic and classless Arcade controls. The optional HP-first comparison uses `--hp-first` in place of `--passives-only`. To reproduce older results, use the corresponding historical checkout.
 
 ```sh
 node scripts/balance.js 500
 node scripts/balance.js 500 --batch=2
-node scripts/balance.js 500 --hp-first
-node scripts/balance.js 500 --hp-first --batch=2
+node scripts/balance.js 500 --passives-only
+node scripts/balance.js 500 --passives-only --batch=2
 ```
 
-The HP-first comparison maximises health at the end of each room and flees when the best surviving path costs more than 7 HP or no path survives. The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds keep decks, items and weapon assignments identical across the five classes.
+To reproduce the follow-up trial in a disposable checkout, set the Cleric and Artificer skill uses to 1 and change the Sorcerer activation to grant 2 Distort hits in `docs/engine.js`. Rerun both standard batches. Keep these changes out of the published game.
+
+The HP-first comparison maximises health at the end of each room and flees when the best surviving path costs more than 7 HP or no path survives. The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds match decks, items and weapon rolls across all ten classes. Wild Magic changes only the resulting weapon distribution.
 
 The planner tries legal moves within the visible room. It values health, stored healing, equipment, the card left behind and an unused Reforge. It arms the shield early, uses a crystal on a strong weapon or in danger, and swaps out a threat when a room looks particularly risky. The scroll draws an unseen card. At a campfire it heals at 13 HP or below, then prioritises a spent charge, healing and finally sharpening. A room with no surviving path and no legal flee counts as a loss. Each run uses a fresh shuffle, so the fixed opening tutorial hand is excluded.
 
 The planner arms Bulwark and Ambush when available, raises the limit when a monster is out of reach and brews when missing at least 3 HP or in the last room. It casts Blood pact at 6 HP or higher with at least 5 base strength and a limit of at least 9. It does not optimise for each weapon or predict unseen draws.
+
+The planner includes eligible Smite targets in its search, arms Distort when available and heals with Holy Light at 11 HP or less or in the final room. It swaps the strongest monster with the lowest red card for a difference of at least 7 ranks, or 3 from room 12. It reserves a dagger when available and considers equipping during room planning. The comparison with active skills disabled keeps the same passives, draws and evaluation strategy.
 
 Run `node scripts/balance.js 1000 relics` to force each of the four relic combinations for each class. It takes the specified relic whenever it reaches a camp, even at low HP. This measures the risk of always choosing a pairing. Use human playtests to check how players adapt to the hand and the choice of rewards.
 
