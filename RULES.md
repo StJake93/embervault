@@ -13,7 +13,7 @@ Choose **New Game** on the start screen or in the pause menu. Pick a class in Ar
 
 The 44-card deck contains all 26 clubs and spades plus the 2 through 10 of diamonds and hearts. The Arcade starting sword is extra equipment. The 5 of diamonds is still in the deck.
 
-These Arcade rules apply to new v2.2 runs. Earlier runs and their retries keep their original balance.
+These Arcade rules apply to new v2.2.1 runs. Earlier runs and retries keep their class skills and relic offers. All newly dealt rooms follow the updated trap rule.
 
 ## Arcade classes
 
@@ -31,17 +31,22 @@ Choose a portrait before starting a new Arcade run. The passive works automatica
 
 Clear room 15 in Arcade to unlock the portrait directly below your class. Retries and saved games count. Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
 
+<details>
+<summary>Reveal the five unlockable classes and their abilities</summary>
+
 | Win as | Unlock | Passive | Skill |
 | --- | --- | --- | --- |
-| Knight | Paladin | **Blessing** reduces damage from spades by 1 after protection, down to zero. | **Smite** defeats one monster of rank 10 or below for one pick and normal points. It bypasses traps, preserves your weapon limit and leaves your shield armed. |
-| Mage | Sorcerer | **Wild Magic** gives four staves, at least two of rank 7 or higher. Staves lose only 1 ATK. | **Distort** blocks up to 2 damage on each of the next three hits that hurt, including traps. A shield applies first. Fully blocked hits preserve the charge. Unused hits carry across rooms. |
-| Necromancer | Cleric | **Divinity** adds 1 HP after the Blood ruby penalty and before the pocket cap of 6. Drinking a stored potion applies the bonus only once. | **Holy Light** heals up to 10 HP, twice per run. It cannot be spent at full health and leaves your potion allowance alone. |
-| Alchemist | Artificer | **Firepower** keeps the limit at 14 on the first weapon hit with the starting sword and each new weapon. Reforge does not renew it. | **Experiment** exchanges the ranks of two visible cards, three times per run. Suits, weapon types and traps stay on their original cards. |
+| Knight | Paladin | **Blessing** reduces damage from spades by 1 after protection, down to zero. | **Smite** clears any card for one pick, twice per run. Defeated monsters score as usual. A heart or diamond is discarded without drinking, storing or equipping it. It bypasses traps, preserves your weapon limit and leaves your shield armed. |
+| Mage | Sorcerer | **Wild Magic** gives four staves, at least two of rank 7 or higher. Staves lose only 1 ATK. | **Distort** blocks up to 2 damage on each of the next two hits that hurt, including traps. A shield applies first. Fully blocked hits preserve the charge. Unused hits carry across rooms. |
+| Necromancer | Cleric | **Divinity** adds 1 HP after the Blood ruby penalty and before the pocket cap of 6. Drinking a stored potion applies the bonus only once. | **Holy Light** heals up to 10 HP, once per run. It cannot be spent at full health and leaves your potion allowance alone. |
+| Alchemist | Artificer | **Firepower** keeps the limit at 14 on the first weapon hit with the starting sword and each new weapon. Reforge does not renew it. | **Experiment** exchanges the ranks of two visible cards, once per run. Suits, weapon types and traps stay on their original cards. |
 | Rogue | Assassin | **Expert** raises the minimum dagger limit to 8. The −3 ATK penalty still applies above rank 7. | **Guild Supplies** summons an 8 ATK dagger with limit 14. Equip it immediately or reserve it in the class panel. Equipping replaces your weapon. |
 
-Only Smite costs a pick. Except for Holy Light and Experiment, skills recharge after five rooms. Cast in room 1 to be ready in room 6. Fleeing does not advance the counter. Armed effects cannot stack. Guild Supplies recharges from the room where you summon the dagger. Equip a reserved dagger before summoning another. Neither choice changes the room or deck.
+Only Smite costs a pick. Except for Smite, Holy Light and Experiment, skills recharge after five rooms. Cast in room 1 to be ready in room 6. Fleeing does not advance the counter. Armed effects cannot stack. Guild Supplies recharges from the room where you summon the dagger. Equip a reserved dagger before summoning another. Neither choice changes the room or deck.
 
 Open the class panel to select a Smite target or two different ranks for Experiment. Check the preview, then confirm or close the panel to cancel. Swapping a rank 13 monster with a rank 3 axe leaves a rank 3 monster and a rank 13 axe. Red cards can reach 14. Changed ranks persist when carried, fled or returned to the deck by a scroll. Retrying restores the original ranks.
+
+</details>
 
 ## Rooms
 
@@ -81,7 +86,7 @@ Tap the item below the cards to see its effect. Each item works once and costs n
 
 ## Arcade traps
 
-In rooms 3, 6, 9, 12 and 14, the first monster in reading order gets a red trap strip. If the room opens without monsters, it has no trap.
+In rooms 3, 6, 9, 12 and 14, the first newly dealt monster in reading order gets a red trap strip. The card carried into the room is safe. If the fresh cards are all red, the room has no trap.
 
 The trap adds 3 damage after weapon protection, or 1 for a Rogue. Using a staff disarms it. Bare hands still trigger it. A strength 5 sword against a trapped 9 costs 7 HP. An armed shield reduces that to 3 HP. The attack buttons show the final cost, including any trap and shield.
 
@@ -113,7 +118,7 @@ Your equipped strength includes Tempered, upgrades, Blood pact and any flat reli
 
 ## Arcade campfires
 
-The first campfire grants **Tempered** automatically when you take your reward. Every weapon gains +1 ATK for the rest of this run, including weapons you equip later. The anvil badge beside your weapon marks the bonus. You can still sharpen on top of it.
+The first campfire grants **Tempered** automatically when you take your reward. Every weapon gains +1 ATK for the rest of this run, including weapons you equip later. The anvil in Inventory marks the bonus. You can still sharpen on top of it.
 
 After clearing rooms 5 and 10, pick one reward before the next three cards appear. Your remaining card stays in place.
 
@@ -121,12 +126,18 @@ After clearing rooms 5 and 10, pick one reward before the next three cards appea
 - **Recharge Reforge** restores a spent charge. You can hold only one charge. You still need to use Reforge to lift the limit.
 - **Sharpen** adds 1 strength to the equipped weapon and keeps its rank limit. Replacing the weapon removes the upgrade.
 
-In a class run, you can spend your one reward on a relic instead. Its effects last for the rest of the run, even if you change weapons. Cursed relics ask for confirmation. **Back** lets you choose again.
+Open **Inventory** or press **I** in a class run to see the current weapon and limit, item, pocket, Reforge, active bonuses and curses. Weapon ATK includes flat bonuses. Check each monster to see any conditional changes. Tempered and relics last until the end of the run. Class unlocks last across runs.
+
+Each new Arcade class deal draws one regular relic and one cursed relic at each camp. Reloading, loading a snapshot and retrying the same deal preserve the offers. You can spend your one reward on a relic instead. Its effects last for the rest of the run, even if you change weapons. Cursed relics ask for confirmation. **Back** lets you choose again.
 
 | After room | Relic | Benefit | Curse |
 | --- | --- | --- | --- |
 | 5 | Flint ring | +1 weapon ATK against clubs | None |
 | 5 | Blood ruby | +2 ATK with every weapon | New hearts give 3 fewer HP, minimum 1. This applies before storing. Potions already in your pocket, Brew and Rest keep their value. |
+| 5 | Sun crest | +2 ATK if the first pick of a room is a weapon attack | None |
+| 5 | Night fang | +3 ATK against spades | −1 ATK against clubs |
+| 10 | Last bell | Block up to 3 damage on the last pick of each room, including trap damage | None |
+| 10 | War mask | +4 ATK against ranks 11–14 | −2 ATK against ranks 2–10 |
 | 10 | Bone charm | Block 2 with bare hands | None |
 | 10 | Hollow crown | Raise the current and future minimum weapon limit to 11 | −1 ATK with every weapon |
 

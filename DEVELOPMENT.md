@@ -22,6 +22,8 @@ New class runs carry `arcadeRules: 2`. Missing markers preserve older rules, inc
 
 The v2.2 profile adds an `unlocked` array outside slots. Award only after a live Arcade victory. On read, also credit a valid retained victory. Use `Saves.start` for the class gate. The simulator can enlist any class directly. Use `Vault.rank(s,c)` for displayed and effective rank. The original ID still determines weapon type, suit and trap identity. Retries keep the same gear distribution and discard any swapped ranks.
 
+New v2.2.1 deals set `skillRules: 2` for the four changed classes. Use `heroFor(state)` in a run and the current hero table in the picker. A missing marker preserves v2.2.0 powers. The four bits in `offerRoll` determine the four relic offers. Missing rolls preserve the original four relics. Both fields belong to the run. Copy them on retry.
+
 Keep the `embervault.run.v1` browser key. The v2.0 top-level `state`, `stats` and `sound` fields still work. The v2.1 profile adds an attempt ID, selected card, three slots, the current item draw cycle and a reduced-motion preference. Only game state, attempt ID and card selection belong to a snapshot. A retry gets its own ID even if the deck is identical. Classic defeat clears slots by ID before saving. A change from another tab reloads the older view.
 
 Guide examples create independent hands. A tutorial temporarily swaps in a practice hand and disables profile writes and record updates. The first-visit prompt uses a separate `embervault.run.v1.intro` flag.
@@ -50,10 +52,12 @@ Guide examples create independent hands. A tutorial temporarily swaps in a pract
 20. Complete both courses with taps and keyboard controls. Try an unrelated card during a guided step. In the last room, ask for a hint and find a different solution. Compare the real profile before and after practice.
 21. Preview a locked class, win as its paired starter and dismiss the reveal. Load a pre-win slot and confirm the new class stays unlocked. Replay the same win and confirm the reveal appears only once.
 22. Check Smite and Experiment on a small phone. Cancel from the preview, reopen and confirm. Check the rank, trap, attack and pick indicators before and after each action.
+23. Open a locked class and cycle through the guide. Verify the skill stays hidden until a qualifying win. Check every regular and cursed relic pairing, then reopen Inventory after switching weapons.
+24. Carry a monster into a trap room and confirm only a fresh monster receives a trap. Smite an ace and discard a weapon. Check the two picks, one kill and unchanged equipment.
 
 ## Compare difficulty
 
-For the v2.2 balance check, run both 500-deal batches with and without active skills. Sum each class across both batches. Exclude the Classic and classless Arcade controls. The optional HP-first comparison uses `--hp-first` in place of `--passives-only`. To reproduce older results, use the corresponding historical checkout.
+For v2.2.1, run both standard batches. The two additional passive-only batches reproduce the v2.2 comparison on that release. Sum each class across both batches. Exclude the Classic and classless Arcade controls. The optional HP-first comparison uses `--hp-first` in place of `--passives-only`. To reproduce older results, use the corresponding historical checkout.
 
 ```sh
 node scripts/balance.js 500
@@ -62,7 +66,7 @@ node scripts/balance.js 500 --passives-only
 node scripts/balance.js 500 --passives-only --batch=2
 ```
 
-To reproduce the follow-up trial in a disposable checkout, set the Cleric and Artificer skill uses to 1 and change the Sorcerer activation to grant 2 Distort hits in `docs/engine.js`. Rerun both standard batches. Keep these changes out of the published game.
+Use `--classes=paladin,cleric` to check a subset. For the alternative Rest trial, change only the healing cap in `rewards` to 10 in a disposable checkout. Use the same two batches and the five starting classes.
 
 The HP-first comparison maximises health at the end of each room and flees when the best surviving path costs more than 7 HP or no path survives. The optional number of deals per class defaults to 1,000. The first two rows use Classic and the v1.2.1 Arcade rules as controls. Separate fixed seeds match decks, items and weapon rolls across all ten classes. Wild Magic changes only the resulting weapon distribution.
 
@@ -70,9 +74,9 @@ The planner tries legal moves within the visible room. It values health, stored 
 
 The planner arms Bulwark and Ambush when available, raises the limit when a monster is out of reach and brews when missing at least 3 HP or in the last room. It casts Blood pact at 6 HP or higher with at least 5 base strength and a limit of at least 9. It does not optimise for each weapon or predict unseen draws.
 
-The planner includes eligible Smite targets in its search, arms Distort when available and heals with Holy Light at 11 HP or less or in the final room. It swaps the strongest monster with the lowest red card for a difference of at least 7 ranks, or 3 from room 12. It reserves a dagger when available and considers equipping during room planning. The comparison with active skills disabled keeps the same passives, draws and evaluation strategy.
+The planner values unspent Smite charges at six points each early, three from room 12 and zero in the final room. It includes all eligible targets in its search, arms Distort when available and heals with Holy Light at 11 HP or less or in the final room. It swaps the strongest monster with the lowest red card for a difference of at least 7 ranks, or 3 from room 12. It reserves a dagger when available and considers equipping during room planning. The comparison with active skills disabled keeps the same passives, draws and evaluation strategy.
 
-Run `node scripts/balance.js 1000 relics` to force each of the four relic combinations for each class. It takes the specified relic whenever it reaches a camp, even at low HP. This measures the risk of always choosing a pairing. Use human playtests to check how players adapt to the hand and the choice of rewards.
+Run `node scripts/balance.js 1000 --rotating` to compare regular and cursed choices across the 16 possible camp menus. Use `node scripts/balance.js 1000 relics` for the four original pairings. It takes the specified relic whenever it reaches a camp, even at low HP. This measures the risk of always choosing a pairing. Use human playtests to check how players adapt to the hand and the choice of rewards.
 
 ## GitHub Pages
 

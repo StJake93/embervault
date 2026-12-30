@@ -186,13 +186,51 @@ Experiment raised the planner’s win rate by 46 percentage points. Swapping a s
 
 ### Follow-up playtest
 
-A separate simulation tried lighter abilities on the same 1,000 deals per class. The live release keeps the original abilities. Before changing them, check whether players discover the strongest cross-suit swaps and whether they remember to heal before a lethal hit.
+A separate simulation tried lighter abilities on the same 1,000 deals per class. Version 2.2.0 kept the original abilities. Before changing them, check whether players discover the strongest cross-suit swaps and whether they remember to heal before a lethal hit.
 
 | Class | Live | Trial rule | Trial win rate |
 | --- | ---: | --- | ---: |
 | Artificer | 95.6% | One Experiment per run | 70.1% |
 | Cleric | 81.9% | One Holy Light per run | 75.2% |
 | Sorcerer | 75.1% | Distort covers two damaging hits | 68.1% |
+
+## v2.2.1 · Inventory, relics and class balance
+
+- [x] Keep the required win visible and hide locked skills and passives in the picker and guide.
+- [x] Add an inventory strip on phones, a sidebar on wide screens and a detailed view of gear, relics, curses and supplies.
+- [x] Add four relics for eight in total. Rotate one regular and one cursed offer at each camp. Preserve them across saves and retries.
+- [x] Exclude the carried card from new traps, including after a campfire.
+- [x] Tune four classes for new runs and preserve older skill budgets.
+
+### Balance check
+
+The planner played the same 1,000 deals per class. These runs use standard camp rewards, so they isolate the skill and trap changes from relic choices. The starting five averaged 58.70% and the five unlocks averaged 72.98%. Human win rates remain unknown.
+
+| Class | v2.2.0 | v2.2.1 | Current rule |
+| --- | ---: | ---: | --- |
+| Paladin | 69.8% | 84.6% | Two Smites on any card, one pick each |
+| Sorcerer | 75.1% | 68.6% | Distort covers two damaging hits per cast |
+| Cleric | 81.9% | 75.3% | One Holy Light for up to 10 HP |
+| Artificer | 95.6% | 70.2% | One Experiment per run |
+| Assassin | 66.0% | 66.2% | Unchanged |
+
+Two Experiments still won 87.1% of deals. Reducing Holy Light to 8 HP in a separate trial gave 72.2%. Prioritise Paladin in playtests. Try spending the current Reforge charge on the second Smite if two unrestricted uses consistently make the final room too easy. Preserve the first as an emergency move.
+
+### Proposed campfire playtest for v2.3
+
+The live game keeps one reward per camp. Doubling Rest from 5 to 10 HP in a separate 5,000-run test moved starter wins from 58.70% to 60.12%. The planner already takes Rest when low. This measures survival and leaves player preference open.
+
+Test a small camp budget before expanding the number of shops or currencies. Grant **3 embers at each camp**, carry up to one unspent ember to the next and reset at the end of the run. Everyone arrives with enough for a relic, even after a rough chapter. Grant Tempered separately as today.
+
+| Purchase | Embers | Effect |
+| --- | ---: | --- |
+| Rest | 1 | Recover up to 8 HP |
+| Recharge | 1 | Restore a spent Reforge |
+| Sharpen | 2 | +1 ATK until the weapon is replaced |
+| Cursed relic | 2 | A strong conditional bonus with a visible drawback |
+| Regular relic | 3 | A lasting effect without a penalty |
+
+Allow each purchase once per camp and at most one relic. Show the resulting HP, ATK, curse and remaining embers before confirmation. Compare players choosing Rest plus Sharpen, Rest plus a curse, or a safe relic. Watch for a dominant combination, unused embers and longer pauses on phones. Test a 10 HP Rest under the existing one-reward rule as a simpler alternative.
 
 ## v2.3 · Beyond the vault
 

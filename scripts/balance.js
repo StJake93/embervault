@@ -35,13 +35,16 @@ function carryValue(s,card,hp) {
 
 function plan(state) {
   const final = V.floor(state) === 15;
+  const smiteValue=s=>skills&&s.hero==='paladin'&&!final?s.uses*(V.floor(s)>=12?3:6):0;
   let best = null, grade = -Infinity;
   // Simulate legal moves on copies. Stop as soon as the current room ends.
   function search(s,left,moves) {
     if (!left) {
       const carry = s.room.find(Boolean);
       // In the HP-first comparison use the usual planner only to break ties.
-      const score = s.hp + (hpFirst ? 0.01 : 1) * (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) + (s.reserve?4:0) +
+      // Save a limited Smite for a threatening monster instead of spending it on a free hit.
+      const reserve=smiteValue(s);
+      const score = s.hp + reserve + (hpFirst ? 0.01 : 1) * (final ? 0 : s.pocket * .85 + weapon(s.sword,s.cap) + (s.reserve?4:0) +
         carryValue(s,carry,s.hp) + (s.forged ? 0 : 6));
       if (score > grade) { grade = score; best = moves; }
       return;
@@ -72,13 +75,13 @@ function plan(state) {
     }
     s.room.forEach((card,i) => {
       if (!card) return;
+      if(skills&&s.hero==='paladin'&&V.forecast(s,i).smite===0)tryMove('smite',i);
       if (card[0] === 'H') {
         tryMove('drink',i);
         if (V.forecast(s,i).store) tryMove('store',i);
       }
       else if (card[0] === 'D') tryMove('equip',i);
       else {
-        if(skills&&s.hero==='paladin'&&V.forecast(s,i).smite===0)tryMove('smite',i);
         tryMove('fist',i);
         if (V.canHit(s,card)) tryMove('blade',i);
         else if (V.canForge(s)) tryMove('blade',i,true);
@@ -86,7 +89,8 @@ function plan(state) {
     });
   }
   search(state,V.left(state),[]);
-  const before = state.hp + state.pocket * .85 + weapon(state.sword,state.cap) + (state.forged ? 0 : 6);
+  const reserve=smiteValue(state);
+  const before = state.hp + reserve + state.pocket * .85 + weapon(state.sword,state.cap) + (state.forged ? 0 : 6);
   if (V.canFlee(state) && (hpFirst ? Math.round(grade)<state.hp-7 : grade<before-7)) return [['flee']];
   return best;
 }
@@ -144,7 +148,7 @@ function play(s,policy) {
       if(action==='supply')supplied=true;
       if(action==='equip')supplied=false;
       if(action==='forge'||action==='equip')oldLimit=null;
-      if(action==='smite'){powers++;skillFights++}
+      if(action==='smite'){powers++;if(V.monster(s.room[i]))skillFights++}
       if(action==='blade'||action==='fist'){
         const c=s.room[i];
         if(s.guard&&V.forecast({...s,guard:false},i)[action]>V.forecast(s,i)[action] ||
@@ -158,7 +162,8 @@ function play(s,policy) {
     }
     if (s.status === 'camp') {
       const usual=s.hp <= 13 ? 'heal' : s.forged ? 'recharge' : s.hp < 20 ? 'heal' : 'upgrade';
-      const choice=policy?.[V.floor(s)===5?0:1] ?? usual;
+      const pick=policy?.[V.floor(s)===5?0:1];
+      const choice=rotating?V.offered(s,V.floor(s))[pick==='regular'?0:1]:pick??usual;
       if (!V.rest(s,choice)) throw Error('Invalid campfire choice');
     }
   }
@@ -168,9 +173,11 @@ function play(s,policy) {
 
 // Force each legal pair of relics for a separate stress test.
 const compare=process.argv.includes('relics');
-const policies=compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
-const classes=(compare||!skills?[]:['classic','arcade']).concat(Object.keys(V.heroes));
-const results=classes.flatMap(hero=>
+const rotating=process.argv.includes('--rotating');
+const policies=rotating?[['regular','regular'],['regular','cursed'],['cursed','regular'],['cursed','cursed']]:compare?[['ring','charm'],['ring','crown'],['ruby','charm'],['ruby','crown']]:[null];
+const classes=(compare||rotating||!skills?[]:['classic','arcade']).concat(Object.keys(V.heroes));
+const filter=process.argv.find(arg=>arg.startsWith('--classes='))?.slice(10).split(',');
+const results=classes.filter(id=>!filter||filter.includes(id)).flatMap(hero=>
   policies.map(policy=>({hero,policy,samples,earlyLosses:0,finalRooms:0,wins:0,powers:0,skillFights:0})));
 for (let i=0; i<samples; i++) {
   const deck = shuffle();
@@ -180,7 +187,7 @@ for (let i=0; i<samples; i++) {
     const s=row.hero==='classic'?V.fresh(false,deck,'classic'):V.retry(previousArcade);
     if (V.heroes[row.hero]) {
       gearSeed=savedSeed;
-      if(!V.enlist(s,row.hero,gearRandom)) throw Error('Invalid class');
+      if(!V.enlist(s,row.hero,gearRandom,()=>compare ? .999 : ((i*13+(second?7:0))%16)/16)) throw Error('Invalid class');
     }
     const run = play(s,row.policy);
     if (run.room <= 5 && !run.won) row.earlyLosses++;

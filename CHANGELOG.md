@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+
+- Hid ability descriptions for locked classes in the picker and guide. The unlock condition stays visible.
+- Added Inventory on phones and a sidebar on wide screens. Press **I** or tap Inventory to inspect equipment, bonuses, curses and supplies.
+- Added Sun crest, Night fang, Last bell and War mask. Each camp offers one regular and one cursed relic. Reloads and retries keep the same pair.
+- Fixed traps appearing on carried monsters. Only newly dealt monsters are eligible.
+- Retuned four unlockable classes. Existing saves and their retries keep the original ability limits and relic offers. Start a fresh Arcade run for the changes.
+
 ## 2.2.0
 
 - Added Paladin, Sorcerer, Cleric, Artificer and Assassin. Each unlocks after a win with its paired starting class.

@@ -29,6 +29,10 @@ function room(hero,num,hand,relics=[]){
   s.cleared=(num-1)*3;
   s.deck.splice(s.deck.length-s.cleared,s.cleared);
   s.relics=relics;
+  if(relics.includes('crest'))s.offerRoll&=~1;
+  if(relics.includes('fang'))s.offerRoll&=~2;
+  if(relics.includes('bell'))s.offerRoll&=~4;
+  if(relics.includes('mask'))s.offerRoll&=~8;
   return reload(s);
 }
 function camp(num,hero='knight',relics=[]){
@@ -247,7 +251,7 @@ test('Invalid class, gear, ability and relic saves cannot enable extra benefits'
 test('All classes, weapons and relic pairings match both HP previews on trapped monsters',()=>{
   let moves=0;
   for(const hero of Object.keys(V.heroes))for(const weapon of Object.keys(V.weapons)){
-    for(const first of ['ring','ruby'])for(const second of ['charm','crown']){
+    for(const first of ['ring','ruby','crest','fang'])for(const second of ['charm','crown','bell','mask']){
       const s=room(hero,12,['C2','S10','C13','S14'],[first,second]);
       s.weapon=weapon;s.hp=15;
       if(hero==='mage')s.cap=11;
@@ -268,5 +272,5 @@ test('All classes, weapons and relic pairings match both HP previews on trapped 
       }
     }
   }
-  assert.ok(moves>=1500);
+  assert.ok(moves>=6000);
 });

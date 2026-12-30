@@ -92,10 +92,11 @@ test('Smite bypasses a trap, keeps shield and limit, awards a kill and uses a pi
   const s=deal('paladin',['S10','S11','C7','H2'],3);
   s.cap=4;
   play(s,'shield');
-  rejected(s,'smite',1);rejected(s,'smite',3);
+  rejected(s,'smite',4);
   assert.equal(V.forecast(s,0).smite,0);
   play(s,'smite',0);
-  assert.deepEqual([s.hp,s.score,s.kills,s.took,s.cap,s.armed,s.trap,s.blocked,s.readyAt],[20,100,1,1,4,true,null,13,8]);
+  assert.deepEqual([s.hp,s.score,s.kills,s.took,s.cap,s.armed,s.trap,s.blocked,s.uses],[20,100,1,1,4,true,null,13,1]);
+  play(s,'smite',1);assert.equal(s.score,210);assert.equal(s.uses,0);
   rejected(s,'smite',2);
   roundTrip(s);
   const t=deal('paladin',['S9','C9','S2','H8']);
@@ -103,7 +104,7 @@ test('Smite bypasses a trap, keeps shield and limit, awards a kill and uses a pi
   assert.equal(V.forecast(t,0).fist,8);
   play(t,'drink',3);play(t,'blade',1);play(t,'smite',0);
   assert.equal(t.score,230);
-  assert.equal(t.readyAt,6);
+  assert.equal(t.uses,1);
 });
 test('Wild Magic guarantees four staves and two high ones on every retry',()=>{
   for(let n=0;n<100;n++){
@@ -119,22 +120,22 @@ test('Distort waits for damage, including trap damage, and survives room changes
   play(s,'power');rejected(s,'power');
   assert.equal(V.forecast(s,0).blade,1);
   play(s,'blade',0);
-  assert.deepEqual([s.hp,s.distort],[19,2]);
+  assert.deepEqual([s.hp,s.distort],[19,1]);
   play(s,'blade',1);
-  assert.equal(s.distort,2);
+  assert.equal(s.distort,1);
   play(s,'drink',3);
   const t=roundTrip(s);
   play(t,'shield');play(t,'forge');
   play(t,'blade',2);
-  assert.equal(t.distort,2);
-  play(t,'fist',0);
   assert.equal(t.distort,1);
+  play(t,'fist',0);
+  assert.equal(t.distort,0);
   const staff=deal('sorcerer',['S5','D10','C4','H2'],3);
   play(staff,'equip',1);
   assert.equal(V.strength(staff,'S5'),9);
   assert.equal(V.forecast(staff,0).blade,0);
 });
-test('Holy Light has two uses independent of drinking. Divinity applies after the ruby and before storage',()=>{
+test('Holy Light has one use independent of drinking. Divinity applies after the ruby and before storage',()=>{
   const s=deal('cleric',['H2','H10','C10','D9'],6);
   s.relics=['ruby'];
   rejected(s,'power');
@@ -142,29 +143,31 @@ test('Holy Light has two uses independent of drinking. Divinity applies after th
   assert.equal(V.forecast(s,1).store,6);
   s.hp=1;
   play(s,'store',1);play(s,'sip');play(s,'power');
-  assert.deepEqual([s.hp,s.took,s.uses,s.drank],[17,1,1,true]);
+  assert.deepEqual([s.hp,s.took,s.uses,s.drank],[17,1,0,true]);
   const t=roundTrip(s);
-  play(t,'power');
-  assert.equal(t.hp,20);
+  rejected(t,'power');
+  assert.equal(t.hp,17);
   play(t,'fist',2);rejected(t,'power');
 });
 test('Experiment preserves gear, card IDs and traps and supports red ranks up to 14',()=>{
   const s=deal('artificer',['S14','D3','H2','C13'],3);
   for(const targets of [null,[0],[0,0],[-1,2],[2,4],[1,2,3]])rejected(s,'power',targets);
-  play(s,'power',[0,1]);play(s,'power',[2,3]);
+  play(s,'power',[0,1]);rejected(s,'power',[2,3]);
   assert.equal(s.took,0);
   assert.equal(s.trap,'S14');
   assert.equal(V.forecast(s,0).blade,3);
   assert.equal(V.forecast(s,1).equip,14);
-  assert.equal(V.potionValue(s,'H2'),13);
-  assert.equal(V.rank(s,'C13'),2);
+  const u=V.retry(s);
+  play(u,'power',[2,3]);
+  assert.equal(V.potionValue(u,'H2'),13);
+  assert.equal(V.rank(u,'C13'),2);
   const t=roundTrip(s);
-  play(t,'power',[0,3]);rejected(t,'power',[0,3]);
+  rejected(t,'power',[0,3]);
   play(t,'equip',1);
   assert.equal(t.weapon,'axe');assert.equal(t.sword,14);
   play(t,'blade',0);
   play(t,'blade',3);
-  assert.equal(V.rank(t,t.room[2]),13);
+  assert.equal(V.rank(t,t.room[2]),2);
   roundTrip(t);
   play(s,'flee');
   assert.ok(s.deck.includes('D3'));
@@ -225,17 +228,18 @@ test('Malformed specialist powers cannot be restored',()=>{
 test('Experiment changes scoring and scroll returns while keeping the original deal intact',()=>{
   const s=deal('artificer',['C2','H10','S14','D4']);
   s.item='scroll';s.itemCycle=['scroll'];
-  play(s,'power',[0,1]);
+  const scoring=V.retry(s);
+  play(scoring,'power',[0,1]);
   play(s,'power',[2,3]);
   play(s,'scroll',3);
   assert.ok(s.deck.includes('D4'));
   assert.equal(V.rank(roundTrip(s),'D4'),14);
-  play(s,'blade',0);
-  assert.equal(s.score,100);
+  play(scoring,'blade',0);
+  assert.equal(scoring.score,100);
   const r=V.retry(s);
   assert.equal(V.rank(r,'C2'),2);
   assert.equal(V.rank(r,'D4'),4);
-  assert.equal(r.uses,3);
+  assert.equal(r.uses,1);
 });
 test('A stored dagger holds its slot after cooldown. Equipping it permits a fresh summon',()=>{
   const s=deal('assassin',['S14','C10','H4','D6'],6);
@@ -244,4 +248,40 @@ test('A stored dagger holds its slot after cooldown. Equipping it permits a fres
   play(s,'supply');play(s,'power','reserve');
   assert.equal(s.readyAt,11);
   assert.equal(s.reserve,true);
+});
+
+test('Smite clears any rank, including an ace, or discards a red card without applying its effect',()=>{
+  const s=deal('paladin',['S14','H10','D10','C13'],3);
+  s.hp=1;s.cap=2;
+  for(let i=0;i<4;i++)assert.equal(V.forecast(s,i).smite,0);
+  play(s,'smite',0);
+  assert.deepEqual([s.hp,s.score,s.kills,s.cap,s.uses,s.trap],[1,140,1,2,1,null]);
+  for(const i of [1,2]){
+    const t=roundTrip(s);
+    play(t,'smite',i);
+    assert.deepEqual([t.hp,t.sword,t.cap,t.drank,t.kills,t.score,t.took,t.uses],[1,5,2,false,1,140,2,0]);
+    rejected(t,'smite',3);
+    assert.equal(V.retry(t).uses,2);
+  }
+});
+
+test('Old saves keep their original abilities, offers and cooldowns on reload and retry',()=>{
+  for(const hero of ['paladin','sorcerer','artificer','cleric']){
+    const s=deal(hero,['C7','D3','H9','S14']);
+    delete s.skillRules;delete s.offerRoll;
+    if(hero==='paladin')delete s.uses;
+    if(hero==='artificer')s.uses=3;
+    if(hero==='cleric')s.uses=2;
+    assert.deepEqual(V.retry(roundTrip(s)),s);
+    assert.deepEqual(V.offered(s,5),['ring','ruby']);
+    assert.deepEqual(V.offered(s,10),['charm','crown']);
+    if(hero==='paladin'){
+      rejected(s,'smite',3);rejected(s,'smite',1);
+      play(s,'smite',0);assert.equal(s.readyAt,6);
+    }
+    if(hero==='sorcerer'){play(s,'power');assert.equal(s.distort,3)}
+    if(hero==='artificer'){play(s,'power',[0,1]);play(s,'power',[2,3]);play(s,'power',[0,3])}
+    if(hero==='cleric'){s.hp=1;play(s,'power');play(s,'power');assert.equal(s.hp,20)}
+    roundTrip(s);
+  }
 });

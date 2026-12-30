@@ -4,17 +4,11 @@ A single-player dungeon card game for phones and laptops. Choose three cards, le
 
 [Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Play v2.2.0
+## Play v2.2.1
 
-Choose **New Game → Arcade**. Win with any top-row class to unlock the portrait directly below it. Tap a locked portrait to see its abilities. Your unlocks stay in this browser when you change save slots.
+Choose **New Game → Arcade**. Win with any top-row class to unlock the portrait directly below it. Tap a locked portrait to see the required win. Abilities appear once you earn the class. Your unlocks stay in this browser when you change save slots.
 
-| Win as | Unlock | Try this |
-| --- | --- | --- |
-| Knight | Paladin | Smite a trapped 10 without spending your shield. |
-| Mage | Sorcerer | Arm Distort and use a staff to bypass a trap. |
-| Necromancer | Cleric | Cast Holy Light even after drinking a potion. |
-| Alchemist | Artificer | Swap a rank 3 axe with a rank 13 monster. |
-| Rogue | Assassin | Save a dagger for when your current weapon can’t reach a monster. |
+Open **Inventory** or press **I** to see your weapon, supplies, Tempered and relics. Wide screens show the inventory beside the cards. On phones, tap the strip below the action buttons. Each new Arcade class deal draws one regular and one cursed relic for each campfire. Retrying keeps those offers. Traps only appear on newly dealt monsters.
 
 Rooms 1–5 always open with a weapon or potion, even after fleeing. The first campfire grants **Tempered** (+1 ATK on all weapons for the rest of the run) alongside your reward. Room 15 restores a spent Reforge. Scrolls now return the swapped card halfway down the deck.
 
@@ -36,7 +30,7 @@ Open **How to Play** for 16 illustrated topics. During a run, select a card and 
 - **Alchemist** can brew a free heal and store larger potions.
 - **Necromancer** can trade HP for weapon strength and takes less damage from weak monsters when fighting barehanded.
 
-Tap your portrait below the cards to use a skill or inspect your gear. Holy Light and Experiment have limited uses per run. Other skills recharge after five rooms. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. At the campfires after rooms 5 and 10, choose a standard reward or a relic. Some relics carry a curse that lasts for the rest of the run.
+Tap your portrait below the cards to use a skill or inspect your gear. The class panel shows how many uses remain or when the skill recharges. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. At the campfires after rooms 5 and 10, choose a standard reward or a relic. Some relics carry a curse that lasts for the rest of the run.
 
 **Classic** keeps the original challenge. Start with bare hands, swords only and one Reforge. There are no classes, items, pockets, traps or campfires. Each mode tracks its own records.
 

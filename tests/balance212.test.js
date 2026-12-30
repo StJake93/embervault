@@ -48,7 +48,7 @@ test('Protection preserves every carry position through room 5 and assigns traps
       assert.equal(s.room[slot],'C14');
       assert.equal(s.room[slot===3?2:3],'D2');
       assert.deepEqual(s.deck.slice(0,2),['C13','S14']);
-      assert.equal(s.trap,room===3?s.room[0]:null);
+      assert.equal(s.trap,room===3?'S12':null);
     }
   }
 });
