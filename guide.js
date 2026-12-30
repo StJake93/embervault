@@ -9,16 +9,16 @@ const Guide=((V,L)=>{
     weapons:['Weapons','sword','Diamonds replace your weapon and clear the limit. The corner shows rank. ATK includes lasting bonuses. Select a monster to see the actual damage and next limit. Classic has swords only.'],
     potions:['Drinking potions','potion','Hearts heal up to 20 HP. Only the first drink each room works, even at full health. Grey hearts still cost a pick. Leave one for the next room or store it in Arcade.'],
     flee:['Fleeing','boot','Flee before choosing a card to move the entire hand to the bottom. The room number stays the same. You must face the replacement hand. You cannot flee the final room.'],
-    skills:['Class skills','knight','In Arcade, tap your portrait or equipped weapon to see your class. Passives work automatically. Only Smite costs a pick. Holy Light and Experiment have limited uses per run. Other skills recharge after five rooms. Armed effects cannot stack.'],
-    unlocks:['Unlocking classes','paladin','Clear Arcade with a top-row class to unlock the portrait below it. Retries and saved runs count. Classic and practice do not. Tap a locked portrait to see its skills. Unlocks stay in this browser across save slots.'],
-    pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Keep up to 5 HP, 6 as Cleric or 7 as Alchemist. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
+    skills:['Class skills','knight','In Arcade, tap your portrait or equipped weapon to see your class. Passives work automatically. Check your class panel for the pick cost, remaining uses or recharge time. Armed effects cannot stack.'],
+    unlocks:['Unlocking classes','paladin','Clear Arcade with a top-row class to unlock the portrait below it. Retries and saved runs count. Classic and practice do not. Skills are revealed when you unlock the class. Unlocks stay in this browser across save slots.'],
+    pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Most classes can store 5 HP. Tap the bottle to check your capacity. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
     items:['Single-use items','shield','Each new Arcade deal gives one item. Each set of three deals includes all three items in shuffled order. Use one without spending a pick. A retry restores the original item.'],
-    traps:['Traps','spikes','In Arcade rooms 3, 6, 9, 12 and 14, the first monster carries a trap. Add 3 damage after weapon protection, or 1 for a Rogue. Leave it behind, flee, swap it or use a staff to disarm it.'],
+    traps:['Traps','spikes','In Arcade rooms 3, 6, 9, 12 and 14, only the first newly dealt monster gets a trap. A carried card stays safe. Add 3 damage after weapon protection, or 1 for a Rogue. Leave it behind, flee, swap it or use a staff to disarm it.'],
     camp:['Campfires','fire','The first Arcade campfire grants Tempered (+1 ATK on every weapon for this run). Choose one extra reward there and another after room 10. Rest for up to 5 HP, recharge a spent Reforge or sharpen your current weapon for +1 ATK. Sharpening keeps the limit. Switching weapons removes the upgrade.'],
-    relics:['Relics and curses','ruby','You can spend a campfire reward on a relic. Its effect lasts until the run ends. Cursed relics ask for confirmation. Go back to decline before choosing another reward.'],
+    relics:['Relics and curses','ruby','Open Inventory to check your gear, supplies and run bonuses. Each camp offers one regular relic and one cursed relic. The pair stays the same on retries. Its effect lasts until the run ends. Cursed relics ask for confirmation. Go back to decline before choosing another reward.'],
     score:['Modes and scoring','runes','The deck holds 26 monsters and the 2 to 10 of both red suits. Tap the chart to see statistics. Each mode keeps its own wins, best score and streaks.'],
     saves:['Saving a run','chest','Pause to save a snapshot in one of three slots. Resume Game opens your latest autosave. Saves stay in this browser. A Classic defeat clears every snapshot of that attempt. Arcade snapshots survive defeat.'],
-    controls:['Controls','pause','Tap a card to preview it and again to cancel. Press 1–4 to choose, S for your class, D for the Arcade deck, Escape to cancel or pause, and ? for help. Tab and Enter also work. Select a card before opening the book for its topic.']
+    controls:['Controls','pause','Tap a card to preview it and again to cancel. Press 1–4 to choose, S for your class, D for the Arcade deck, I for inventory, Escape to cancel or pause, and ? for help. Tab and Enter also work. Select a card before opening the book for its topic.']
   };
   const ids=Object.keys(topics);
   function context(s,i){
@@ -29,7 +29,7 @@ const Guide=((V,L)=>{
     if(V.trapped(s,i))return 'traps';
     return s.sword&&!V.canHit(s,c)?'limits':'combat';
   }
-  function example(id,step){
+  function example(id,step,unlocked=[]){
     const s=id==='traps'?L.deal(['D7','H6','S9','C4'],3):
       id==='potions'?L.deal(['C4','H8','S9','H6']):L.deal(['C4','S3','S9','H6','C7','D10','H8','C12']);
     // Point at the relevant part of the hand before and after each move.
@@ -67,10 +67,13 @@ const Guide=((V,L)=>{
         return result([0,1,2,3],step?'Reset room':'Flee room',step?'Still room 1. You must play this hand.':'Room 1. Send these four cards to the bottom.');
       case 'unlocks':{
         const base=V.starters[step],id=V.unlocks[base],h=V.heroes[id];
-        return result([id,base],'Next pair','Win as '+V.heroes[base].name+' to unlock '+h.name+'. '+h.skill+' · '+h.effect,V.starters.length);
+        const earned=unlocked.includes(id);
+        const caption=earned?h.name+' unlocked by '+V.heroes[base].name+'. '+h.skill+' · '+h.effect:
+          'Win as '+V.heroes[base].name+' to unlock '+h.name+'.';
+        return result([earned?id:'lock',base],'Next pair',caption,V.starters.length);
       }
       case 'skills':{
-        const names=Object.keys(V.heroes),h=V.heroes[names[step]];
+        const names=V.starters.concat(V.specialists.filter(id=>unlocked.includes(id))),h=V.heroes[names[step]];
         return result([names[step]],'Meet '+V.heroes[names[(step+1)%names.length]].name,h.name+' · '+h.passive+' '+h.skill+' · '+h.effect+(h.uses?' '+h.uses+' per run.':''),names.length);
       }
       case 'pocket':

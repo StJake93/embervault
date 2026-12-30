@@ -38,12 +38,20 @@ const Vault = (() => {
     mage:{name:'Mage',passive:'+1 ATK against spades of rank 10 or higher.',skill:'Phase',effect:'Raise your weapon limit by 4, up to 14.',cooldown:5},
     alchemist:{name:'Alchemist',passive:'Store up to 7 HP in your potion pocket.',skill:'Brew',effect:'Heal 3 HP without using your potion.',cooldown:5},
     necromancer:{name:'Necromancer',passive:'Block 1 with bare hands against ranks 2 to 5.',skill:'Blood pact',effect:'Pay 3 HP for +3 ATK until you switch weapons.',cooldown:5},
-    paladin:{name:'Paladin',trait:'Blessing',passive:'Take 1 less damage from spades.',skill:'Smite',effect:'Defeat a monster up to rank 10. Ignore traps and keep your weapon limit. Costs one pick.',cooldown:5},
-    sorcerer:{name:'Sorcerer',trait:'Wild Magic',passive:'Four staves per deal, two or more at rank 7+. Staves lose only 1 ATK.',skill:'Distort',effect:'Block 2 on each of the next 3 hits that hurt, including traps.',cooldown:5},
-    cleric:{name:'Cleric',trait:'Divinity',passive:'Potions heal 1 extra HP. Store up to 6 HP.',skill:'Holy Light',effect:'Heal up to 10 HP without using your potion.',uses:2},
-    artificer:{name:'Artificer',trait:'Firepower',passive:'The first hit with each new weapon keeps its limit at 14.',skill:'Experiment',effect:'Swap two card ranks. Suits, weapons and traps stay put. Costs no picks.',uses:3},
+    paladin:{name:'Paladin',trait:'Blessing',passive:'Take 1 less damage from spades.',skill:'Smite',effect:'Clear any card for one pick. Bypass traps and keep your weapon. Red cards are discarded.',uses:2},
+    sorcerer:{name:'Sorcerer',trait:'Wild Magic',passive:'Four staves per deal, two or more at rank 7+. Staves lose only 1 ATK.',skill:'Distort',effect:'Block 2 on each of the next 2 hits that hurt, including traps.',hits:2,cooldown:5},
+    cleric:{name:'Cleric',trait:'Divinity',passive:'Potions heal 1 extra HP. Store up to 6 HP.',skill:'Holy Light',effect:'Heal up to 10 HP without using your potion.',uses:1},
+    artificer:{name:'Artificer',trait:'Firepower',passive:'The first hit with each new weapon keeps its limit at 14.',skill:'Experiment',effect:'Swap two card ranks. Suits, weapons and traps stay put. Costs no picks.',uses:1},
     assassin:{name:'Assassin',trait:'Expert',passive:'Dagger limits stay at 8 or higher. The ATK penalty still starts above 7.',skill:'Guild Supplies',effect:'Summon an 8 ATK dagger with limit 14. Equip it now or put it in reserve.',cooldown:5}
   };
+  // Preserve v2.2.0 skill budgets in existing runs, including manual slots and retries.
+  const originalSkills={
+    paladin:{...heroes.paladin,uses:undefined,cooldown:5,effect:'Defeat a monster up to rank 10. Ignore traps and keep your weapon limit. Costs one pick.'},
+    sorcerer:{...heroes.sorcerer,hits:3,effect:'Block 2 on each of the next 3 hits that hurt, including traps.'},
+    cleric:{...heroes.cleric,uses:2},
+    artificer:{...heroes.artificer,uses:3}
+  };
+  const heroFor=s=>s.skillRules===undefined&&Object.hasOwn(originalSkills,s.hero)?originalSkills[s.hero]:heroes[s.hero];
   const unlocks={knight:'paladin',mage:'sorcerer',necromancer:'cleric',alchemist:'artificer',rogue:'assassin'};
   const starters=Object.keys(unlocks);
   const specialists=Object.values(unlocks);
@@ -63,8 +71,18 @@ const Vault = (() => {
     ring:{room:5,name:'Flint ring',effect:'+1 ATK against clubs.'},
     ruby:{room:5,name:'Blood ruby',effect:'+2 ATK with every weapon.',curse:'Hearts give 3 less HP, minimum 1, even when stored.'},
     charm:{room:10,name:'Bone charm',effect:'Block 2 damage with bare hands.'},
-    crown:{room:10,name:'Hollow crown',effect:'Weapon limit stays at least 11.',curse:'All weapons lose 1 ATK.'}
+    crown:{room:10,name:'Hollow crown',effect:'Weapon limit stays at least 11.',curse:'All weapons lose 1 ATK.'},
+    crest:{room:5,name:'Sun crest',effect:'+2 ATK if your first pick is a weapon attack.'},
+    fang:{room:5,name:'Night fang',effect:'+3 ATK against spades.',curse:'−1 ATK against clubs.'},
+    bell:{room:10,name:'Last bell',effect:'Block up to 3 damage on the final pick of each room.'},
+    mask:{room:10,name:'War mask',effect:'+4 ATK against J to A.',curse:'−2 ATK against ranks 2 to 10.'}
   };
+  // One bit per offer. The old four choices remain fixed in earlier saves.
+  const offers=[['crest','ring'],['fang','ruby'],['bell','charm'],['mask','crown']];
+  function offered(s,room){
+    const start=room===5?0:2;
+    return offers.slice(start,start+2).map((pair,i)=>pair[((s.offerRoll??15)>>(start+i))&1]);
+  }
   const has=(s,id)=>s.relics?.includes(id);
   const weaponFor=(s,c)=>s.gear?.[val(c)-2]??'sword';
   const minLimit=s=>has(s,'crown')?11:s.weapon==='dagger'?(s.hero==='assassin'?8:7):2;
@@ -93,15 +111,18 @@ const Vault = (() => {
     }
     return deck;
   }
-  function enlist(s,id,random=Math.random){
+  function enlist(s,id,random=Math.random,offerRandom=random){
     if(!arcade(s)||!active(s)||s.hero||s.cleared||s.fled||s.armed||!s.item||typeof id!=='string'||!Object.hasOwn(heroes,id))return false;
     setHero(s,id,loadout(id,random));
+    s.offerRoll=Math.floor(offerRandom()*16);
     return true;
   }
-  function setHero(s,id,gear,current=true){
+  function setHero(s,id,gear,current=true,updated=true){
     delete s.choosing;
     Object.assign(s,{hero:id,weapon:'sword',gear,readyAt:1,guard:false,ambush:false,blood:false,relics:[]});
-    if(heroes[id].uses)s.uses=heroes[id].uses;
+    if(updated&&Object.hasOwn(originalSkills,id))s.skillRules=2;
+    const h=heroFor(s);
+    if(h.uses)s.uses=h.uses;
     if(id==='sorcerer')s.distort=0;
     if(id==='artificer')Object.assign(s,{values:{},firepower:true});
     if(id==='assassin')s.reserve=false;
@@ -114,6 +135,9 @@ const Vault = (() => {
   function strength(s,c){
     const n=rank(s,c);
     let atk=base(s);
+    if(has(s,'crest')&&!s.took)atk+=2;
+    if(has(s,'fang'))atk+=c[0]==='S'?3:-1;
+    if(has(s,'mask'))atk+=n>=11?4:-2;
     if(has(s,'ring')&&c[0]==='C')atk++;
     if(s.hero==='mage'&&c[0]==='S'&&n>=10)atk++;
     if(s.weapon==='axe')atk+=n>=11?2:-2;
@@ -129,6 +153,7 @@ const Vault = (() => {
     const attack=!blade&&s.ambush?Math.ceil(n/2):n;
     let loss=Math.max(0,attack-block)+penalty;
     if((s.hero==='knight'&&n>=13)||(s.hero==='paladin'&&c[0]==='S'))loss=Math.max(0,loss-1);
+    if(has(s,'bell')&&left(s)===1)loss=Math.max(0,loss-3);
     const guard=s.guard&&loss>0;
     if(guard)loss=Math.max(0,loss-2);
     const shield=s.armed&&loss>0;
@@ -146,7 +171,7 @@ const Vault = (() => {
     if(s.hero==='knight'&&s.guard)return 'Bulwark already armed';
     if(s.hero==='rogue'&&s.ambush)return 'Ambush already armed';
     if(s.hero==='mage'&&(s.cap??14)===14)return 'Weapon can hit any rank';
-    if(s.hero==='paladin'&&!s.room.some(c=>c&&monster(c)&&rank(s,c)<=10))return 'Need a monster of rank 10 or less';
+    if(s.hero==='paladin'&&!s.skillRules&&!s.room.some(c=>c&&monster(c)&&rank(s,c)<=10))return 'Need a monster of rank 10 or less';
     if(s.hero==='artificer'&&new Set(s.room.filter(Boolean).map(c=>rank(s,c))).size<2)return 'Need two different ranks';
     if(['alchemist','cleric'].includes(s.hero)&&s.hp===maxHP)return 'Already at full health';
     if(s.hero==='necromancer'){
@@ -175,7 +200,7 @@ const Vault = (() => {
       case 'mage':s.cap=Math.min(14,s.cap+4);break;
       case 'alchemist':s.hp=Math.min(maxHP,s.hp+3);break;
       case 'necromancer':s.hp-=3;s.blood=true;break;
-      case 'sorcerer':s.distort=3;break;
+      case 'sorcerer':s.distort=heroFor(s).hits;break;
       case 'cleric':s.hp=Math.min(maxHP,s.hp+10);s.uses--;return true;
       case 'artificer':{
         if(!Array.isArray(target)||target.length!==2||!target.every(i=>Number.isInteger(i)&&s.room[i]))return false;
@@ -220,7 +245,8 @@ const Vault = (() => {
   }
   function retry(s){
     const next=start(s.initial,s.mode,s.itemCycle);
-    if(s.hero)setHero(next,s.hero,s.gear.slice(),rebalanced(s));
+    if(s.hero)setHero(next,s.hero,s.gear.slice(),rebalanced(s),s.skillRules===2);
+    if(s.offerRoll!==undefined)next.offerRoll=s.offerRoll;
     return next;
   }
   function fresh(first=false,ordered=null,mode='classic',previous=null,random=Math.random){
@@ -236,19 +262,20 @@ const Vault = (() => {
     const c=s.room[i];
     if(!c||!active(s)||s.choosing)return null;
     const n=rank(s,c);
-    if(c[0]==='D')return {equip:n};
+    const cost={};
+    if(s.hero==='paladin'&&(s.skillRules?s.uses>0:monster(c)&&n<=10&&!cooldown(s)))cost.smite=0;
+    if(c[0]==='D')return {...cost,equip:n};
     if(c[0]==='H'){
       const amount=potionValue(s,c);
-      const cost={drink:s.drank?0:Math.min(maxHP-s.hp,amount)};
+      cost.drink=s.drank?0:Math.min(maxHP-s.hp,amount);
       if(arcade(s)&&!s.pocket&&s.cleared<43)cost.store=Math.min(capacity(s),amount);
       return cost;
     }
-    const cost={fist:impact(s,i,false).loss,blade:canHit(s,c)?impact(s,i,true).loss:null};
-    if(s.hero==='paladin'&&n<=10&&!cooldown(s))cost.smite=0;
-    return cost;
+    return {...cost,fist:impact(s,i,false).loss,blade:canHit(s,c)?impact(s,i,true).loss:null};
   }
   function advance(s){
     // The survivor stays in its original position. Only empty slots refill.
+    const survivor=s.room.find(Boolean);
     let last=-1;
     for(let i=0;i<4 && s.deck.length;i++)if(!s.room[i]){
       s.room[i]=s.deck.shift();
@@ -258,14 +285,12 @@ const Vault = (() => {
     if(last>=0)protectOpening(s,last);
     if(rebalanced(s)&&floor(s)===15)s.forged=false;
     // Traps belong to the room. A carried card loses its old trap.
-    s.trap=arcade(s)&&traps.includes(floor(s)) ? s.room.find(c=>c&&monster(c))||null : null;
+    s.trap=arcade(s)&&traps.includes(floor(s)) ? s.room.find(c=>c&&c!==survivor&&monster(c))||null : null;
   }
   function rewards(s){
     if(!arcade(s)||s.status!=='camp')return null;
     const options={heal:Math.min(5,maxHP-s.hp),recharge:s.forged,upgrade:s.sword+1};
-    if(s.hero)for(const [id,relic] of Object.entries(relics)){
-      if(relic.room===floor(s))options[id]=true;
-    }
+    if(s.hero)for(const id of offered(s,floor(s)))options[id]=true;
     return options;
   }
   function rest(s,choice){
@@ -329,10 +354,13 @@ const Vault = (() => {
     }
     if(action==='store')s.pocket=cost.store;
     if(action==='drink'){s.hp+=cost.drink;s.drank=true}
-    if(action==='fist'||action==='blade'||action==='smite'){
+    if(action==='smite'){
+      if(s.skillRules)s.uses--;
+      else s.readyAt=floor(s)+heroFor(s).cooldown;
+    }
+    if(monster(c)){
       const raw=n+(trapped(s,i)?trapDamage:0);
       const {guard,shield,distort}=action==='smite'?{}:impact(s,i,action==='blade');
-      if(action==='smite')s.readyAt=floor(s)+heroes.paladin.cooldown;
       if(distort)s.distort--;
       s.blocked+=raw-cost[action];
       if(guard)s.guard=false;
@@ -371,9 +399,10 @@ const Vault = (() => {
   const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
   function validTraits(s){
     if(specialists.includes(s.hero)&&!rebalanced(s))return false;
-    const uses=heroes[s.hero]?.uses;
+    if(s.skillRules!==undefined&&(s.skillRules!==2||!Object.hasOwn(originalSkills,s.hero)))return false;
+    const uses=heroFor(s)?.uses;
     if(uses?!integer(s.uses,0,uses):s.uses!==undefined)return false;
-    if(s.hero==='sorcerer'?!integer(s.distort,0,s.readyAt===1?0:3):s.distort!==undefined)return false;
+    if(s.hero==='sorcerer'?!integer(s.distort,0,s.readyAt===1?0:heroFor(s).hits):s.distort!==undefined)return false;
     if(s.hero==='assassin'?(typeof s.reserve!=='boolean'||(s.reserve&&s.readyAt===1)):s.reserve!==undefined)return false;
     if(s.hero!=='artificer')return s.values===undefined&&s.firepower===undefined;
     if(typeof s.firepower!=='boolean'||(s.firepower&&s.cap!==null)||!s.values||typeof s.values!=='object'||Array.isArray(s.values))return false;
@@ -382,6 +411,7 @@ const Vault = (() => {
       ids.map(val).sort().join()===ids.map(c=>rank(s,c)).sort().join();
   }
   function validBuild(s){
+    if(s.offerRoll!==undefined&&(!s.hero||!integer(s.offerRoll,0,15)))return false;
     if(!validTraits(s))return false;
     if(s.arcadeRules!==undefined&&(!rebalanced(s)||!s.hero))return false;
     if(s.choosing!==undefined && (s.choosing!==true||!arcade(s)||s.hero||s.cleared||s.fled||s.armed||!s.item||!active(s)))return false;
@@ -391,7 +421,7 @@ const Vault = (() => {
        !s.gear.every(w=>typeof w==='string'&&Object.hasOwn(weapons,w))||gearKey(s.gear)!==gearKey(s.hero==='sorcerer'?wild:armory)||
        (s.hero==='sorcerer'&&s.gear.slice(5).filter(w=>w==='staff').length<2)||
        !s.gear.includes(s.weapon))return false;
-    const cd=heroes[s.hero].cooldown;
+    const cd=heroFor(s).cooldown;
     if(s.readyAt!==1&&(!cd||!integer(s.readyAt,1+cd,floor(s)+cd)))return false;
     if(typeof s.ambush!=='boolean'||(s.ambush&&s.hero!=='rogue'))return false;
     if(typeof s.guard!=='boolean'||typeof s.blood!=='boolean'||(s.guard&&s.hero!=='knight')||
@@ -400,6 +430,7 @@ const Vault = (() => {
     let last=0;
     for(const id of s.relics){
       if(typeof id!=='string'||!Object.hasOwn(relics,id)||relics[id].room<=last||relics[id].room>=floor(s))return false;
+      if(!offered(s,relics[id].room).includes(id))return false;
       last=relics[id].room;
     }
     return s.cap===null||s.cap>=minLimit(s);
@@ -412,7 +443,7 @@ const Vault = (() => {
     if(!integer(s.hp,0,20)||!integer(s.cleared,0,44)||!integer(s.took,0,3)||s.took>s.cleared||
        (s.cleared-s.took)%3!==0||s.room.filter(Boolean).length!==Math.min(4,44-s.cleared+s.took)-s.took)return false;
     // At most three rank exchanges can add 12 each to total monster strength.
-    const extra=s.hero==='artificer'?36:0;
+    const extra=s.hero==='artificer'?12*heroFor(s).uses:0;
     if(!integer(s.kills,0,26)||!integer(s.blocked,0,208+extra+traps.length*trapDamage)||
        ![s.recorded,s.armed].every(v=>typeof v==='boolean'))return false;
     if(s.recorded&&!['won','lost'].includes(s.status))return false;
@@ -480,7 +511,7 @@ const Vault = (() => {
     }
     return {state:valid(state)?state:{...fresh(true,null,'arcade'),choosing:true},stats,sound:file?.sound===true};
   }
-  return {heroes,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
+  return {heroes,heroFor,offered,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
     rebalanced,tempered,deckCounts,
     fresh,retry,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();
