@@ -547,3 +547,33 @@ button.equipment:hover b{color:var(--sun)}
  .tempered::after{content:"Tempered"}
  #actions .tempered~span:last-child{gap:2px}
 }
+
+/* Each unlock sits under the class that earns it. */
+[data-hero=paladin],.hero-name.paladin{--aura:#80582a}
+[data-hero=sorcerer],.hero-name.sorcerer{--aura:#543388}
+[data-hero=cleric],.hero-name.cleric{--aura:#216568}
+[data-hero=artificer],.hero-name.artificer{--aura:#884222}
+.party{gap:10px 6px;margin:14px auto;max-width:350px}
+.party .silhouette{filter:brightness(.34) saturate(.55)}
+.party .padlock{position:absolute;right:6%;bottom:7%;width:30%}
+.requirement{text-align:center;color:var(--sun);padding:5px 0;font-size:17px}
+.view-unlocked .hero-name{flex-direction:column;font-size:30px}
+.view-unlocked .hero-name .px{height:112px;width:112px}
+.view-unlocked h2{padding-inline:28px}
+@media(prefers-reduced-motion:no-preference){
+ .view-unlocked .hero-name .px{animation:reveal .55s ease-out}
+ @keyframes reveal{from{filter:brightness(.1);transform:scale(.7)}65%{filter:brightness(1.6);transform:scale(1.08)}}
+}
+.targets{margin-bottom:12px}
+.targets [aria-pressed=true]{border-color:var(--sun);background:#493149;color:#ffdf8a}
+.targets :disabled,.view-restart button:disabled{opacity:.5}
+.targets .swap{flex-direction:column;text-align:center;gap:4px}
+.targets+.power-note{margin-bottom:12px}
+.view-hero #content>.control{margin-top:10px}
+@media(max-height:750px){
+ .view-restart .party{max-width:277px;margin:10px auto}
+ #inside.view-restart,#inside.view-hero{padding-block:14px}
+ .view-restart h2,.view-hero h2{padding-bottom:9px}
+ .view-restart .traits>div,.view-hero .traits>div{padding-block:6px}
+ .view-restart .hero-name .px,.view-hero .hero-name .px{width:46px;height:46px}
+}

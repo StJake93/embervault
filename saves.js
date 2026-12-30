@@ -9,6 +9,15 @@ const Saves = (V=>{
   const validCycle=a=>Array.isArray(a)&&a.length<=3&&new Set(a).size===a.length&&
     a.every(id=>['shield','crystal','scroll'].includes(id));
 
+  const available=(p,id)=>V.starters.includes(id)||p.unlocked.includes(id);
+  function award(p){
+    const s=p.state;
+    if(!V.arcade(s)||s.status!=='won'||!V.starters.includes(s.hero))return null;
+    const id=V.unlocks[s.hero];
+    if(available(p,id))return null;
+    p.unlocked.push(id);
+    return id;
+  }
   function read(raw){
     const p=V.restore(raw);
     p.id=validId(raw?.id)?raw.id:runId();
@@ -20,6 +29,9 @@ const Saves = (V=>{
       if(!validId(slot?.id)||!V.valid(slot.state)||!ongoing(slot.state))return null;
       return {id:slot.id,state:structuredClone(slot.state),chosen:selection(slot.state,slot.chosen)};
     });
+    p.unlocked=V.specialists.filter(id=>Array.isArray(raw?.unlocked)&&raw.unlocked.includes(id));
+    // Older profiles identify the class only for the last retained victory.
+    award(p);
     retire(p);
     return p;
   }
@@ -42,6 +54,7 @@ const Saves = (V=>{
     return true;
   }
   function start(p,mode,hero,repeat=false){
+    if(!repeat&&mode==='arcade'&&!available(p,hero))return false;
     const previous=p.state;
     if(repeat)p.state=V.retry(previous);
     else{
@@ -55,7 +68,8 @@ const Saves = (V=>{
     // the deck matches another slot exactly.
     p.id=runId();
     p.chosen=-1;
+    return true;
   }
-  return {read,ongoing,writeSlot,loadSlot,start,retire};
+  return {read,available,award,ongoing,writeSlot,loadSlot,start,retire};
 })(typeof module==='undefined'?Vault:require('./engine.js'));
 if(typeof module!=='undefined')module.exports=Saves;

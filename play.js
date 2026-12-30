@@ -82,11 +82,12 @@
     '<span class="progress" aria-label="'+complete+' of 15 rooms cleared">'+
     Array.from({length:15},(_,i)=>'<i class="'+(i<complete?'done':i===room-1?'current':'')+'"></i>').join('')+'</span>';
   const hero=V.heroes[s.hero],hint=V.powerHint(s);
-  const power=s.guard||s.ambush?'Armed':s.blood?'Pact':V.cooldown(s)?
-    (s.readyAt>15?'Spent':'Rm '+s.readyAt):!hint?'Ready':s.hero==='alchemist'?'Full HP':s.hero==='mage'?'Any rank':'Low HP';
-  $('mode').className=hero?'portrait '+(s.guard||s.ambush||s.blood?'charged':V.cooldown(s)?'waiting':''):'';
+  const power=s.reserve?'Stored':s.distort?s.distort+(s.distort===1?' hit':' hits'):
+    s.uses!==undefined?s.uses+' left':s.guard||s.ambush?'Armed':s.blood?'Pact':V.cooldown(s)?
+    (s.readyAt>15?'Spent':'Rm '+s.readyAt):!hint?'Ready':s.hero==='paladin'?'No target':s.hero==='alchemist'?'Full HP':s.hero==='mage'?'Any rank':'Low HP';
+  $('mode').className=hero?'portrait '+(s.guard||s.ambush||s.blood||s.distort||s.reserve?'charged':V.cooldown(s)?'waiting':''):'';
   $('mode').innerHTML=hero?icon(s.hero)+'<span>Skill<small>'+power+'</small></span>':V.arcade(s)?'Classes':'Classic';
-  $('mode').title=hero?hero.name+' · '+hero.skill+' · '+(hint||'Ready'):'Choose a mode for a new run';
+  $('mode').title=hero?hero.name+' · '+hero.skill+' · '+(hint||power):'Choose a mode for a new run';
   $('mode').setAttribute('aria-label',hero?$('mode').title:modeName(s.mode)+' mode. Choose a class or mode for a new run');
   const score=V.arcade(s)||!V.active(s);
   const points=score?s.score:s.took+' / '+(room===15?2:3);
@@ -110,7 +111,7 @@
  }
  function equipAttack(s,n){return V.base({...s,sword:n,blood:false})}
  function card(c,i,view=state){
-  const [name,sprite,pal]=info(c,view),n=V.val(c),red=!V.monster(c);
+  const [name,sprite,pal]=info(c,view),n=V.rank(view,c),red=!V.monster(c);
   const label=c[0]==='D'?equipAttack(view,n)+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':n+' DMG';
   const spent=c[0]==='H'&&view.drank;
   const able=!red&&V.canHit(view,c);
@@ -130,7 +131,7 @@
    state.room.forEach((c,i)=>{
     const el=$('hand').children[i];
     const changed=el.dataset.card!==String(c);
-    const marker=(c?.[0]==='D'?V.weaponFor(state,c)+equipAttack(state,V.val(c)):c?.[0]==='H'?V.potionValue(state,c):String(V.hazard(state,i)))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
+    const marker=(c?V.rank(state,c)+':':'')+(c?.[0]==='D'?V.weaponFor(state,c)+equipAttack(state,V.rank(state,c)):c?.[0]==='H'?V.potionValue(state,c):String(V.hazard(state,i)))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
     if(changed||el.dataset.marker!==String(marker)){
       el.dataset.card=String(c);el.dataset.marker=String(marker);el.innerHTML=c?card(c,i):'';
       if(c&&changed){const b=el.firstElementChild;b.classList.add('dealt');b.style.animationDelay=i*30+'ms';b.onanimationend=()=>{b.classList.remove('dealt');b.style.animationDelay=''};}
@@ -160,7 +161,7 @@
  }
  function panel(message=''){
   clearTimeout(timer);
-  const s=state,c=s.room[chosen],n=c?V.val(c):0,opts=V.forecast(s,chosen);
+  const s=state,c=s.room[chosen],n=c?V.rank(s,c):0,opts=V.forecast(s,chosen);
   let output=gear(),line='';
   if(s.status==='camp'){
    line='Choose a campfire reward.';
@@ -186,7 +187,7 @@
     output+=button('drink',s.drank?'Discard':'Drink','potion',storing?'':'gold',s.drank?'0 HP':'+'+opts.drink+' HP');
   } else if(c[0]==='D'){
     const id=V.weaponFor(s,c);
-    line=s.hero?V.weapons[id].effect:s.sword?'Replace your '+s.sword+' sword. Reset the limit.':'This sword blocks up to <em>'+n+' damage</em>.';
+    line=s.hero?V.weaponEffect(s,id):s.sword?'Replace your '+s.sword+' sword. Reset the limit.':'This sword blocks up to <em>'+n+' damage</em>.';
     const atk=equipAttack(s,n);
     output+=button('cancel','Cancel')+button('equip',s.blood?'Equip, lose pact':'Equip',id,'gold',atk+' ATK');
   } else {
@@ -204,6 +205,8 @@
     output+=attack('fist',opts.fist);
     const effects=[];
     if(s.ambush)effects.push('Ambush');
+    if(opts.smite===0)effects.push('Smite ready');
+    if(s.distort)effects.push('Distort ×'+s.distort);
     if(s.guard)effects.push('Bulwark');
     if(s.armed)effects.push('Shield');
     if(effects.length)line+=' · <em>'+effects.join(' + ')+'</em>';
@@ -232,15 +235,21 @@
    }
    commit(action);
  }
- function commit(action){
-  const before=state.hp,prev=V.floor(state),old=state.room[chosen],oldScore=state.score;
+ function commit(action,target=chosen){
+  const before=state.hp,prev=V.floor(state),old=state.room[target],oldScore=state.score;
   const spentForge=state.forged,hadShield=state.armed,hadGuard=state.guard,hadAmbush=state.ambush;
-  if(!V.move(state,action,chosen))return;
-  if(!['forge','shield','crystal','sip','power'].includes(action)){chosen=-1;guardUntil=performance.now()+325}
-  let msg;
+  if(!V.move(state,action,target))return;
+  if(!['forge','shield','crystal','sip','power','supply'].includes(action)){chosen=-1;guardUntil=performance.now()+325}
+  let msg,unlocked;
   const delta=state.hp-before;
   if(action==='flee')msg='Room fled. You must face these cards.';
-  if(action==='power')msg='<em>'+V.heroes[state.hero].skill+'</em> · '+(state.guard||state.ambush?'Armed':state.blood?'−3 HP, +3 ATK':delta?'Healed '+delta+' HP':'Limit raised to '+state.cap);
+  if(action==='power'||action==='supply'){
+    const effect=state.hero==='assassin'?(state.reserve?'Dagger stored':'Dagger equipped'):
+      state.hero==='artificer'?'Ranks swapped':state.distort?'3 hits left':
+      state.guard||state.ambush?'Armed':state.blood?'−3 HP, +3 ATK':
+      delta?'Healed '+delta+' HP':'Limit raised to '+state.cap;
+    msg='<em>'+V.heroes[state.hero].skill+'</em> · '+effect;
+  }
   if(action==='forge'&&chosen<0)msg='Reforged! Your weapon can hit any rank.';
   if(action==='equip')msg=weaponName()+' equipped. <em>Any rank.</em>';
   if(action==='store')msg='Stored <em>+'+state.pocket+' HP</em>. Tap the bottle to drink.';
@@ -249,7 +258,7 @@
   if(action==='crystal')msg='Crystal used. '+weaponName()+' strength <em>'+V.base(state)+'</em>.';
   if(action==='scroll')msg=V.rebalanced(state)?'Scroll used. Card moved halfway down.':'Scroll used. Card sent to the bottom.';
   if(action==='drink')msg=delta?'<em class="gain">+'+delta+' HP</em>. Potion used.':'Potion spent. No health gained.';
-  if(action==='fist'||action==='blade')msg=info(old)[0]+' slain. '+(delta?'<em class="ouch">−'+(-delta)+' HP</em>.':'<em class="gain">No damage.</em>');
+  if(action==='fist'||action==='blade')msg=info(old,state)[0]+' slain. '+(delta?'<em class="ouch">−'+(-delta)+' HP</em>.':'<em class="gain">No damage.</em>');
   if(prev!==V.floor(state))msg=state.deck.length?'Room '+V.floor(state)+'. Choose <em>3 cards</em>.':'Final room! Resolve <em>both cards</em>.';
   if(V.arcade(state)&&state.score>oldScore&&state.status==='active'){
     msg='<em>+'+(state.score-oldScore)+' pts</em> · '+(prev!==V.floor(state)?'Room '+V.floor(state):delta?'Lost '+(-delta)+' HP':'No damage');
@@ -262,13 +271,13 @@
   }
   if(state.status==='camp'){render();tone('camp');open('camp');return}
   if(!V.active(state)){
-    if(!practice)V.recordRun(stats,state);
+    if(!practice&&V.recordRun(stats,state))unlocked=Saves.award(profile);
     msg='';tone(state.status);
   }else tone(action);
   render(chosen>=0?undefined:msg);
   if(delta<0){$('life').classList.remove('nudge');void $('life').offsetWidth;$('life').classList.add('nudge')}
   $('live').textContent=state.hp+' HP, room '+V.floor(state)+', '+state.deck.length+' in deck.'+(state.trap?' Trap ahead.':'');
-  if(!V.active(state))open('end');
+  if(!V.active(state))open(unlocked?'unlocked':'end');
  }
  $('actions').onclick=e=>{let b=e.target.closest('[data-act]');if(b)act(b.dataset.act)};
  // The start screen is a separate surface. Opening it never deals a card.
@@ -385,6 +394,7 @@
    topic=id;exampleStep=step;open('guide');
  }
  function dismiss(){
+   if(modalPage==='unlocked'){open('end');return}
    if(modalPage==='tutorial'&&fromGuide){showGuide(topic,exampleStep);return}
    if(practice){dialog.close();return}
    if(['overwrite','loadConfirm'].includes(modalPage)){open(modalPage==='overwrite'?'save':'load');return}
@@ -434,8 +444,8 @@
      case 'leave':exitCourse();break;
      case 'real':exitCourse(true);open('restart');break;
      case 'fresh':case 'repeat':
+       if(!Saves.start(profile,selectedMode,selectedHero,a==='repeat'))break;
        welcomeDone();
-       Saves.start(profile,selectedMode,selectedHero,a==='repeat');
        state=profile.state;chosen=-1;
        tone('new');resume();guardUntil=performance.now()+325;
        $('live').textContent=modeName(state.mode)+' run, 20 HP.';break;
@@ -598,7 +608,7 @@
      const [name,sprite,palette]=info(c,s);
      const desc=V.trapped(s,i)?'Disarm trap':suits[c[0]];
      return '<button data-act="scroll" data-index="'+i+'" class="swap">'+icon(sprite,'',palette)+
-       '<span>'+name+' '+rank(V.val(c))+'<small>'+desc+'</small></span></button>';
+       '<span>'+name+' '+rank(V.rank(s,c))+'<small>'+desc+'</small></span></button>';
    }).join('');
    return '<div class="supply">'+icon('scroll')+'<p>Swap one card now. It returns '+(V.rebalanced(s)?'halfway down the deck':'to the bottom of the deck')+'. Single use, no pick.</p></div>'+
      '<div class="swaps">'+options+'</div>'+button('close','Cancel');
@@ -621,8 +631,9 @@
  }
  function heroText(id){
    const h=V.heroes[id];
-   return '<div class="traits"><div><b>Passive</b><p>'+h.passive+'</p></div>'+
-     '<div><b>'+h.skill+'</b> <small>Every '+h.cooldown+' rooms</small><p>'+h.effect+'</p></div></div>';
+   const frequency=h.uses?h.uses+' per run':'Every '+h.cooldown+' rooms';
+   return '<div class="traits"><div><b>'+(h.trait||'Passive')+'</b><p>'+h.passive+'</p></div>'+
+     '<div><b>'+h.skill+'</b> <small>'+frequency+'</small><p>'+h.effect+'</p></div></div>';
  }
  function portrait(id){
    return '<div class="hero-name '+id+'">'+icon(id)+'<strong>'+V.heroes[id].name+'</strong></div>';
@@ -630,30 +641,71 @@
  function picker(){
    const arcade=selectedMode==='arcade';
    const tabs=['arcade','classic'].map(mode=>'<button data-mode="'+mode+'" aria-pressed="'+(selectedMode===mode)+'">'+modeName(mode)+'</button>').join('');
-   const party=Object.entries(V.heroes).map(([id,h])=>'<button data-hero="'+id+'" aria-label="'+h.name+'" title="'+h.name+'" aria-pressed="'+(selectedHero===id)+'">'+icon(id)+'</button>').join('');
+   const locked=arcade&&!Saves.available(profile,selectedHero);
+   const party=[...V.starters,...V.specialists].map(id=>{
+     const hidden=!Saves.available(profile,id),label=V.heroes[id].name+(hidden?', locked':'');
+     return '<button data-hero="'+id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(selectedHero===id)+'">'+
+       icon(id,hidden?'silhouette':'')+(hidden?icon('lock','padlock'):'')+'</button>';
+   }).join('');
+   const parent=V.starters[V.specialists.indexOf(selectedHero)];
+   const requirement=locked?'<div class="requirement">Win Arcade as '+V.heroes[parent].name+' to unlock</div>':'';
    const preview=arcade?'<div class="party" role="group" aria-label="Choose a class">'+party+'</div>'+
-     '<div aria-live="polite">'+portrait(selectedHero)+heroText(selectedHero)+'</div>':
+     '<div aria-live="polite">'+portrait(selectedHero)+requirement+heroText(selectedHero)+'</div>':
      '<div class="intro">'+icon('fist')+'<p>Start unarmed. One Reforge, no classes or campfires. Survive to score your remaining HP.</p></div>';
    const opening=state.choosing;
    return '<div class="modes" role="group" aria-label="Choose mode">'+tabs+'</div>'+preview+
      (opening?(arcade?'<small>Tap your portrait during play to use your skill.</small>':''):record(selectedMode))+
      (Saves.ongoing(state)?'<small>Starting a new game replaces your autosave.</small>':'')+
-     '<div class="flex">'+button('close','Cancel')+button('fresh',arcade?(opening?'Play as '+V.heroes[selectedHero].name:'Start game'):'Start Classic','','gold')+'</div>';
+     '<div class="flex">'+button('close','Cancel')+(locked?'<button class="control" disabled>Locked</button>':button('fresh',arcade?(opening?'Play as '+V.heroes[selectedHero].name:'Start game'):'Start Classic','','gold'))+'</div>';
  }
  function relicText(id){
    const r=V.relics[id];
    return r.effect+(r.curse?' <span class="ouch">Curse · '+r.curse+'</span>':'');
  }
- function sheet(){
-   const s=state,h=V.heroes[s.hero],hint=V.powerHint(s),room=V.floor(s)+h.cooldown;
-   const preview=s.hero==='alchemist'?'Heal to '+Math.min(20,s.hp+3)+' HP':s.hero==='mage'?'Raise limit to '+Math.min(14,s.cap+4):
+ let targets=[];
+ function targeting(s,smite,when){
+   const count=smite?1:2,ready=targets.length===count;
+   const options=s.room.map((c,i)=>{
+     if(!c)return '';
+     const [name,pic,colours]=info(c,s),picked=targets.includes(i);
+     const blocked=smite?V.forecast(s,i)?.smite!==0:!picked&&targets.length>0&&V.rank(s,c)===V.rank(s,s.room[targets[0]]);
+     const n=V.rank(s,c),other=s.room[targets.find(t=>t!==i)];
+     const change=picked&&ready?(smite?' · No damage':' → '+V.rank(s,other)):'';
+     return '<button class="swap" data-target="'+i+'" aria-pressed="'+picked+'"'+(blocked?' disabled':'')+'>'+
+       icon(pic,'',colours)+'<span>'+name+' '+n+change+'<small>'+suits[c[0]]+(V.trapped(s,i)?' · Trap':'')+'</small></span></button>';
+   }).join('');
+   const confirm=smite?'Smite · 1 pick':'Swap ranks';
+   const hint=smite?'Choose a monster up to rank 10':targets.length?'Choose a different rank':'Choose two cards';
+   return '<div class="swaps targets">'+options+'</div>'+(ready?button('cast',confirm,'','gold',when):
+     '<div class="power-note">'+hint+(smite?'':' · '+when)+'</div>');
+ }
+ function ability(s,h){
+   const hint=V.powerHint(s),room=V.floor(s)+(h.cooldown||0);
+   const when=h.uses?s.uses+' of '+h.uses+' left':room>15?'Last use this run':'Ready again in room '+room;
+   const dagger='Replace '+weaponName()+' · '+equipAttack(s,8)+' ATK · Limit 14';
+   if(s.reserve&&V.active(s)){
+     const status=V.cooldown(s)?(s.readyAt>15?'Last dagger this run':'Next summon in room '+s.readyAt):'Summon again after equipping';
+     return '<div class="power-note">'+status+'</div>'+button('supply','Equip reserved dagger','dagger','gold',dagger);
+   }
+   if(hint){
+     const label=s.guard||s.ambush?h.skill+' armed':s.blood?'Blood pact active':hint;
+     return '<div class="power-note">'+label+(label!==hint&&V.cooldown(s)?' · '+hint:'')+
+       (h.uses&&s.uses?' · '+when:'')+'</div>';
+   }
+   if(s.hero==='artificer'||s.hero==='paladin')return targeting(s,s.hero==='paladin',when);
+   if(s.hero==='assassin')return '<div class="power-note">'+when+'</div>'+
+     button('equipNow','Equip dagger','dagger','gold',dagger)+
+     button('reserve','Keep in reserve','','','Summon now, equip later');
+   const preview=s.hero==='cleric'?'Heal to '+Math.min(20,s.hp+10)+' HP':
+     s.hero==='alchemist'?'Heal to '+Math.min(20,s.hp+3)+' HP':s.hero==='mage'?'Raise limit to '+Math.min(14,s.cap+4):
      s.hero==='necromancer'?'Pay 3 HP · '+(s.hp-3)+' left':'Arm '+h.skill;
-   const label=s.guard||s.ambush?h.skill+' armed':s.blood?'Blood pact active':hint;
-   const action=hint?'<div class="power-note">'+label+(label!==hint&&V.cooldown(s)?' · '+hint:'')+'</div>':
-     button('power',preview,'','gold',room>15?'Last use this run':'Ready again in room '+room);
+   return button('power',preview,'','gold',when);
+ }
+ function sheet(){
+   const s=state,h=V.heroes[s.hero],action=ability(s,h);
    const loot=s.relics.map(id=>'<div class="kit">'+icon(id)+'<div><b>'+V.relics[id].name+'</b><small>'+relicText(id)+'</small></div></div>').join('');
    return portrait(s.hero)+heroText(s.hero)+action+
-     '<div class="kit">'+icon(kind())+'<div><b>'+weaponName()+' · '+V.base(s)+' ATK</b><small>'+V.weapons[kind()].effect+'</small></div></div>'+
+     '<div class="kit">'+icon(kind())+'<div><b>'+weaponName()+' · '+V.base(s)+' ATK</b><small>'+V.weaponEffect(s,kind())+(s.firepower?' Firepower ready.':'')+'</small></div></div>'+
      (V.tempered(s)?'<div class="kit">'+icon('anvil')+'<div><b>Tempered · +1 ATK</b><small>Included on every weapon for the rest of this run.</small></div></div>':'')+
      loot+button('close','Back to game');
  }
@@ -688,7 +740,13 @@
    modalPage=page;
    let title,body;
    if(page==='deck'){title='In the deck';body=deck()}
-   if(page==='hero'){title='Arcade';body=sheet()}
+   if(page==='hero'){targets=[];title='Arcade';body=sheet()}
+   if(page==='unlocked'){
+     const id=V.unlocks[state.hero];
+     title='New class unlocked!';
+     body=portrait(id)+'<div class="requirement">Vault cleared as '+V.heroes[state.hero].name+'</div>'+
+       heroText(id)+button('close','View results','','gold');
+   }
    if(page==='stats'){title='Statistics';statsMode=state.mode;body=statistics()}
    if(page==='pocket'){title=V.arcade(state)?'Pocket potion':'Potions';body=pocket()}
    if(page==='tool'){title=itemNames[state.item]||'Item used';body=tool()}
@@ -737,6 +795,13 @@
    }
    const b=e.target.closest('button');if(!b||b.disabled)return;
    if(b.dataset.act==='retryPractice'){retryPractice();return}
+   if(b.dataset.target!==undefined){
+     const i=Number(b.dataset.target);
+     targets=targets.includes(i)?targets.filter(t=>t!==i):state.hero==='paladin'?[i]:[...targets.slice(-1),i];
+     $('content').innerHTML=sheet();
+     $('content').querySelector('[data-target="'+i+'"]').focus({preventScroll:true});
+     tone('pick');return;
+   }
    if(menuAction(b))return;
    if(b.dataset.stats){
      statsMode=b.dataset.stats;
@@ -775,6 +840,13 @@
    const action=b.dataset.act;
    if(action==='back'){open('camp');$('inside').querySelector('[data-reward]:enabled').focus();return}
    dialog.close();
+   if(action==='cast'){
+     if(state.hero==='paladin')commit('smite',targets[0]);
+     else commit('power',targets);
+     return;
+   }
+   if(action==='equipNow'||action==='reserve'){commit('power',action==='equipNow'?'equip':'reserve');return}
+   if(action==='supply'){commit('supply');return}
    if(action==='scroll')chosen=Number(b.dataset.index);
    if(['shield','scroll','crystal','sip','power'].includes(action)){commit(action);return}
    if(action==='confirm'&&modalPage==='forge')commit('forge');

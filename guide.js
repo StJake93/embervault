@@ -9,8 +9,9 @@ const Guide=((V,L)=>{
     weapons:['Weapons','sword','Diamonds replace your weapon and clear the limit. The corner shows rank. ATK includes lasting bonuses. Select a monster to see the actual damage and next limit. Classic has swords only.'],
     potions:['Drinking potions','potion','Hearts heal up to 20 HP. Only the first drink each room works, even at full health. Grey hearts still cost a pick. Leave one for the next room or store it in Arcade.'],
     flee:['Fleeing','boot','Flee before choosing a card to move the entire hand to the bottom. The room number stays the same. You must face the replacement hand. You cannot flee the final room.'],
-    skills:['Class skills','knight','In Arcade, tap your portrait or equipped weapon to see your class. Passives work automatically. Skills take no pick and recharge after five rooms. Armed effects cannot stack.'],
-    pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Keep up to 5 HP, or 7 as Alchemist. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
+    skills:['Class skills','knight','In Arcade, tap your portrait or equipped weapon to see your class. Passives work automatically. Only Smite costs a pick. Holy Light and Experiment have limited uses per run. Other skills recharge after five rooms. Armed effects cannot stack.'],
+    unlocks:['Unlocking classes','paladin','Clear Arcade with a top-row class to unlock the portrait below it. Retries and saved runs count. Classic and practice do not. Tap a locked portrait to see its skills. Unlocks stay in this browser across save slots.'],
+    pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Keep up to 5 HP, 6 as Cleric or 7 as Alchemist. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
     items:['Single-use items','shield','Each new Arcade deal gives one item. Each set of three deals includes all three items in shuffled order. Use one without spending a pick. A retry restores the original item.'],
     traps:['Traps','spikes','In Arcade rooms 3, 6, 9, 12 and 14, the first monster carries a trap. Add 3 damage after weapon protection, or 1 for a Rogue. Leave it behind, flee, swap it or use a staff to disarm it.'],
     camp:['Campfires','fire','The first Arcade campfire grants Tempered (+1 ATK on every weapon for this run). Choose one extra reward there and another after room 10. Rest for up to 5 HP, recharge a spent Reforge or sharpen your current weapon for +1 ATK. Sharpening keeps the limit. Switching weapons removes the upgrade.'],
@@ -64,9 +65,13 @@ const Guide=((V,L)=>{
       case 'flee':
         if(step)move('flee');
         return result([0,1,2,3],step?'Reset room':'Flee room',step?'Still room 1. You must play this hand.':'Room 1. Send these four cards to the bottom.');
+      case 'unlocks':{
+        const base=V.starters[step],id=V.unlocks[base],h=V.heroes[id];
+        return result([id,base],'Next pair','Win as '+V.heroes[base].name+' to unlock '+h.name+'. '+h.skill+' · '+h.effect,V.starters.length);
+      }
       case 'skills':{
         const names=Object.keys(V.heroes),h=V.heroes[names[step]];
-        return result([names[step]],'Meet '+V.heroes[names[(step+1)%names.length]].name,h.name+' · '+h.passive+' '+h.skill+' · '+h.effect,names.length);
+        return result([names[step]],'Meet '+V.heroes[names[(step+1)%names.length]].name,h.name+' · '+h.passive+' '+h.skill+' · '+h.effect+(h.uses?' '+h.uses+' per run.':''),names.length);
       }
       case 'pocket':
         s.hp=11;
