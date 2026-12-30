@@ -2,6 +2,7 @@
 // A slot holds only the run. Records, settings and the next item draw belong
 // to the player and must never roll back when loading a snapshot.
 const Saves = (V=>{
+  const canDescend=s=>!!s&&V.journey(s)&&s.status==='won'&&(s.recorded||s.endless);
   const ongoing=s=>!!s&&!s.choosing&&(V.active(s)||s.status==='camp');
   const runId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const selection=(state,i)=>V.active(state)&&Number.isInteger(i)&&state.room[i]?i:-1;
@@ -12,7 +13,7 @@ const Saves = (V=>{
   const available=(p,id)=>V.starters.includes(id)||p.unlocked.includes(id);
   function award(p){
     const s=p.state;
-    if(!V.arcade(s)||s.status!=='won'||!V.starters.includes(s.hero))return null;
+    if(s.endless||!V.arcade(s)||s.status!=='won'||!V.starters.includes(s.hero))return null;
     const id=V.unlocks[s.hero];
     if(available(p,id))return null;
     p.unlocked.push(id);
@@ -20,6 +21,8 @@ const Saves = (V=>{
   }
   function read(raw){
     const p=V.restore(raw);
+    const counter=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+    p.infinite={depth:counter(raw?.infinite?.depth),best:counter(raw?.infinite?.best)};
     p.id=validId(raw?.id)?raw.id:runId();
     p.chosen=selection(p.state,raw?.chosen);
     p.draw=validCycle(raw?.draw)?raw.draw.slice():p.state.itemCycle.slice();
@@ -35,7 +38,21 @@ const Saves = (V=>{
     retire(p);
     return p;
   }
+  function track(p){
+    if(!p.state.endless)return;
+    p.infinite.depth=Math.max(p.infinite.depth,V.depth(p.state));
+    p.infinite.best=Math.max(p.infinite.best,V.points(p.state));
+  }
+  function descend(p,random=Math.random){
+    const next=V.descend(p.state,random);
+    if(!next)return false;
+    p.state=next;
+    p.chosen=-1;
+    track(p);
+    return true;
+  }
   function retire(p){
+    track(p);
     if(!V.arcade(p.state)&&p.state.status==='lost'){
       p.slots=p.slots.map(slot=>slot?.id===p.id?null:slot);
     }
@@ -54,6 +71,8 @@ const Saves = (V=>{
     return true;
   }
   function start(p,mode,hero,repeat=false){
+    const endless=mode==='infinite';
+    if(endless)mode='arcade';
     if(!repeat&&mode==='arcade'&&!available(p,hero))return false;
     const previous=p.state;
     if(repeat)p.state=V.retry(previous);
@@ -61,7 +80,10 @@ const Saves = (V=>{
       if(previous.choosing){
         p.state=mode==='arcade'?previous:V.fresh(false,previous.initial,'classic');
       }else p.state=V.fresh(false,null,mode,{itemCycle:p.draw});
-      if(mode==='arcade')V.enlist(p.state,hero);
+      if(mode==='arcade'){
+        V.enlist(p.state,hero);
+        V.begin(p.state,endless);
+      }
       p.draw=p.state.itemCycle.slice();
     }
     // A retry starts back in room one. It is a separate attempt even when
@@ -70,6 +92,6 @@ const Saves = (V=>{
     p.chosen=-1;
     return true;
   }
-  return {read,available,award,ongoing,writeSlot,loadSlot,start,retire};
+  return {canDescend,track,descend,read,available,award,ongoing,writeSlot,loadSlot,start,retire};
 })(typeof module==='undefined'?Vault:require('./engine.js'));
 if(typeof module!=='undefined')module.exports=Saves;

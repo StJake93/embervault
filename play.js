@@ -6,7 +6,9 @@
  const suits={S:'spades',C:'clubs',D:'diamonds',H:'hearts'};
  const key='embervault.run.v1';
  const itemNames={shield:'Shield',crystal:'Crystal',scroll:'Scroll'};
- const modeName=mode=>mode==='arcade'?'Arcade':'Classic';
+ const modes=['arcade','infinite','classic'];
+ const gameMode=s=>s.endless?'infinite':s.mode;
+ const modeName=mode=>mode[0].toUpperCase()+mode.slice(1);
  let file,local=true,raw=null,welcome=false;
  try{
    raw=localStorage.getItem(key);file=JSON.parse(raw);
@@ -14,7 +16,7 @@
  }catch{local=false;welcome=true}
  const profile=Saves.read(file);
  let {state,stats,sound}=profile;
- let selectedMode=state.mode,selectedHero=state.hero||'knight';
+ let selectedMode=gameMode(state),selectedHero=state.hero||'knight';
  const kind=()=>state.weapon||'sword';
  const weaponName=()=>V.weapons[kind()].name;
  function save(){
@@ -62,6 +64,7 @@
  $('audio').onclick=()=>{sound=!sound;volume();tone('pick');save()};
  $('guide').onclick=()=>showGuide(Guide.context(state,chosen));
  $('pause').onclick=()=>open('pause');
+ $('boss').onclick=()=>open('boss');
  $('mode').onclick=()=>open(state.hero?'hero':'restart');
  $('stock').onclick=()=>open('deck');
  $('points').onclick=()=>open('stats');
@@ -72,25 +75,48 @@
      return '<i style="left:'+Math.random()*99+'%;width:'+w+'px;height:'+w+'px;animation-duration:'+(Math.random()*9+4)+'s;animation-delay:-'+Math.random()*10+'s"></i>';
  }).join('');
  $('embers').innerHTML=motes;
+ function pattern(s){
+   return '<span class="beats">'+V.boss(s).pattern.map((hit,i)=>
+     '<b class="'+(i===s.took?'now':i<s.took?'past':'')+'">'+(hit?'+'+hit:'0')+'</b>').join('')+'</span>';
+ }
+ function scenery(s){
+   const boss=V.boss(s),chapter=V.journey(s)?V.chapter(s):null;
+   const zone=chapter?.id||'';
+   if(document.body.dataset.zone!==zone){
+     document.body.dataset.zone=zone;
+     $('terrain').innerHTML=chapter?icon(chapter.scene).repeat(2):'';
+   }
+   $('title').hidden=!!boss;
+   $('boss').hidden=!boss;
+   if(boss){
+     $('boss').innerHTML=icon(boss.id)+'<span>'+boss.boss+'</span>'+pattern(s);
+     $('boss').setAttribute('aria-label',boss.boss+' · Pick '+(s.took+1)+' · +'+V.strike(s)+' damage. Show pattern');
+   }else if(chapter){
+     let label=$('title').querySelector('small');
+     if(!label)label=$('title').appendChild(document.createElement('small'));
+     label.textContent=chapter.name+(s.endless?' · Infinite'+(s.lap?' +'+s.lap:''):'');
+   }else $('title').querySelector('small')?.remove();
+ }
  function hud(){
   const s=state;
   $('life').innerHTML=icon('heart')+'<div class="hp"><div class="numbers">'+s.hp+'<small> / 20 HP</small></div><div class="healthbar" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(2*i+2<=s.hp?'full':2*i+1===s.hp?'half':'')+'"></i>').join('')+'</div></div>';
 
+  scenery(s);
   const room=V.floor(s);
   const complete=room-(s.status==='won'||s.status==='camp'?0:1);
-  $('floor').innerHTML='<span class="room">ROOM '+String(room).padStart(2,'0')+'<small> / 15</small></span>'+
+  $('floor').innerHTML='<span class="room">'+(s.endless?'DEPTH '+V.depth(s):'ROOM '+String(room).padStart(2,'0')+'<small> / 15</small>')+'</span>'+
     '<span class="progress" aria-label="'+complete+' of 15 rooms cleared">'+
-    Array.from({length:15},(_,i)=>'<i class="'+(i<complete?'done':i===room-1?'current':'')+'"></i>').join('')+'</span>';
+    Array.from({length:15},(_,i)=>'<i class="'+(V.journey(s)&&i%5===4?'gate ':'')+(i<complete?'done':i===room-1?'current':'')+'"></i>').join('')+'</span>';
   const hero=V.heroes[s.hero],hint=V.powerHint(s);
   const power=s.reserve?'Stored':s.distort?s.distort+(s.distort===1?' hit':' hits'):
     s.uses!==undefined?s.uses+' left':s.guard||s.ambush?'Armed':s.blood?'Pact':V.cooldown(s)?
-    (s.readyAt>15?'Spent':'Rm '+s.readyAt):!hint?'Ready':s.hero==='paladin'?'No target':s.hero==='alchemist'?'Full HP':s.hero==='mage'?'Any rank':'Low HP';
+    (s.readyAt>15?'Spent':'Rm '+V.roomNumber(s,s.readyAt)):!hint?'Ready':s.hero==='paladin'?'No target':s.hero==='alchemist'?'Full HP':s.hero==='mage'?'Any rank':'Low HP';
   $('mode').className=hero?'portrait '+(s.guard||s.ambush||s.blood||s.distort||s.reserve?'charged':V.cooldown(s)?'waiting':''):'';
   $('mode').innerHTML=hero?icon(s.hero)+'<span>Skill<small>'+power+'</small></span>':V.arcade(s)?'Classes':'Classic';
   $('mode').title=hero?hero.name+' · '+hero.skill+' · '+(hint||power):'Choose a mode for a new run';
-  $('mode').setAttribute('aria-label',hero?$('mode').title:modeName(s.mode)+' mode. Choose a class or mode for a new run');
+  $('mode').setAttribute('aria-label',hero?$('mode').title:modeName(gameMode(s))+' mode. Choose a class or mode for a new run');
   const score=V.arcade(s)||!V.active(s);
-  const points=score?s.score:s.took+' / '+(room===15?2:3);
+  const points=score?V.points(s):s.took+' / '+(room===15?2:3);
   $('points').innerHTML=icon('runes')+points+'<span>'+(score?'pts':'picks')+'</span>';
   $('points').setAttribute('aria-label','Statistics, '+points+(score?' points':' picks'));
   $('ledger').classList.toggle('classic',!V.arcade(s));
@@ -121,7 +147,7 @@
  function equipAttack(s,n){return V.base({...s,sword:n,blood:false})}
  function card(c,i,view=state){
   const [name,sprite,pal]=info(c,view),n=V.rank(view,c),red=!V.monster(c);
-  const label=c[0]==='D'?equipAttack(view,n)+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':n+' DMG';
+  const label=c[0]==='D'?equipAttack(view,n)+' ATK':c[0]==='H'?'+'+V.potionValue(view,c)+' HP':(n+V.threat(view))+' DMG';
   const spent=c[0]==='H'&&view.drank;
   const able=!red&&V.canHit(view,c);
   const note=red?(spent?'Potion spent':''):(able?'Weapon usable':view.sword?'Above weapon limit':'No weapon');
@@ -140,7 +166,7 @@
    state.room.forEach((c,i)=>{
     const el=$('hand').children[i];
     const changed=el.dataset.card!==String(c);
-    const marker=(c?V.rank(state,c)+':':'')+(c?.[0]==='D'?V.weaponFor(state,c)+equipAttack(state,V.rank(state,c)):c?.[0]==='H'?V.potionValue(state,c):String(V.hazard(state,i)))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
+    const marker=(c?V.rank(state,c)+':':'')+(c?.[0]==='D'?V.weaponFor(state,c)+equipAttack(state,V.rank(state,c)):c?.[0]==='H'?V.potionValue(state,c):V.hazard(state,i)+':'+V.threat(state))+String(c&&(V.monster(c)?(V.canHit(state,c)?'ready':state.sword?'limited':'unarmed'):c[0]==='H'&&state.drank?'spent':''));
     if(changed||el.dataset.marker!==String(marker)){
       el.dataset.card=String(c);el.dataset.marker=String(marker);el.innerHTML=c?card(c,i):'';
       if(c&&changed){const b=el.firstElementChild;b.classList.add('dealt');b.style.animationDelay=i*30+'ms';b.onanimationend=()=>{b.classList.remove('dealt');b.style.animationDelay=''};}
@@ -172,7 +198,7 @@
   const s=state,c=s.room[chosen],n=c?V.rank(s,c):0,opts=V.forecast(s,chosen);
   let output=gear(),line='';
   if(s.status==='camp'){
-   line='Choose a campfire reward.';
+   line=V.journey(s)?'Spend your Embers.':'Choose a campfire reward.';
    output+=button('camp','Campfire','fire','gold');
   }else if(!V.active(s)){
    line=s.status==='won'?'The vault is clear.':'Your journey ends here.';
@@ -218,6 +244,10 @@
     if(s.guard)effects.push('Bulwark');
     if(s.armed)effects.push('Shield');
     if(effects.length)line+=' · <em>'+effects.join(' + ')+'</em>';
+  }
+  if(!c&&V.boss(s)){
+    if(!message||message.includes('pts'))message='';
+    line=V.strike(s)?'Fight <em class="ouch">+'+V.strike(s)+'</em> · Red cards dodge':'<em>Opening</em> · No boss damage';
   }
   $('actions').innerHTML=output;
   $('prompt').innerHTML='<span>'+(message||line)+'</span>';
@@ -268,9 +298,9 @@
   if(action==='scroll')msg=V.rebalanced(state)?'Scroll used. Card moved halfway down.':'Scroll used. Card sent to the bottom.';
   if(action==='drink')msg=delta?'<em class="gain">+'+delta+' HP</em>. Potion used.':'Potion spent. No health gained.';
   if(action==='fist'||action==='blade')msg=info(old,state)[0]+' slain. '+(delta?'<em class="ouch">−'+(-delta)+' HP</em>.':'<em class="gain">No damage.</em>');
-  if(prev!==V.floor(state))msg=state.deck.length?'Room '+V.floor(state)+'. Choose <em>3 cards</em>.':'Final room! Resolve <em>both cards</em>.';
+  if(prev!==V.floor(state))msg=state.deck.length?'Room '+V.depth(state)+'. Choose <em>3 cards</em>.':'Final room! Resolve <em>both cards</em>.';
   if(V.arcade(state)&&state.score>oldScore&&state.status==='active'){
-    msg='<em>+'+(state.score-oldScore)+' pts</em> · '+(prev!==V.floor(state)?'Room '+V.floor(state):delta?'Lost '+(-delta)+' HP':'No damage');
+    msg='<em>+'+(state.score-oldScore)+' pts</em> · '+(prev!==V.floor(state)?'Room '+V.depth(state):delta?'Lost '+(-delta)+' HP':'No damage');
   }
   if((hadGuard&&!state.guard)||(hadAmbush&&!state.ambush))msg=V.heroes[state.hero].skill+' spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
   if(hadShield&&!state.item)msg='Shield spent. '+(delta?'Lost '+(-delta)+' HP.':'<em class="gain">No damage.</em>');
@@ -285,18 +315,19 @@
   }else tone(action);
   render(chosen>=0?undefined:msg);
   if(delta<0){$('life').classList.remove('nudge');void $('life').offsetWidth;$('life').classList.add('nudge')}
-  $('live').textContent=state.hp+' HP, room '+V.floor(state)+', '+state.deck.length+' in deck.'+(state.trap?' Trap ahead.':'');
+  $('live').textContent=state.hp+' HP, room '+V.depth(state)+', '+state.deck.length+' in deck.'+(state.trap?' Trap ahead.':'');
   if(!V.active(state))open(unlocked?'unlocked':'end');
  }
  $('actions').onclick=e=>{let b=e.target.closest('[data-act]');if(b)act(b.dataset.act)};
  // The start screen is a separate surface. Opening it never deals a card.
  const atHome=()=>$('game').hidden;
- const runInfo=s=>modeName(s.mode)+(s.hero?' · '+V.heroes[s.hero].name:'')+' · '+(s.status==='camp'?'Camp ':'Room ')+V.floor(s)+' · '+s.hp+' HP';
+ const runInfo=s=>modeName(gameMode(s))+(s.hero?' · '+V.heroes[s.hero].name:'')+' · '+(s.status==='camp'?'Camp ':s.endless?'Depth ':'Room ')+V.depth(s)+' · '+s.hp+' HP';
  function switchScreen(home){
    $('home').hidden=!home;$('game').hidden=home;
    // Only one wordmark can own the SVG gradient and glyph IDs at a time.
    $('title').innerHTML=home?'':emblem();
    if(!home)$('home').replaceChildren();
+   if(home)delete document.body.dataset.zone;
    document.body.classList.toggle('lobby',home);
    window.scrollTo(0,0);
  }
@@ -307,14 +338,14 @@
  function showHome(){
    dialog.close();clearTimeout(timer);
    switchScreen(true);
-   const resume=Saves.ongoing(state),intro=welcome&&!resume;
+   const resume=Saves.ongoing(state)||Saves.canDescend(state),intro=welcome&&!resume;
    const primary=(id,pic,title,gold,note='')=>button(id,title,pic,gold?'gold':'',note);
    const sub=(id,pic,title)=>'<button data-act="'+id+'">'+icon(pic)+'<span>'+title+'</span></button>';
    const fan=['potion','sword','slime'].map(pic=>'<i>'+icon(pic)+'</i>').join('');
    $('home').innerHTML='<div class="crest"><h1>'+emblem()+'</h1><div class="subtitle">Dungeon Solitaire</div>'+
      '<div class="fan" aria-hidden="true">'+fan+'</div></div>'+
      '<div class="home-menu"><div class="primary">'+
-     (resume?primary('resume',state.hero||'go','Resume Game',true,runInfo(state)):'')+
+     (resume?primary('resume',state.hero||'go',Saves.canDescend(state)?(state.endless?'Next vault':'Continue into Infinite'):'Resume Game',true,Saves.canDescend(state)?'Next depth '+(V.depth(state)+1):runInfo(state)):'')+
      primary('new','crossed','New Game',!resume)+primary('load','chest','Saved Games',false)+'</div>'+
      (intro?'<div class="welcome"><button data-course="basics">'+icon('knight')+'<span><small>New here? Try</small>The Basics</span>'+icon('go')+'</button><button data-act="skip">Skip</button></div>':'')+
      '<div class="secondary">'+sub('tutorial','scroll','Tutorial')+sub('guide','book','How to Play')+
@@ -325,6 +356,7 @@
    dialog.close();switchScreen(false);guardUntil=0;
    render();
    if(state.status==='camp')open('camp');
+   if(Saves.canDescend(state))open('end');
  }
  function pauseMenu(){
    if(practice)return button('close','Continue','','gold')+button('leave','Exit tutorial');
@@ -384,7 +416,7 @@
      }).join('')+'</div>';
    }
    const [,,copy]=Guide.topics[topic];
-   const legacy=!atHome()&&V.arcade(state)&&!V.rebalanced(state);
+   const legacy=!atHome()&&V.arcade(state)&&!V.journey(state);
    const demo=Guide.example(topic,exampleStep,profile.unlocked);
    const picture=(part,i)=>{
      const highlight=i===demo.highlight?' lit':'';
@@ -452,12 +484,18 @@
      case 'new':open('restart');break;
      case 'leave':exitCourse();break;
      case 'real':exitCourse(true);open('restart');break;
+     case 'descend':
+       if(Saves.descend(profile)){
+         state=profile.state;chosen=-1;
+         tone('new');resume();guardUntil=performance.now()+325;
+       }
+       break;
      case 'fresh':case 'repeat':
        if(!Saves.start(profile,selectedMode,selectedHero,a==='repeat'))break;
        welcomeDone();
        state=profile.state;chosen=-1;
        tone('new');resume();guardUntil=performance.now()+325;
-       $('live').textContent=modeName(state.mode)+' run, 20 HP.';break;
+       $('live').textContent=modeName(gameMode(state))+' run, 20 HP.';break;
      default:return false;
    }
    return true;
@@ -625,9 +663,16 @@
  let statsMode;
  function statistics(){
    const r=stats[statsMode],s=state;
-   const tabs=['arcade','classic'].map(m=>'<button data-stats="'+m+'" aria-pressed="'+(statsMode===m)+'">'+modeName(m)+'</button>').join('');
+   const tabs=modes.map(m=>'<button data-stats="'+m+'" aria-pressed="'+(statsMode===m)+'">'+modeName(m)+'</button>').join('');
    const table=rows=>'<dl>'+rows.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-   const now=statsMode===s.mode&&!state.choosing&&!practice?'<h3>This run</h3>'+table([['Room',V.floor(s)+' / 15'],['Kills',s.kills],['Damage blocked',s.blocked]]):'';
+   if(statsMode==='infinite'){
+     const {depth,best}=profile.infinite;
+     return '<div class="modes" role="group" aria-label="Records by mode">'+tabs+'</div>'+
+       (s.endless&&!practice?'<h3>This descent</h3>'+table([['Depth',V.depth(s)],['Score',V.points(s)],['Monster bonus','+'+s.lap]]):'')+
+       '<h3>Infinite records</h3>'+table([['Deepest room',depth||'–'],['Best score',depth?best:'–']])+
+       '<small>Arcade wins stay banked when you continue.</small>'+button('close','Done','','gold');
+   }
+   const now=statsMode===gameMode(s)&&!state.choosing&&!practice?'<h3>This run</h3>'+table([['Room',V.floor(s)+' / 15'],['Kills',s.kills],['Damage blocked',s.blocked]]):'';
    return '<div class="modes" role="group" aria-label="Records by mode">'+tabs+'</div>'+now+
      '<h3>Completed runs</h3>'+table([['Runs',r.runs],['Wins',r.won],['Win rate',r.runs?Math.round(1000*r.won/r.runs)/10+'%':'–'],
      ['Best score',r.best??'–'],['Deepest room',r.deepest||'–'],['Total kills',r.kills],['Damage blocked',r.blocked],
@@ -635,11 +680,12 @@
      '<small>Saved in this browser. Detailed records start in v1.2.</small>'+button('close','Done','','gold');
  }
  function record(mode){
+   if(mode==='infinite')return '<div class="stats">Deepest '+(profile.infinite.depth||'–')+' · Best '+profile.infinite.best+'</div>';
    const r=stats[mode];
    return '<div class="stats">Runs '+r.runs+' · Wins '+r.won+' · Best '+(r.best===null?'–':r.best)+'</div>';
  }
- function heroText(id,h=V.heroes[id]){
-   const frequency=h.uses?h.uses+' per run':'Every '+h.cooldown+' rooms';
+ function heroText(id,h=V.heroes[id],endless=false){
+   const frequency=h.uses?h.uses+(endless?' per vault':' per run'):'Every '+h.cooldown+' rooms';
    return '<div class="traits"><div><b>'+(h.trait||'Passive')+'</b><p>'+h.passive+'</p></div>'+
      '<div><b>'+h.skill+'</b> <small>'+frequency+'</small><p>'+h.effect+'</p></div></div>';
  }
@@ -647,8 +693,8 @@
    return '<div class="hero-name '+id+'">'+icon(id)+'<strong>'+V.heroes[id].name+'</strong></div>';
  }
  function picker(){
-   const arcade=selectedMode==='arcade';
-   const tabs=['arcade','classic'].map(mode=>'<button data-mode="'+mode+'" aria-pressed="'+(selectedMode===mode)+'">'+modeName(mode)+'</button>').join('');
+   const arcade=selectedMode!=='classic';
+   const tabs=modes.map(mode=>'<button data-mode="'+mode+'" aria-pressed="'+(selectedMode===mode)+'">'+modeName(mode)+'</button>').join('');
    const locked=arcade&&!Saves.available(profile,selectedHero);
    const party=[...V.starters,...V.specialists].map(id=>{
      const hidden=!Saves.available(profile,id),label=V.heroes[id].name+(hidden?', locked':'');
@@ -658,12 +704,12 @@
    const parent=V.starters[V.specialists.indexOf(selectedHero)];
    const requirement=locked?'<div class="requirement">Win Arcade as '+V.heroes[parent].name+' to unlock</div>':'';
    const preview=arcade?'<div class="party" role="group" aria-label="Choose a class">'+party+'</div>'+
-     '<div aria-live="polite">'+portrait(selectedHero)+(locked?requirement:heroText(selectedHero))+'</div>':
+     '<div aria-live="polite">'+portrait(selectedHero)+(locked?requirement:heroText(selectedHero,V.heroes[selectedHero],selectedMode==='infinite'))+'</div>':
      '<div class="intro">'+icon('fist')+'<p>Start unarmed. One Reforge, no classes or campfires. Survive to score your remaining HP.</p></div>';
    const opening=state.choosing;
    return '<div class="modes" role="group" aria-label="Choose mode">'+tabs+'</div>'+preview+
-     (opening?(arcade?'<small>Tap your portrait during play to use your skill.</small>':''):record(selectedMode))+
-     (Saves.ongoing(state)?'<small>Starting a new game replaces your autosave.</small>':'')+
+     (selectedMode==='infinite'?'<small>Keep your build. Monsters gain 1 damage every 15 rooms. Only Arcade unlocks classes.</small>':opening?(arcade?'<small>Tap your portrait during play to use your skill.</small>':''):record(selectedMode))+
+     (Saves.ongoing(state)||Saves.canDescend(state)?'<small>Starting a new game replaces your autosave.</small>':'')+
      '<div class="flex">'+button('close','Cancel')+(locked?'<button class="control" disabled>Locked</button>':button('fresh',arcade?(opening?'Play as '+V.heroes[selectedHero].name:'Start game'):'Start Classic','','gold'))+'</div>';
  }
  function relicText(id){
@@ -691,10 +737,10 @@
  }
  function ability(s,h){
    const hint=V.powerHint(s),room=V.floor(s)+(h.cooldown||0);
-   const when=h.uses?s.uses+' of '+h.uses+' left':room>15?'Last use this run':'Ready again in room '+room;
+   const when=h.uses?s.uses+' of '+h.uses+' left':room>15?(s.endless?'Ready next vault':'Last use this run'):'Ready again in room '+V.roomNumber(s,room);
    const dagger='Replace '+weaponName()+' · '+equipAttack(s,8)+' ATK · Limit 14';
    if(s.reserve&&V.active(s)){
-     const status=V.cooldown(s)?(s.readyAt>15?'Last dagger this run':'Next summon in room '+s.readyAt):'Summon again after equipping';
+     const status=V.cooldown(s)?(s.readyAt>15?(s.endless?'Last dagger this vault':'Last dagger this run'):'Next summon in room '+V.roomNumber(s,s.readyAt)):'Summon again after equipping';
      return '<div class="power-note">'+status+'</div>'+button('supply','Equip reserved dagger','dagger','gold',dagger);
    }
    if(hint){
@@ -715,6 +761,8 @@
  function inventoryRows(s){
    const rows=[[kind(),weaponName()+' '+V.base(s)+' ATK',
      'Limit '+(s.cap??14)+' · '+V.weaponEffect(s,kind())+(s.firepower?' Firepower ready.':''),'loadout']];
+   if(s.embers)rows.push(['ember','1 Ember','Saved for your next campfire.','boon']);
+   if(s.endless)rows.push(['wyrm','Vault '+(s.lap+1),'Monsters deal +'+s.lap+' damage before protection. Rank limits stay the same.',null]);
    if(s.blood)rows.push(['necromancer','Blood pact','+3 ATK until you replace this weapon.','boon']);
    if(V.tempered(s))rows.push(['anvil','Tempered','+1 ATK with every weapon for this run.','boon']);
    for(const id of s.relics)rows.push([id,V.relics[id].name,relicText(id),V.relics[id].curse?'hex':'boon']);
@@ -732,12 +780,38 @@
  function sheet(){
    const s=state,h=V.heroFor(s),action=ability(s,h);
    const loot=s.relics.map(id=>'<div class="kit">'+icon(id)+'<div><b>'+V.relics[id].name+'</b><small>'+relicText(id)+'</small></div></div>').join('');
-   return portrait(s.hero)+heroText(s.hero,h)+action+
+   return portrait(s.hero)+heroText(s.hero,h,s.endless)+action+
      '<div class="kit">'+icon(kind())+'<div><b>'+weaponName()+' · '+V.base(s)+' ATK</b><small>'+V.weaponEffect(s,kind())+(s.firepower?' Firepower ready.':'')+'</small></div></div>'+
      (V.tempered(s)?'<div class="kit">'+icon('anvil')+'<div><b>Tempered · +1 ATK</b><small>Included on every weapon for the rest of this run.</small></div></div>':'')+
      loot+button('close','Back to game');
  }
+ function shop(){
+   const s=state,r=V.rewards(s),plan=V.quote(s,s.cart),spent=V.budget(s)-plan.left;
+   const row=(id,pic,title,note)=>{
+     const selected=s.cart.includes(id),enabled=selected||V.quote(s,s.cart.concat(id));
+     return '<button data-buy="'+id+'" class="reward'+(V.relics[id]?.curse?' cursed':'')+'" aria-pressed="'+selected+'" '+(enabled?'':'disabled')+'>'+
+       icon(pic)+'<span><b>'+title+'</b><small>'+note+'</small></span><span class="cost">'+
+       (selected?'✓ ':'')+V.price(id)+icon('ember')+'</span></button>';
+   };
+   const offers=V.offered(s,V.floor(s)).map(id=>row(id,id,V.relics[id].name,relicText(id))).join('');
+   const curse=s.cart.find(id=>V.relics[id]?.curse);
+   const carry=plan.left?'Save 1 Ember'+(plan.left>1?' · Lose '+(plan.left-1):''):'0 Embers left';
+   return (practice?'':'<button class="close" data-act="pause" aria-label="Pause menu">'+icon('pause')+'</button>')+
+     '<h2 id="heading">'+icon('fire')+'Campfire</h2>'+
+     '<div class="defeated">'+V.chapter(s).boss+' defeated</div>'+
+     '<div class="purse">'+icon('ember')+'3 Embers'+(s.embers?' + 1 saved':'')+' · '+plan.left+' left</div>'+
+     (V.depth(s)===5?'<div class="free">Free · Tempered +1 ATK on all weapons</div>':'')+
+     row('heal','heart','Rest',r.heal?'Recover '+r.heal+' HP':'Already at full health')+
+     row('recharge','anvil','Recharge',r.recharge?'Restore Reforge':'Reforge ready')+
+     row('upgrade',kind(),'Sharpen','+1 ATK until replaced')+
+     (offers?'<h3>Relics · Choose up to one</h3>'+offers:'<small>All relics from this camp collected</small>')+
+     '<div class="checkout"><div aria-live="polite">HP '+s.hp+' → '+plan.hp+' &nbsp; ATK '+V.base(s)+' → '+plan.atk+
+     (curse?'<small class="ouch">Curse · '+V.relics[curse].curse+'</small>':'')+
+     '<small>'+carry+'</small></div>'+
+     button('checkout',spent?'Confirm · Spend '+spent:'Save 1 & leave','','gold')+'</div>';
+ }
  function camp(){
+   if(V.journey(state))return shop();
    const r=V.rewards(state);
    const unlock=V.rebalanced(state)&&V.floor(state)===5;
    const atk=V.base(state)+(unlock?1:0);
@@ -758,25 +832,36 @@
    const won=state.status==='won';
    let detail;
    if(won)detail=V.arcade(state)?state.hp+' HP · Includes '+state.bonus+' escape points':state.hp+' HP'+(state.bonus?' + '+state.bonus+' final potion bonus.':' remaining.');
-   else detail='Room '+V.floor(state)+' · '+state.cleared+' / 44 cards'+(V.arcade(state)?'':'<br>'+(-state.score)+' monster damage left.');
-   detail+='<br>'+state.kills+' kills · '+state.blocked+' blocked';
-   return '<div class="end">'+icon(won?'sword':'skull')+'<div class="score">'+state.score+' pts</div><p>'+(state.hero?V.heroes[state.hero].name:modeName(state.mode))+' · '+detail+'</p>'+record(state.mode)+'</div>'+
-     button('new','New Game','crossed','gold')+button('repeat','Retry this deal')+
+   else detail='Room '+V.depth(state)+' · '+state.cleared+' / 44 cards'+(V.arcade(state)?'':'<br>'+(-state.score)+' monster damage left.');
+   if(state.endless)detail='Depth '+V.depth(state)+' · Vault '+(state.lap+1)+' · '+state.hp+' HP';
+   detail+='<br>'+(state.endless?'This vault · ':'')+state.kills+' kills · '+state.blocked+' blocked';
+   const more=Saves.canDescend(state);
+   return '<div class="end">'+icon(won?'sword':'skull')+'<div class="score">'+V.points(state)+' pts</div><p>'+(state.hero?V.heroes[state.hero].name:modeName(gameMode(state)))+' · '+detail+'</p>'+record(gameMode(state))+'</div>'+
+     (more?'<p class="summary">'+(state.endless?'Vault complete.':'Arcade win saved.')+' Keep your gear, heal up to 5 HP. Monsters deal +'+(state.lap+1)+' damage.</p>'+
+       button('descend',state.endless?'Next vault':'Continue into Infinite','go','gold'):'')+
+     button('new','New Game','crossed',more?'':'gold')+(state.lap?'':button('repeat','Retry this deal'))+
      (profile.slots.some(Boolean)?button('load','Saved Games','chest'):'')+button('home','Start screen');
  }
  function open(page){
    modalPage=page;
    let title,body;
+   if(page==='boss'){
+     const boss=V.boss(state);
+     title=boss.boss;
+     body='<div class="adversary">'+icon(boss.id)+pattern(state)+'</div><p>'+boss.name+' · Pick '+(state.took+1)+' of '+boss.pattern.length+'</p>'+
+       '<p>Fights take the highlighted damage after weapon protection. Play a heart or diamond to dodge. Each pick advances the pattern.</p>'+
+       '<p>Clear the room to beat the boss. Flee changes the hand only.</p>'+button('close','Back to game','','gold');
+   }
    if(page==='inventory'){title='Inventory';body=inventoryView()}
    if(page==='deck'){title='In the deck';body=deck()}
-   if(page==='hero'){targets=[];title='Arcade';body=sheet()}
+   if(page==='hero'){targets=[];title=modeName(gameMode(state));body=sheet()}
    if(page==='unlocked'){
      const id=V.unlocks[state.hero];
      title='New class unlocked!';
      body=portrait(id)+'<div class="requirement">Vault cleared as '+V.heroes[state.hero].name+'</div>'+
        heroText(id)+button('close','View results','','gold');
    }
-   if(page==='stats'){title='Statistics';statsMode=state.mode;body=statistics()}
+   if(page==='stats'){title='Statistics';statsMode=gameMode(state);body=statistics()}
    if(page==='pocket'){title=V.arcade(state)?'Pocket potion':'Potions';body=pocket()}
    if(page==='tool'){title=itemNames[state.item]||'Item used';body=tool()}
    if(page==='guide'){title=Guide.topics[topic]?.[0]||'How to Play';body=guidePage()}
@@ -791,7 +876,7 @@
    if(page==='forge'){
     title=state.forged?'Reforge spent':'Reforge';
     body=state.forged?'<p>Equip a new weapon to clear the limit.'+(V.arcade(state)&&V.floor(state)<=10?' You can recharge at the next campfire.':'')+'</p>':'<p>Spend your charge to reset your weapon’s limit so it can hit any monster. Its strength stays the same.</p>';
-    if(V.rebalanced(state)&&V.floor(state)<15)body+='<p>Enter room 15 with a fresh charge, even if you spend this one.</p>';
+    if(V.rebalanced(state)&&V.floor(state)<15)body+='<p>Enter room '+V.roomNumber(state,15)+' with a fresh charge, even if you spend this one.</p>';
     if(V.canForge(state)){
       body+='<p>Clear the current limit of '+state.cap+'?</p><div class="flex">'+button('close','Cancel')+button('confirm','Reforge','','gold')+'</div>';
     }else{
@@ -799,8 +884,8 @@
       body+=button('close','Back to game','','gold');
     }
    }
-   if(page==='restart'){selectedMode=state.mode;selectedHero=state.hero||'knight';title='New Game';body=picker()}
-   if(page==='end'){title=state.status==='won'?'Vault cleared!':'You fell';body=end()}
+   if(page==='restart'){selectedMode=gameMode(state);selectedHero=state.hero||'knight';title='New Game';body=picker()}
+   if(page==='end'){title=state.status==='won'?(V.journey(state)?'Frost Wyrm defeated!':'Vault cleared!'):'You fell';body=end()}
    $('inside').className='view-'+page;
    const close=['complete','tryAgain'].includes(page)?'':'<button class="close" data-act="close" aria-label="Close">×</button>';
    $('inside').innerHTML=page==='camp'?camp():close+'<h2 id="heading">'+title+'</h2><div id="content">'+body+'</div>';
@@ -850,6 +935,22 @@
      $('content').querySelector('[aria-pressed=true]').focus({preventScroll:true});
      tone('pick');return;
    }
+   if(b.dataset.buy){
+     if(V.select(state,b.dataset.buy)){
+       save();tone('pick');
+       const scroll=dialog.scrollTop;
+       $('inside').innerHTML=shop();dialog.scrollTop=scroll;
+       $('inside').querySelector('[data-buy="'+b.dataset.buy+'"]').focus({preventScroll:true});
+     }
+     return;
+   }
+   if(b.dataset.act==='checkout'){
+     if(!V.rest(state))return;
+     dialog.close();guardUntil=performance.now()+325;tone('forge');
+     render(V.depth(state)===6?'Room 6 · <em>Tempered +1 ATK</em>':'Camp complete · <em>'+V.chapter(state).name+'</em>');
+     $('inventory').classList.add('earned');
+     return;
+   }
    if(b.dataset.reward){
      const id=b.dataset.reward;
      if(V.relics[id]?.curse&&!b.hasAttribute('data-accept')){
@@ -862,7 +963,7 @@
      dialog.close();guardUntil=performance.now()+325;
      tone(b.dataset.reward==='heal'?'drink':b.dataset.reward==='upgrade'?'equip':'forge');
      const unlocked=V.tempered(state)&&V.floor(state)===6;
-     render(unlocked?'Room 6 · <em>Tempered +1 ATK</em>':'Room '+V.floor(state)+'. Choose <em>3 cards</em>.');
+     render(unlocked?'Room 6 · <em>Tempered +1 ATK</em>':'Room '+V.depth(state)+'. Choose <em>3 cards</em>.');
      if(unlocked||V.relics[id])$('inventory').classList.add('earned');
      return;
    }

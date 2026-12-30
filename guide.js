@@ -14,16 +14,18 @@ const Guide=((V,L)=>{
     pocket:['Potion pocket','potion','In Arcade, Store costs a pick and works even on a spent heart. Most classes can store 5 HP. Tap the bottle to check your capacity. Tap the bottle to drink later without a pick. This still uses your one drink for the room.'],
     items:['Single-use items','shield','Each new Arcade deal gives one item. Each set of three deals includes all three items in shuffled order. Use one without spending a pick. A retry restores the original item.'],
     traps:['Traps','spikes','In Arcade rooms 3, 6, 9, 12 and 14, only the first newly dealt monster gets a trap. A carried card stays safe. Add 3 damage after weapon protection, or 1 for a Rogue. Leave it behind, flee, swap it or use a staff to disarm it.'],
-    camp:['Campfires','fire','The first Arcade campfire grants Tempered (+1 ATK on every weapon for this run). Choose one extra reward there and another after room 10. Rest for up to 5 HP, recharge a spent Reforge or sharpen your current weapon for +1 ATK. Sharpening keeps the limit. Switching weapons removes the upgrade.'],
-    relics:['Relics and curses','ruby','Open Inventory to check your gear, supplies and run bonuses. Each camp offers one regular relic and one cursed relic. The pair stays the same on retries. Its effect lasts until the run ends. Cursed relics ask for confirmation. Go back to decline before choosing another reward.'],
-    score:['Modes and scoring','runes','The deck holds 26 monsters and the 2 to 10 of both red suits. Tap the chart to see statistics. Each mode keeps its own wins, best score and streaks.'],
+    boss:['Bosses','stag','In Arcade and Infinite, bosses attack on picks in rooms 5, 10 and 15. The gold number shows the current strike. Fights take this much extra damage after weapon protection. Red cards dodge it. Free actions keep the same number. Clear the room to win.'],
+    camp:['Spending Embers','ember','After rooms 5 and 10, spend 3 Embers plus up to 1 saved. Rest heals up to 8 HP or recharge a spent Reforge for 1. Sharpen costs 2 for +1 ATK until you switch weapons. Buy each once. Tap again to remove, then confirm. Your first camp grants Tempered (+1 ATK on every weapon) for free.'],
+    relics:['Relics and curses','ruby','Buy one relic per camp. A regular relic costs 3 Embers. Cursed relics cost 2 and have a drawback. Review the curse before confirming. Relics last for this run. Open Inventory to check your build. Offers stay the same on a retry. Infinite skips relics you already own.'],
+    infinite:['Infinite mode','wyrm','Choose Infinite or continue after an Arcade win. Each new vault reshuffles the deck. Keep your class, gear, relics, pocket, saved Ember and unused item. Heal up to 5 HP. Reforge and limited skills refill. A spent item is replaced. Only Arcade wins unlock classes.'],
+    score:['Modes and scoring','runes','The deck holds 26 monsters and the 2 to 10 of both red suits. Tap the chart to see statistics. Arcade and Classic record wins and streaks. Infinite tracks your best score and greatest depth separately.'],
     saves:['Saving a run','chest','Pause to save a snapshot in one of three slots. Resume Game opens your latest autosave. Saves stay in this browser. A Classic defeat clears every snapshot of that attempt. Arcade snapshots survive defeat.'],
     controls:['Controls','pause','Tap a card to preview it and again to cancel. Press 1–4 to choose, S for your class, D for the Arcade deck, I for inventory, Escape to cancel or pause, and ? for help. Tab and Enter also work. Select a card before opening the book for its topic.']
   };
   const ids=Object.keys(topics);
   function context(s,i){
     const c=s.room[i];
-    if(!c)return 'contents';
+    if(!c)return V.boss(s)?'boss':'contents';
     if(c[0]==='D')return 'weapons';
     if(c[0]==='H')return 'potions';
     if(V.trapped(s,i))return 'traps';
@@ -88,6 +90,14 @@ const Guide=((V,L)=>{
       case 'traps':
         if(step)move('shield');
         return result([2,'shield'],step?'Lower shield':'Arm shield', 'Sword 5 vs 9 plus a trap. '+(step?'Shield blocks 4. ':'')+'Lose '+V.forecast(s,2).blade+' HP.');
+      case 'boss':{
+        const chapter=V.chapters[step];
+        return result([chapter.id],'Next boss',chapter.boss+' · Damage per pick · '+chapter.pattern.map(n=>'+'+n).join(' / '),3);
+      }
+      case 'infinite':
+        return result(step?['wyrm','heart']:['sword','runes'],step?'Show victory':'Descend',step?
+          'Depth 16 · Each monster gains 1 damage before protection. Ranks and limits stay the same. Each further vault adds another 1.':
+          'Depth 15 · Your Arcade win is safe. Continue into Infinite with your score and equipment.');
       case 'camp':
         return result([['heart','anvil','sword'][step]],['Try Recharge','Try Sharpen','Try Rest'][step],
           ['Rest · At 17 HP, resting gives 3 HP.','Recharge · Restore a spent charge. Use Reforge separately to clear the limit.','Sharpen · Sword 7 becomes Sword 8. Your current limit stays.'][step],3);
