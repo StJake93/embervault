@@ -276,11 +276,13 @@ Keep combat, charge budgets, boss patterns, deals and scoring unchanged. Fix the
 
 ### Live action tracker
 
-The current preview sits between the score and the action buttons. Focusing **Damage** outlines the entire message and crowds both rows. Give the preview its own space so players can read the consequence and choose a move without losing their place.
+The current preview sits between the score and the action buttons. Give it room so players can read the consequence and choose a move without losing their place.
 
 - [ ] Put a recessed, dark pixel panel to the **left of the action buttons** when the full row fits. Otherwise use a full-width strip immediately above them. Leave a visible gap from the score, items and actions. Keep buttons in place as selections and temporary messages change.
 - [ ] Lead with the selected card’s effect, for example **2 ATK · Next limit 4**. Use a quieter second line for **Smite ready**. Prioritise warnings about traps, locked targets, lost upgrades or the room 14 carry over ability reminders. Keep the HP cost on each action.
-- [ ] Give **Damage** or **Compare** its own button at the panel’s right edge. Keep the focus ring inside the button, preserve the **V** shortcut and announce changes to screen readers. Closing details returns focus to the trigger and keeps the card selected.
+- [ ] Replace the slash over crossed swords with a single pixel warning triangle. Pair it with a short explanation in the tracker, e.g. **Use weapon → A♣ out of reach**. Keep crossed swords for a usable weapon and the broken blade for one that cannot hit now. Match the tooltip, screen reader text and guide to these three states.
+- [ ] Select the rank 10 Watcher while the weapon can hit the rank 14 Demon. Warn on the Demon only if the weapon hit would put it above the new limit. Cancelling or fighting barehanded keeps it in reach. Check that a ready Firepower prevents the warning.
+- [ ] Give **Damage** or **Compare** its own button at the panel’s right edge. Preserve the existing keyboard focus outline and **V** shortcut. Announce changes to screen readers. Closing details returns focus to the trigger and keeps the card selected.
 - [ ] Check the Paladin hammer example with keyboard focus, then switch between a trapped monster, an Equip / Salvage choice, a potion and no selection. Test all seven browser sizes, including 320 × 568 and 568 × 320, with a full inventory and boss active. Check for clipped text, overlapping tap areas or moving buttons when feedback clears.
 
 ### Two independent weapon actions
