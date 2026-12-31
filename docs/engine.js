@@ -154,37 +154,89 @@ const Vault = (() => {
   }
   // Keep permanent bonuses separate from the equipped weapon so changing
   // weapons drops sharpening and crystal upgrades but retains Tempered.
-  const base=s=>s.sword+(tempered(s)?1:0)+(s.blood?3:0)+(has(s,'ruby')?2:0)-(has(s,'crown')?1:0);
-  function strength(s,c){
+  function base(s,add){
+    let atk=s.sword;
+    add?.('Weapon',atk-(s.upgrade||0));
+    if(s.upgrade)add?.('Upgrades',s.upgrade);
+    if(tempered(s)){atk++;add?.('Tempered',1)}
+    if(s.blood){atk+=3;add?.('Blood pact',3)}
+    if(has(s,'ruby')){atk+=2;add?.(relics.ruby.name,2)}
+    if(has(s,'crown')){atk--;add?.(relics.crown.name,-1)}
+    return atk;
+  }
+  function strength(s,c,add){
     const n=rank(s,c);
-    let atk=base(s);
-    if(has(s,'crest')&&!s.took)atk+=2;
-    if(has(s,'fang'))atk+=c[0]==='S'?3:-1;
-    if(has(s,'mask'))atk+=n>=11?4:-2;
-    if(has(s,'ring')&&c[0]==='C')atk++;
-    if(s.hero==='mage'&&c[0]==='S'&&n>=10)atk++;
-    if(s.weapon==='axe')atk+=n>=11?2:-2;
-    if(s.weapon==='dagger'&&n>7)atk-=3;
-    if(s.weapon==='hammer')atk+=s.cap===null?2:-3;
-    if(s.weapon==='staff')atk-=s.hero==='sorcerer'?1:2;
+    let atk=base(s,add);
+    function boost(label,amount){atk+=amount;add?.(label,amount)}
+    if(has(s,'crest')&&!s.took)boost(relics.crest.name,2);
+    if(has(s,'fang'))boost(relics.fang.name,c[0]==='S'?3:-1);
+    if(has(s,'mask'))boost(relics.mask.name,n>=11?4:-2);
+    if(has(s,'ring')&&c[0]==='C')boost(relics.ring.name,1);
+    if(s.hero==='mage'&&c[0]==='S'&&n>=10)boost('Mage',1);
+    if(s.weapon==='axe')boost('Axe',n>=11?2:-2);
+    if(s.weapon==='dagger'&&n>7)boost('Dagger',-3);
+    if(s.weapon==='hammer')boost('Hammer',s.cap===null?2:-3);
+    if(s.weapon==='staff')boost('Staff',s.hero==='sorcerer'?-1:-2);
     return Math.max(0,atk);
   }
-  function impact(s,i,blade){
+  // Only the expanded preview collects each step. Play and forecasts share
+  // the exact same order, including defence caps and post-weapon penalties.
+  function impact(s,i,blade,trace){
     const c=s.room[i],n=rank(s,c);
-    const block=blade?strength(s,c):(has(s,'charm')?2:0)+(s.hero==='necromancer'&&n<=5?1:0);
+    const block=blade?strength(s,c,trace?.atk):0;
     const penalty=blade&&s.weapon==='staff'?0:hazard(s,i);
-    const attack=!blade&&s.ambush?Math.ceil(n/2):n;
-    // A red pick dodges the boss. A fight takes its strike after weapon protection.
-    let loss=Math.max(0,attack+(s.lap||0)-block)+penalty+strike(s);
-    if((s.hero==='knight'&&n>=13)||(s.hero==='paladin'&&c[0]==='S'))loss=Math.max(0,loss-1);
-    if(has(s,'bell')&&left(s)===1)loss=Math.max(0,loss-3);
+    let loss=n;
+    function apply(label,amount){
+      const before=loss;
+      loss=Math.max(0,loss+amount);
+      trace?.hp(label,loss-before);
+    }
+    trace?.hp('Monster rank',n);
+    if(!blade&&s.ambush)apply('Ambush',-Math.floor(n/2));
+    if(s.lap)apply('Infinite',s.lap);
+    if(blade)apply('Weapon block',-block);
+    else{
+      if(has(s,'charm'))apply(relics.charm.name,-2);
+      if(s.hero==='necromancer'&&n<=5)apply('Necromancer',-1);
+    }
+    if(trapped(s,i))apply(penalty?'Trap':'Staff disarms trap',penalty);
+    if(boss(s))apply(boss(s).boss,strike(s));
+    if(s.hero==='knight'&&n>=13)apply('Knight',-1);
+    if(s.hero==='paladin'&&c[0]==='S')apply('Blessing',-1);
+    if(has(s,'bell')&&left(s)===1)apply(relics.bell.name,-3);
     const guard=s.guard&&loss>0;
-    if(guard)loss=Math.max(0,loss-2);
+    if(guard)apply('Bulwark',-2);
     const shield=s.armed&&loss>0;
-    if(shield)loss=Math.max(0,loss-shieldBlock);
+    if(shield)apply('Shield',-shieldBlock);
     const distort=s.distort>0&&loss>0;
-    if(distort)loss=Math.max(0,loss-2);
+    if(distort)apply('Distort',-2);
     return {loss,guard,shield,distort};
+  }
+  function breakdown(s,i,blade){
+    const c=s.room[i];
+    if(!c||!monster(c)||!active(s)||(blade&&!canHit(s,c)))return null;
+    const atk=[],hp=[];
+    const collect=rows=>(name,value)=>rows.push([name,value]);
+    const {loss}=impact(s,i,blade,{atk:collect(atk),hp:collect(hp)});
+    return {atk,hp,loss};
+  }
+  function outOfReach(s,i){
+    const c=s.room[i];
+    if(!c||!canHit(s,c))return [];
+    const limit=limitAfter(s,c);
+    return s.room.filter(card=>card&&card!==c&&canHit(s,card)&&rank(s,card)>limit);
+  }
+  // Preview an equip without touching the actual weapon or drawing a card.
+  function equip(s,c){
+    s.sword=rank(s,c);s.cap=null;
+    if(s.hero==='artificer')s.firepower=true;
+    if(s.hero){s.weapon=weaponFor(s,c);s.blood=false}
+    delete s.upgrade;
+  }
+  function equipment(s,c){
+    const next={...s};
+    equip(next,c);
+    return next;
   }
   function powerHint(s){
     if(!s.hero||!active(s))return 'Unavailable';
@@ -215,6 +267,7 @@ const Vault = (() => {
   }
   function equipDagger(s){
     Object.assign(s,{weapon:'dagger',sword:8,cap:null,reserve:false});
+    delete s.upgrade;
   }
   function power(s,target){
     if(powerHint(s))return false;
@@ -293,7 +346,7 @@ const Vault = (() => {
       offerRoll:Math.floor(random()*16),hp:Math.min(maxHP,s.hp+5),sword:s.sword,
       weapon:s.weapon,cap:s.cap,blood:s.blood,guard:s.guard,ambush:s.ambush,
       relics:s.relics.slice(),pocket:s.pocket});
-    for(const key of ['firepower','reserve','distort'])if(s[key]!==undefined)next[key]=s[key];
+    for(const key of ['firepower','reserve','distort','upgrade'])if(s[key]!==undefined)next[key]=s[key];
     // These ongoing powers are already in effect. Do not stack a fresh use.
     if(s.guard||s.ambush||s.blood||s.distort||s.reserve)next.readyAt=6;
     if(s.item)Object.assign(next,{item:s.item,itemCycle:s.itemCycle.slice(),armed:s.armed});
@@ -339,7 +392,10 @@ const Vault = (() => {
   function grant(s,choice,options){
     if(choice==='heal')s.hp+=options.heal;
     if(choice==='recharge')s.forged=false;
-    if(choice==='upgrade')s.sword=options.upgrade;
+    if(choice==='upgrade'){
+      s.sword=options.upgrade;
+      s.upgrade=(s.upgrade||0)+1;
+    }
     if(Object.hasOwn(relics,choice)){
       s.relics=s.relics.concat(choice);
       if(choice==='crown'&&s.cap!==null)s.cap=Math.max(11,s.cap);
@@ -417,7 +473,7 @@ const Vault = (() => {
       return true;
     }
     if(action==='crystal' && s.item==='crystal'){
-      s.sword+=2;s.item=null;
+      s.sword+=2;s.upgrade=(s.upgrade||0)+2;s.item=null;
       return true;
     }
     if(action==='scroll' && s.item==='scroll'){
@@ -429,11 +485,7 @@ const Vault = (() => {
     const cost=forecast(s,i);
     if(!cost || !Object.hasOwn(cost,action) || cost[action]===null)return false;
     const c=s.room[i], n=rank(s,c);
-    if(action==='equip'){
-      s.sword=n;s.cap=null;
-      if(s.hero==='artificer')s.firepower=true;
-      if(s.hero){s.weapon=weaponFor(s,c);s.blood=false}
-    }
+    if(action==='equip')equip(s,c);
     if(action==='store')s.pocket=cost.store;
     if(action==='drink'){s.hp+=cost.drink;s.drank=true}
     if(action==='smite'){
@@ -552,6 +604,7 @@ const Vault = (() => {
     if(s.trap!==null&&(!traps.includes(floor(s))||s.skipped||!s.room.includes(s.trap)||!monster(s.trap)))return false;
     if(!arcade(s)&&(s.item||s.pocket||s.trap))return false;
     if(!(s.sword===0&&!arcade(s))&&!integer(s.sword,2,(extra?18:arcade(s)?14:10)+4*(s.lap||0)))return false;
+    if(s.upgrade!==undefined&&!integer(s.upgrade,1,s.sword-2))return false;
     if(s.cap!==null&&(!s.sword||!integer(s.cap,2,14)))return false;
     if(![s.drank,s.forged,s.skipped].every(v=>typeof v==='boolean')||!integer(s.fled,0,14)||!integer(s.bonus,0,200))return false;
     if(arcade(s)?!integer(s.score,0,3030+10*extra):s.score!==null&&!integer(s.score,-208,30))return false;
@@ -607,7 +660,7 @@ const Vault = (() => {
     }
     return {state:valid(state)?state:{...fresh(true,null,'arcade'),choosing:true},stats,sound:file?.sound===true};
   }
-  return {begin,journey,roomNumber,depth,points,chapter,chapters,boss,strike,threat,descend,budget,quote,select,price,heroes,heroFor,offered,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
+  return {begin,journey,roomNumber,depth,points,chapter,chapters,boss,strike,threat,descend,budget,quote,select,price,heroes,heroFor,offered,unlocks,starters,specialists,rank,weaponEffect,weapons,relics,enlist,weaponFor,base,strength,breakdown,equipment,outOfReach,limitAfter,potionValue,capacity,hazard,cooldown,powerHint,
     rebalanced,tempered,deckCounts,
     fresh,retry,arcade,val,monster,active,canFlee,canForge,canHit,left,floor,forecast,move,rewards,rest,valid,restore,blankRecord,recordRun,trapped,pocketHeal,trapDamage,shieldBlock,pocketMax};
 })();

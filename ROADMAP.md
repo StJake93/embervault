@@ -255,20 +255,22 @@ A smaller comparison used the same 100 deals for each class and policy. The plan
 
 For playtesting, check whether players skip Recharge to afford a curse, how often they replace a sharpened weapon and whether Paladin can still bypass the last room too easily. Track unused Embers and time spent shopping on phones. Test Infinite survival after the first reshuffle before changing its difficulty.
 
-## v2.3.1 · Readability and reliability · Next
+## v2.3.1 · Readability and reliability · Released
 
 Keep combat, charge budgets, boss patterns, deals and scoring unchanged. Fix the moments where the player cannot see a consequence or trust a saved result.
 
-- [ ] Credit the first result once per attempt ID across Resume, all three slots and reloads. Keep the credit outside snapshots while any copy survives. An explicit retry gets a fresh ID. Practice earns nothing.
-- [ ] Warn before replacing a pending Infinite descent. Cancel must preserve it. Show a persistent warning if saving fails and label earlier rules on slots and retries.
-- [ ] Keep Sound, Help and Pause reachable with a full Inventory. Collapse the inventory when it no longer fits. Keep camp curses, Confirm and combat actions accessible on short screens.
-- [ ] Announce the boss by name on entry. Show the current strike, next strike and picks left while a card is selected. Explain the last hit or dodge. Include a text cue with sound and motion off. Keep “Take both” in room 15.
-- [ ] Redraw J, Q, K and A on a shared grid. Check them at 24 and 32 px. Give the Wraith its own silhouette, then check the Goblin and Thorn King without labels or colour.
-- [ ] Keep rank separate from damage. Let players expand the HP cost to see weapon, trap, boss, class and relic effects. Mark visible monsters a weapon hit will put out of reach. Avoid a gold recommendation on a tie or a downgrade.
-- [ ] On a diamond, compare current and incoming ATK, limit, upgrades, Blood pact and Firepower against the visible monsters. Before the last pick in room 14, show the card that will carry and explain the two-card finish.
-- [ ] Show wasted healing and the reason Flee is unavailable. Check the guide against all three modes. Measure cold launch and selection latency before changing assets or save frequency.
+- [x] Credit the first result once per attempt ID across Resume, all three slots and reloads. Keep the credit outside snapshots while any copy survives. An explicit retry gets a fresh ID. Practice earns nothing.
+- [x] Warn before replacing a pending Infinite descent. Cancel must preserve it. Show a persistent warning if saving fails and label earlier rules on slots and retries.
+- [x] Keep Sound, Help and Pause reachable with a full Inventory. Collapse the inventory when it no longer fits. Keep camp curses, Confirm and combat actions accessible on short screens.
+- [x] Announce the boss by name on entry. Show the current strike, next strike and picks left while a card is selected. Explain the last hit or dodge. Include a text cue with sound and motion off. Keep “Take both” in room 15.
+- [x] Redraw J, Q, K and A on a shared grid. Check them at 24 and 32 px. Give the Wraith its own silhouette, then check the Goblin and Thorn King without labels or colour.
+- [x] Keep rank separate from damage. Let players expand the HP cost to see weapon, trap, boss, class and relic effects. Mark visible monsters a weapon hit will put out of reach. Avoid a gold recommendation on a tie or a downgrade.
+- [x] On a diamond, compare current and incoming ATK, limit, upgrades, Blood pact and Firepower against the visible monsters. Before the last pick in room 14, show the card that will carry and explain the two-card finish.
+- [x] Show wasted healing and the reason Flee is unavailable. Check the guide against all three modes. Measure cold launch and selection latency before changing assets or save frequency.
 
-**Release checks** · Run the rule suite and add regressions for duplicate results, interrupted descents and blocked controls. Check 320 × 568, 375 × 667, landscape phones and a 1366 × 650 laptop with the largest loadout. Test touch and keyboard. Ask five first-time players to identify the boss and predict the next hit without Help. Aim for at least four correct responses.
+**Automated checks** · Rule and browser regressions cover duplicate credit, cancelled descents, both tutorials, damage breakdowns and a full loadout at seven viewport sizes from 320 × 568 to 1366 × 768.
+
+- [ ] Confirm on physical phones with touch and keyboard. Ask five first-time players to identify the boss and predict the next hit without Help. Aim for at least four correct responses. Carry this evidence into the v2.3.2 playtest.
 
 ## v2.3.2 · Weapon actions and Paladin · Balance playtest
 

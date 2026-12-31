@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1
+
+- Bosses now announce the current strike, next strike and picks left. Room 14 shows the carry. Room 15 keeps the two-card reminder.
+- Redrew the J, Q, K and A, the Wraith, the Goblin and the Thorn King. Monster ranks stay fixed when boss damage changes.
+- Added Damage and Compare previews, limit warnings, wasted healing and Flee reasons. Ties and costly weapon changes stay neutral.
+- Fixed repeated result credit across snapshots and protected pending Infinite descents. Added earlier-rules labels and persistent storage warnings.
+- Kept navigation accessible with a full inventory. Campfire offers scroll separately from the confirmation and curse summary.
+- No balance, skill, item, camp price or scoring changes. Added browser regressions and tests for saved attempts and combat previews.
+
 ## 2.3.0
 
 - Added Thornwood, Iron Foundry and Frostvault with a boss every five rooms. The highlighted strike updates on each pick. Fight previews include the extra damage.

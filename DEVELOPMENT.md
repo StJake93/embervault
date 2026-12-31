@@ -6,6 +6,7 @@
 | --- | --- |
 | `docs/index.html`, `docs/game.css` and `docs/menus.css` | Screen layout and responsive controls |
 | `docs/engine.js` | Deck, legal moves, combat, scoring and save validation |
+| `docs/preview.js` | Read-only weapon comparison, carry and damage descriptions |
 | `docs/play.js` | Interaction, browser storage, sound and dialogs |
 | `docs/saves.js` | Local profile, snapshot isolation, validation and Classic permadeath |
 | `docs/lessons.js` | Fixed practice deals, instructions, target selectors and hints |
@@ -17,6 +18,10 @@
 Keep paths relative so the same files work under the project's `/embervault/` URL and on a local server. Keep private configuration out of the public repository.
 
 ## Save compatibility
+
+From v2.3.1, call `Saves.finish(profile)` once a live run ends. It awards the first result, carries a bounded list of credited attempt IDs outside snapshots and skips Infinite. An Arcade replay may still descend. Keep IDs while any slot or Resume references them. Older profiles can identify a retained recorded result, but earlier duplicate totals cannot be reconstructed. Never infer an unlock from an aggregate count.
+
+The optional `upgrade` amount tracks Crystal and Sharpen bonuses already included in `sword`. It is display information only. Do not add it to ATK twice. It follows the weapon through a descent and clears on replacement. A missing value preserves earlier saves.
 
 For v2.3 deals, call `Vault.begin` after enlisting. A missing `lap` keeps legacy combat and camp choices. The engine shares Arcade mechanics between Arcade and Infinite. Check `endless` before granting wins or unlocks. Use `floor` for deck rules, `depth` for cumulative progress and `points` for cumulative score. Infinite personal bests live outside slots.
 
@@ -33,6 +38,8 @@ Keep the `embervault.run.v1` browser key. The v2.0 top-level `state`, `stats` an
 Guide examples create independent hands. A tutorial temporarily swaps in a practice hand and disables profile writes and record updates. The first-visit prompt uses a separate `embervault.run.v1.intro` flag.
 
 ## Check a change
+
+For browser regressions serve the repository root with `python3 -m http.server 8080 --bind 127.0.0.1` and open [the checks](http://127.0.0.1:8080/tests/browser.html). The page runs in disposable frames with an isolated storage key. The tests stay outside the Pages directory. Check the result line for failures.
 
 1. Run `node --test tests/*.test.js` from the root.
 2. Serve `docs/` as described in [the README](README.md).

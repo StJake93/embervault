@@ -30,7 +30,7 @@ Choose a portrait before starting a new Arcade run. The passive works automatica
 
 ### Unlockable classes
 
-Clear room 15 in Arcade to unlock the portrait directly below your class. Retries and saved games count. Infinite, Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
+Clear room 15 in Arcade to unlock the portrait directly below your class. Each attempt counts once, including one continued from a save. Retrying the deal gives you a new attempt. Infinite, Classic and tutorials give no unlocks. Every unlock stays in this browser across runs and save slots. The game credits a previous victory if the retained run identifies the winner. Older win totals alone cannot identify a class.
 
 <details>
 <summary>Reveal the five unlockable classes and their abilities</summary>
@@ -77,7 +77,7 @@ Tap the bottle to drink. This uses the room's one drink and costs no pick. You c
 
 Each set of three new Arcade runs gives you a shield, a crystal and a scroll in shuffled order. You never get the same item on consecutive new deals, even between sets. The first hand can give you any of the three.
 
-Tap the item below the cards to see its effect. Each item works once and costs no pick. **Retry this deal** restores the original item. Retrying, reloading and playing Classic leave your place in the draw unchanged.
+Tap the item below the cards to see its effect. Each item works once and costs no pick. **Retry this deal** creates a new attempt and restores the original item. Retrying, reloading and playing Classic leave your place in the draw unchanged.
 
 | Item | Effect |
 | --- | --- |
@@ -101,7 +101,7 @@ Leave the marked card for the next room to disarm it. You can also flee before p
 | 6–10 | Iron Foundry | Iron Warden | 0, +3, +2 |
 | 11–15 | Frostvault | Frost Wyrm | 0, +3 |
 
-The boss appears in the last room of each chapter. Tap the portrait for help. The highlighted number applies to your next pick. A fight takes that much extra damage after weapon protection. Defences such as a shield can still reduce the cost. Red cards and instant kills dodge the strike. Free actions leave the pattern in place. Fleeing only changes your hand.
+The boss appears in the last room of each chapter. Tap the portrait for help. The banner shows the current strike, the next strike and how many picks remain. After each pick, check whether you dodged or took a strike. The monster’s printed rank still determines weapon eligibility. A fight takes that much extra damage after weapon protection. Defences such as a shield can still reduce the cost. Red cards and instant kills dodge the strike. Free actions leave the pattern in place. Fleeing only changes your hand.
 
 For example, use a diamond on the Thorn King’s first pick to dodge +2, fight on the zero and drink a potion to dodge +1. Clear the room normally to defeat the boss. In the last room you must resolve both cards.
 
@@ -127,7 +127,9 @@ The nine diamonds normally contain one sword and two of each other weapon. The S
 | Hammer | +2 ATK on the first weapon hit after equipping or Reforging. −3 on later hits. Phase does not reset the hammer. |
 | Staff | Ignores traps on weapon hits. −2 ATK against all monsters. |
 
-Your equipped strength includes Tempered, upgrades, Blood pact and any flat relic bonuses or penalties. Select a monster to see effective ATK against that target and the next limit. ATK cannot fall below zero. Both attack buttons show the exact HP cost after all effects. The gold button highlights the cheaper surviving attack, favouring the weapon on a tie.
+Your equipped strength includes Tempered, upgrades, Blood pact and any flat relic bonuses or penalties. Select a monster to see effective ATK against that target and the next limit. ATK cannot fall below zero. Both attack buttons show the exact HP cost after all effects. Tap **Damage** or press **V** to see the calculation for each attack. A red slash marks any visible monster that the weapon hit would put out of reach. Equal costs stay neutral. A cheaper weapon hit loses its gold highlight when it would lock another target out.
+
+Select a diamond and tap **Compare** or press **V**. Compare ATK, rank limit, upgrades, Blood pact and Firepower. The table shows the effective ATK of both weapons against visible monsters, including bonuses that change after a pick. A weaker replacement gets no gold recommendation. Bonuses from older saves still count in ATK even when the original upgrade amount is unknown. Before the last pick of room 14 the preview identifies which card will carry into the two-card finish.
 
 ## Arcade campfires
 
@@ -181,7 +183,7 @@ Your score includes all previous vaults, including an Arcade victory you continu
 Tap the chart next to the score in Arcade or the pick count in Classic. Each mode keeps its own records in this browser.
 
 - **This run** shows the room, monsters defeated and damage you prevented through equipment and abilities. A fatal attack gives no kill.
-- **Completed runs** shows your wins, win rate, best score, deepest room, lifetime kills, damage blocked and current and longest win streaks. Only a finished run updates the totals. A defeat resets your current streak. Starting over abandons an unfinished run.
+- **Completed runs** shows your wins, win rate, best score, deepest room, lifetime kills, damage blocked and current and longest win streaks. Only the first result of an attempt updates these totals. Loading any copy of a finished attempt lets you replay it without changing records, streaks or unlocks. A defeat resets your current streak. Starting over abandons an unfinished run.
 - Previous wins, runs and best scores carry forward. Detailed tracking begins with v1.2. A resumed run keeps its known kills, but earlier blocked damage and past streaks cannot be reconstructed.
 
 ## Learning the game
@@ -194,7 +196,7 @@ Select a card and tap the book or press **?** to open its guide page. Try the ex
 
 Every launch opens the start screen. **Resume Game** continues an unfinished run, including a pending campfire choice. The autosave updates as you play. Use **Pause → Save Game** to keep a snapshot in any of three manual slots. Confirm before replacing an occupied slot. You can also pause at a campfire before choosing a reward.
 
-**Saved Games** shows the mode, class if applicable, room and HP. Loading a slot replaces your autosave. The snapshot stays in the slot as you play. Unlocks, settings, lifetime records and the next Arcade item draw stay current. Saves are local to this browser and site. Clearing site data removes them.
+**Saved Games** shows the mode, class if applicable, room and HP. Loading a slot replaces your autosave. The snapshot stays in the slot as you play. The game warns before you replace a pending Infinite descent. Cancel to keep it. **Earlier rules** marks class runs from before bosses were added. A storage warning means changes cannot be saved, so keep the tab open. Unlocks, settings, lifetime records and the next Arcade item draw stay current. Saves are local to this browser and site. Clearing site data removes them.
 
 | On defeat | What happens to manual saves |
 | --- | --- |
@@ -203,4 +205,4 @@ Every launch opens the start screen. **Resume Game** continues an unfinished run
 
 ## Starting again
 
-**Retry this deal** restores the original mode, class, deck, weapon types and item. You start again at 20 HP with fresh skills, gear and score. You choose campfire rewards again. **New Game** replaces the autosave and shuffles all 44 cards. Only the very first deal has a fixed opening hand. Older saves and retries keep their original rules. Choose a new Arcade run to play a class.
+**Retry this deal** creates a new attempt and restores the original mode, class, deck, weapon types and item. You start again at 20 HP with fresh skills, gear and score. You choose campfire rewards again. **New Game** replaces the autosave and shuffles all 44 cards. Only the very first deal has a fixed opening hand. Older saves and retries keep their original rules. Choose a new Arcade run to play a class.

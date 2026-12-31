@@ -4,11 +4,11 @@ A single-player dungeon card game for phones and laptops. Choose three cards, le
 
 [Play Embervault](https://stjake93.github.io/embervault/) · [Rules](RULES.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
-## Play v2.3.0
+## Play v2.3.1
 
 Choose **New Game → Arcade**. Win with any top-row class to unlock the portrait directly below it. Tap a locked portrait to see the required win. Abilities appear once you earn the class. Your unlocks stay in this browser when you change save slots.
 
-Open **Inventory** or press **I** to see your weapon, supplies, Tempered and relics. Wide screens show the inventory beside the cards. On phones, tap the strip below the action buttons. Each new Arcade class deal draws one regular and one cursed relic for each campfire. Retrying keeps those offers. Traps only appear on newly dealt monsters.
+Open **Inventory** or press **I** to see your weapon, supplies, Tempered and relics. On laptops the inventory collapses when the full list would cover controls. On phones, tap the strip below the actions or the chest in landscape. Each new Arcade class deal draws one regular and one cursed relic for each campfire. Retrying keeps those offers. Traps only appear on newly dealt monsters.
 
 Rooms 1–5 always open with a weapon or potion, even after fleeing. The first campfire grants **Tempered** (+1 ATK on all weapons for the rest of the run) for free. Room 15 restores a spent Reforge. Scrolls now return the swapped card halfway down the deck.
 
@@ -30,7 +30,7 @@ Open **How to Play** for illustrated topics. During a run, select a card and tap
 - **Alchemist** can brew a free heal and store larger potions.
 - **Necromancer** can trade HP for weapon strength and takes less damage from weak monsters when fighting barehanded.
 
-Tap your portrait below the cards to use a skill or inspect your gear. The class panel shows how many uses remain or when the skill recharges. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. Watch the boss pattern in rooms 5, 10 and 15. A red card dodges the highlighted strike.
+Tap your portrait below the cards to use a skill or inspect your gear. The class panel shows how many uses remain or when the skill recharges. Diamonds can be swords, axes, daggers, hammers or staves. Select one to see how it works before equipping it. Watch the boss pattern in rooms 5, 10 and 15. The boss shows the current strike, next strike and picks left. A red card dodges the current strike.
 
 Camp after rooms 5 and 10. Spend **3 Embers** on Rest, Recharge, Sharpen or a relic. Preview your choices before confirming. Save up to one Ember for next time.
 
@@ -40,13 +40,13 @@ Camp after rooms 5 and 10. Spend **3 Embers** on Rest, Recharge, Sharpen or a re
 
 ## First room
 
-Tap a card to preview its cost. Tap it again to cancel. On your first deal, try equipping the 7, fighting the 9 with it and drinking the potion. Check the damage preview as different weapons block different amounts. Crossed swords mark monsters your weapon can hit.
+Tap a card to preview its cost. Tap it again to cancel. On your first deal, try equipping the 7, fighting the 9 with it and drinking the potion. Check the damage preview as different weapons block different amounts. Crossed swords mark monsters your weapon can hit. A red slash warns which targets would fall outside your next limit. Tap **Damage** to see the arithmetic or **Compare** to inspect a new weapon. Press **V** for either preview.
 
 Tap the bottle to use a stored potion, the chart for records, the book for rules or the speaker for sound. On a keyboard, use 1 to 4 to select a card, S to open your class, Escape to cancel or pause, ? for help, and Tab and Enter to choose an action.
 
 ## Save and return
 
-The game updates one autosave after each move. Choose **Pause → Save Game** to keep a separate copy in one of three slots. Open **Saved Games** to load a snapshot. Loading a slot or starting a new game replaces the autosave. Save your current run first if you want to keep it.
+The game updates one autosave after each move. Choose **Pause → Save Game** to keep a separate copy in one of three slots. Open **Saved Games** to load a snapshot. Loading a slot or starting a new game replaces the autosave. Save your current run first if you want to keep it. Loading over a pending Infinite descent requires confirmation. The first result counts once per attempt across every slot. **Retry this deal** starts a new attempt.
 
 - **Arcade** and **Infinite** let you load a snapshot after defeat.
 - **Classic** removes all snapshots of the defeated attempt. Other runs are safe.
