@@ -206,7 +206,7 @@ A separate simulation tried lighter abilities on the same 1,000 deals per class.
 
 The planner played the same 1,000 deals per class. These runs use standard camp rewards, so they isolate the skill and trap changes from relic choices. The starting five averaged 58.70% and the five unlocks averaged 72.98%. Human win rates remain unknown.
 
-| Class | v2.2.0 | v2.2.1 | Current rule |
+| Class | v2.2.0 | v2.2.1 | Rule in v2.2.1 |
 | --- | ---: | ---: | --- |
 | Paladin | 69.8% | 84.6% | Two Smites on any card, one pick each |
 | Sorcerer | 75.1% | 68.6% | Distort covers two damaging hits per cast |
@@ -214,7 +214,7 @@ The planner played the same 1,000 deals per class. These runs use standard camp 
 | Artificer | 95.6% | 70.2% | One Experiment per run |
 | Assassin | 66.0% | 66.2% | Unchanged |
 
-Two Experiments still won 87.1% of deals. Reducing Holy Light to 8 HP in a separate trial gave 72.2%. Prioritise Paladin in playtests. Try spending the current Reforge charge on the second Smite if two unrestricted uses consistently make the final room too easy. Preserve the first as an emergency move.
+Two Experiments still won 87.1% of deals. Reducing Holy Light to 8 HP in a separate trial gave 72.2%. The earlier suggestion to charge Reforge for a second Smite has been retired. See the v2.3.2 playtest below.
 
 ## v2.3 · Beyond the vault · Released
 
@@ -255,30 +255,73 @@ A smaller comparison used the same 100 deals for each class and policy. The plan
 
 For playtesting, check whether players skip Recharge to afford a curse, how often they replace a sharpened weapon and whether Paladin can still bypass the last room too easily. Track unused Embers and time spent shopping on phones. Test Infinite survival after the first reshuffle before changing its difficulty.
 
-## v2.4 · Mastery and feedback
+## v2.3.1 · Readability and reliability · Next
 
-In v2.1.2 the room planner won 58.9% of runs and the HP-first strategy won 39.4%. The gold attack button highlights immediate savings, which can obscure a costly drop in weapon limit. Bosses and Infinite mode add more decisions to the same small screen.
+Keep combat, charge budgets, boss patterns, deals and scoring unchanged. Fix the moments where the player cannot see a consequence or trust a saved result.
 
-Start with the weapon limit warning, damage breakdown and end-of-run review. Playtest whether players can explain a loss and choose a different move on retry. Repeat the balance check after v2.3 before tuning difficulty.
+- [ ] Credit the first result once per attempt ID across Resume, all three slots and reloads. Keep the credit outside snapshots while any copy survives. An explicit retry gets a fresh ID. Practice earns nothing.
+- [ ] Warn before replacing a pending Infinite descent. Cancel must preserve it. Show a persistent warning if saving fails and label earlier rules on slots and retries.
+- [ ] Keep Sound, Help and Pause reachable with a full Inventory. Collapse the inventory when it no longer fits. Keep camp curses, Confirm and combat actions accessible on short screens.
+- [ ] Announce the boss by name on entry. Show the current strike, next strike and picks left while a card is selected. Explain the last hit or dodge. Include a text cue with sound and motion off. Keep “Take both” in room 15.
+- [ ] Redraw J, Q, K and A on a shared grid. Check them at 24 and 32 px. Give the Wraith its own silhouette, then check the Goblin and Thorn King without labels or colour.
+- [ ] Keep rank separate from damage. Let players expand the HP cost to see weapon, trap, boss, class and relic effects. Mark visible monsters a weapon hit will put out of reach. Avoid a gold recommendation on a tie or a downgrade.
+- [ ] On a diamond, compare current and incoming ATK, limit, upgrades, Blood pact and Firepower against the visible monsters. Before the last pick in room 14, show the card that will carry and explain the two-card finish.
+- [ ] Show wasted healing and the reason Flee is unavailable. Check the guide against all three modes. Measure cold launch and selection latency before changing assets or save frequency.
 
-### Low effort, small reward
+**Release checks** · Run the rule suite and add regressions for duplicate results, interrupted descents and blocked controls. Check 320 × 568, 375 × 667, landscape phones and a 1366 × 650 laptop with the largest loadout. Test touch and keyboard. Ask five first-time players to identify the boss and predict the next hit without Help. Aim for at least four correct responses.
 
-- [x] Mark rooms 5, 10 and 15 on the progress bar. Shipped in v2.3.
-- [ ] Show how many HP a potion would waste before drinking.
-- [ ] Label disabled Flee with the reason it is unavailable.
-- [ ] Flag a new personal best on the results screen.
-- [ ] Label older save slots that use previous rules.
+## v2.3.2 · Weapon actions and Paladin · Balance playtest
 
-### Medium effort, medium reward
+### Two independent weapon actions
 
-- [ ] When a weapon hit would put a visible monster out of reach, mark that monster in the preview.
-- [ ] Let players expand an attack cost to see weapon, trap, class and relic effects.
-- [ ] Summarise damage, wasted healing, retreats and unused resources after each run.
-- [ ] Compare a proposed weapon against the equipped one using the monsters in this room.
-- [ ] Track wins, attempts and deepest room by class, separating fresh deals from retries.
+| Action | Trigger | Pick cost | Effect |
+| --- | --- | ---: | --- |
+| Reforge | Equipped weapon with a reduced limit | 0 | Restore its limit. Keep existing Recharge and room 15 rules. |
+| Salvage | Select a diamond while holding an eligible weapon | 1 | Discard that diamond. Keep the equipped weapon exactly as it is. |
+
+- [ ] Give Salvage one charge per 15-room Arcade or Infinite vault. Show it beside Reforge in Inventory and offer **Equip** or **Salvage** on a diamond. Either action can be used when the other charge is spent.
+- [ ] Keep weapon type, ATK, upgrades, limit, Blood pact, hammer state and Firepower unchanged on Salvage. Resolve a normal red pick, including boss timing. Grant no Ember, draw or fresh weapon effect. The next diamond follows normal rules.
+- [ ] Save both charges separately. Equipping, fleeing, camps, Recharge, entering room 15 and reloading never refill Salvage. Start the next vault with one charge, with no banking. Preserve Classic and earlier rules on existing saves and their retries.
+
+**First playtest** · Try Salvage at **12+ equipped ATK**. A regular 10 with Tempered reaches 11, so 12 rewards a stronger build. Use the number in Inventory, including flat bonuses and excluding effects against a specific monster. Explain the threshold on a diamond. Compare 11 and 12 ATK and check that a spent Reforge never blocks Salvage. The threshold is a proposal.
+
+### Paladin
+
+- [ ] **Smite defeats one spade or club of any rank**, including aces and trapped monsters. Two uses per vault, one pick each. Score a normal kill, dodge the strike, bypass the trap and preserve the weapon limit and armed shield. Neither weapon charge changes.
+- [ ] Exclude hearts and diamonds from targeting. With no monster, show “No monster in this room”. Cancelling or tapping an invalid card spends nothing. Test touch, keyboard, engine validation and save restoration. Update the guide and class text together.
+- [ ] Test charge timing separately. Start with both uses available. Compare one per room with one available in rooms 1–10 and exactly one after camp two. In the latter trial, show expiry before room 10 ends. Do not lock in an expiry rule until players have tried it.
+
+### Evidence and release checks
+
+These Arcade simulations compare matching deals. Human win rates remain unknown.
+
+| Salvage trial | Starter wins | Median Artificer attacks | Median intervening picks |
+| --- | ---: | ---: | ---: |
+| v2.3.0, no Salvage | 59.6% | 4 | 7 |
+| Spend Reforge, retired proposal | 61.4% | 5 | 8 |
+| Separate charge, any ATK | 69.8% | 6 | 10 |
+| Separate charge, upgraded weapon only | 66.4% | 6 | 10 |
+| Separate charge, 12+ ATK | 63.1% | 6 | 10 |
+
+Starter results use 250 deals per class. The weapon comparison uses 750 Artificer starts per rule, counting rank 11–14 weapons created by Experiment. The upgrade-only trial counted Sharpen, Crystal, Blood pact or an increase from Experiment. Among 218 matched deals where the planner used the 12+ option on that weapon, 158 gained attacks, 36 tied and 24 lost attacks. The median gain when used was two. Across all 405 deals that equipped a qualifying weapon under both rules, the median change was zero.
+
+On 750 Paladin deals, a planner saving charges won **722** under current rules and **722** with monster-only Smite. With 12+ Salvage it won **723**. Capping Smite at one per room brought that to **700** and splitting it across camp two to **657**. The targeting change clarifies the skill. Paladin balance remains open.
+
+- [ ] Repeat on at least 1,000 matched deals per class across multiple strategies and include fresh seeds. Aim for 50–60% starter wins on the standard planner. The 12+ trial still exceeds this. Investigate any class over 80% on a repeatable strategy.
+- [ ] Track weapon retention, charges used, room 14 carries, room 15 deaths and double Smites. Check boss and camp transitions, a three-diamond hand, a spent Reforge and a mid-room save.
+- [ ] Compare service, regular, cursed and mixed camp builds across Infinite reshuffles. Check that carried gear and refreshed charges cannot create an indefinite protection loop. Leave other buffs unchanged during the comparison.
+
+## v2.4 · Mastery and feedback · Conditional
+
+Start once results are trustworthy, the last two rooms are readable and the balance checks above have been reviewed.
+
+- [ ] Flag a new personal best and summarise damage, wasted healing, retreats and unused resources. Check that players can explain a loss and name a different move.
+- [ ] Track attempts, victories and deepest room by class. Separate fresh deals, retries and Infinite. Prevent duplicate credit from snapshots or descending after a victory.
+- [ ] Reward skill with challenges such as dodging every strike from one boss. Start with titles and borders. Defer permanent stat bonuses.
 
 ## v2.5 · Replay and challenges
 
+- [ ] First reproduce a deal, item, gear and camp offers from a test seed. Keep practice separate from the active save.
 - [ ] Replay any completed room in practice and try alternative moves without affecting records.
 - [ ] Offer a daily shared deal with fixed equipment and a shareable result.
 - [ ] Build a challenge book of handcrafted tactical puzzles with optional hints and multiple solutions.
