@@ -274,6 +274,15 @@ Keep combat, charge budgets, boss patterns, deals and scoring unchanged. Fix the
 
 ## v2.3.2 · Weapon actions and Paladin · Balance playtest
 
+### Live action tracker
+
+The current preview sits between the score and the action buttons. Focusing **Damage** outlines the entire message and crowds both rows. Give the preview its own space so players can read the consequence and choose a move without losing their place.
+
+- [ ] Put a recessed, dark pixel panel to the **left of the action buttons** when the full row fits. Otherwise use a full-width strip immediately above them. Leave a visible gap from the score, items and actions. Keep buttons in place as selections and temporary messages change.
+- [ ] Lead with the selected card’s effect, for example **2 ATK · Next limit 4**. Use a quieter second line for **Smite ready**. Prioritise warnings about traps, locked targets, lost upgrades or the room 14 carry over ability reminders. Keep the HP cost on each action.
+- [ ] Give **Damage** or **Compare** its own button at the panel’s right edge. Keep the focus ring inside the button, preserve the **V** shortcut and announce changes to screen readers. Closing details returns focus to the trigger and keeps the card selected.
+- [ ] Check the Paladin hammer example with keyboard focus, then switch between a trapped monster, an Equip / Salvage choice, a potion and no selection. Test all seven browser sizes, including 320 × 568 and 568 × 320, with a full inventory and boss active. Check for clipped text, overlapping tap areas or moving buttons when feedback clears.
+
 ### Two independent weapon actions
 
 | Action | Trigger | Pick cost | Effect |
