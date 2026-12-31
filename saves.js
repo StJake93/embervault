@@ -3,6 +3,7 @@
 // to the player and must never roll back when loading a snapshot.
 const Saves = (V=>{
   const canDescend=s=>!!s&&V.journey(s)&&s.status==='won'&&(s.recorded||s.endless);
+  const earlier=s=>V.arcade(s)&&!s.choosing&&!V.journey(s);
   const ongoing=s=>!!s&&!s.choosing&&(V.active(s)||s.status==='camp');
   const runId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const selection=(state,i)=>V.active(state)&&Number.isInteger(i)&&state.room[i]?i:-1;
@@ -11,6 +12,24 @@ const Saves = (V=>{
     a.every(id=>['shield','crystal','scroll'].includes(id));
 
   const available=(p,id)=>V.starters.includes(id)||p.unlocked.includes(id);
+  // Keep one completion per attempt outside the rewindable game state.
+  // At most four IDs can still be reached (Resume and three manual slots).
+  function prune(p){
+    p.credited=p.credited.filter(id=>id===p.id||p.slots.some(slot=>slot?.id===id));
+  }
+  function finish(p){
+    const s=p.state;
+    if(s.endless||s.recorded||!['won','lost'].includes(s.status))return null;
+    p.replay=p.credited.includes(p.id);
+    if(p.replay){
+      s.recorded=true; // Replays can still descend after a win.
+      return null;
+    }
+    if(!V.recordRun(p.stats,s))return null;
+    const unlocked=award(p);
+    p.credited.push(p.id);
+    return unlocked;
+  }
   function award(p){
     const s=p.state;
     if(s.endless||!V.arcade(s)||s.status!=='won'||!V.starters.includes(s.hero))return null;
@@ -33,8 +52,13 @@ const Saves = (V=>{
       return {id:slot.id,state:structuredClone(slot.state),chosen:selection(slot.state,slot.chosen)};
     });
     p.unlocked=V.specialists.filter(id=>Array.isArray(raw?.unlocked)&&raw.unlocked.includes(id));
-    // Older profiles identify the class only for the last retained victory.
-    award(p);
+    p.credited=Array.isArray(raw?.credited)?[...new Set(raw.credited.filter(validId))]:[];
+    p.replay=!!p.state.recorded&&raw?.replay===true;
+    // A retained pre-2.3.1 result is the only past attempt we can identify.
+    if(!p.credited.includes(p.id)){
+      award(p);
+      if(p.state.recorded)p.credited.push(p.id);
+    }
     retire(p);
     return p;
   }
@@ -46,6 +70,7 @@ const Saves = (V=>{
   function descend(p,random=Math.random){
     const next=V.descend(p.state,random);
     if(!next)return false;
+    p.replay=false;
     p.state=next;
     p.chosen=-1;
     track(p);
@@ -56,18 +81,22 @@ const Saves = (V=>{
     if(!V.arcade(p.state)&&p.state.status==='lost'){
       p.slots=p.slots.map(slot=>slot?.id===p.id?null:slot);
     }
+    prune(p);
   }
   function writeSlot(p,i,replace=false){
     if(!Number.isInteger(i)||i<0||i>2||!ongoing(p.state)||(p.slots[i]&&!replace))return false;
     p.slots[i]={id:p.id,chosen:p.chosen,state:structuredClone(p.state)};
+    prune(p);
     return true;
   }
   function loadSlot(p,i){
     if(!Number.isInteger(i)||!p.slots[i])return false;
     const slot=p.slots[i];
     p.state=structuredClone(slot.state);
+    p.replay=false;
     p.id=slot.id;
     p.chosen=slot.chosen;
+    prune(p);
     return true;
   }
   function start(p,mode,hero,repeat=false){
@@ -88,10 +117,12 @@ const Saves = (V=>{
     }
     // A retry starts back in room one. It is a separate attempt even when
     // the deck matches another slot exactly.
+    p.replay=false;
     p.id=runId();
+    prune(p);
     p.chosen=-1;
     return true;
   }
-  return {canDescend,track,descend,read,available,award,ongoing,writeSlot,loadSlot,start,retire};
+  return {canDescend,earlier,finish,track,descend,read,available,award,ongoing,writeSlot,loadSlot,start,retire};
 })(typeof module==='undefined'?Vault:require('./engine.js'));
 if(typeof module!=='undefined')module.exports=Saves;

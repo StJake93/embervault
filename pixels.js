@@ -9,6 +9,29 @@ const swatch={
   c:'22acca',C:'59e7f0',u:'beffff',B:'357bbe',F:'445c85'
 };
 const maps={
+wraith:`
+........kkkkkk........
+......kklVVVVlkk......
+.....kllVvppvVllk.....
+....klVVvppppvVVlk....
+...klVvvppddppvvVlk...
+...kVvpddkkkkddpvVk...
+..kVvpdkmmmmmmkdpvVk..
+..kvpdkmmmmmmmmkdpvk..
+.kVvdkmccmmmmccmkdvVk.
+.kvpdkmuCCmmCCumkdpvk.
+kvvpdkmmccmmccmmkdpvvk
+kvpddkmmmmmmmmmmkddpvk
+kpdpvdkmmmmmmmmkdvpdpk
+.kkpVvdkmmmmmmkdvVpkk.
+..kvVlvdkkkkkkdvlVvk..
+.kvVpvlVvppppvVlvpVvk.
+kvvpkpvVVlvvlVVvpkpvvk
+kvpk.kppvVVVVvppk.kpvk
+kpk..kpdpvppvpdpk..kpk
+kk...kdkpdppdpkdk...kk
+.....kk.kdkkdk.kk.....
+.........kkkk.........`,
 pause:`
 .jjjj....jjjj.
 .jwwj....jwwj.
@@ -209,28 +232,31 @@ bBCuCiBbiCBbbsiBbbBiBb.BbiB
 ...B
 ...b`,
 stag:`
-...k......k..k......k...
-..kyk..k.kykkyk.k..kyk..
-k.kyk.kykkykkykkyk.kyk.k
-kykYk.kykkykkykkyk.kYkyk
-kyYYykkyYYokkoYYykkyYYyk
-.kkoyYYookkkkkkooYYyokk.
-...kkkoyk..kk..kyokkk...
-.kkkk.kok.kyyk.kok.kkkk.
-.kyyykkokkyYYykkokkyyyk.
-..kffokkyYjYYjYykkoffk..
-...kkkgyYyyyyyyYygkkk...
-....kgGGoyokkoyoGGgk....
-....kzkzGofhhfoGzkzk....
-....kGnNxkthhtkxNnGk....
-.....kgkkftootfkkgk.....
-.....kztoyyYYyyotzk.....
-....kgzhtjwwwwjthzgk....
-...kgGGhtjkkkkjthGGgk...
-..kgGnz.htjjjjth.znGgk..
-..kGzkgzkhtoothkzgkzGk..
-..kk.kGzk.hkkh.kzGk.kk..
-.....kk..........kk.....`,
+..kk.....k......k.....kk..
+..kyk...kyk.kk.kyk...kyk..
+k.kyk.k.kykkyykkyk.k.kyk.k
+ykkykkykkykkyykkykkykkykky
+kyYykkyYyokkookkoyYykkyYyk
+.kkoYYookkkkookkkkooYYokk.
+...kkkoyk..kkkk..kyokkk...
+.kkkk.kok.kyyyyk.kok.kkkk.
+.kGnnkkokkyYYYYykkokknnGk.
+..kgGokkyYjYYYYjYykkoGgk..
+...kkkgyYyyyyyyyyYygkkk...
+....kgGGooyyyyyyooGGgk....
+....kzkgGohyooyhoGgkzk....
+....kGnxNkthyyhtkNxnGk....
+.....kgkkkftyytfkkkgk.....
+.....kzGkhtoyyothkGzk.....
+....kGgzkhtoyyothkzgGk....
+....kgz.khfoyyofhk.zgk....
+...kGgz.kthjjjjhtk.zgGk...
+..kGzkgkhtjwwwwjthkgkzGk..
+..kk.kzkhtjkkkkjthkzk.kk..
+.....kgkhtjkkkkjthkgk.....
+.....kk.khtjjjjthk.kk.....
+.........khhtthhk.........
+...........kkkk...........`,
 warden:`
 ....k......kk......k....
 ...kRk...kkyykk...kRk...
@@ -1061,27 +1087,27 @@ krrRrrRRrrrrrrqrrqrrrrrrRRrrRrrk
 ...........kkqqqqqqkk...........
 .............kkkkkk.............`,
 goblin:`
-...........kkkkkkkk
-.........kkgGnnnnGgkk
-.......kkgGnNNNNNNnGgkk
-......kzGnnNNNNNNNNnnGzk
-.....kzGnNNNNNNNNNNNNnGzk
-kk...kgGnNNNNNNNNNNNnnGgk...kk
-knkkkzGnNnnnnnNNNnnnnnGGzkkknk
-kGnnnnnnGGnnnnnnnnnnGGnnnnnnGk
-.kGnGgGGnnnGGnnnnGGnnnGGgGnGk
-.kGgzzGngkkkGGnnGGkkkgnGzzgGk
-..kgzzgnkyyykkGGkkyyykngzzgk
-...kgggnkYYkYkGGkYkYYkngggk
-....kkzgkkkkknnnnkkkkkgzkk
-......kgGggGnNNNNnGggGgk
-......kgnnnGggGGggGnnngk
-......kgGnwGgkkkkgGwnGgk
-.......kgnwwkkkkkkwwngk
-.......kzGkkkkrrkkkkGzk
-........kzgGGGGGGGGgzk
-.........kkzggggggzkk
-...........kkkkkkkk`,
+...........kkkkkkkkkkkk...........
+.........kkgGnnNNNNnnGgkk.........
+.......kkgGnNNNNNNNNNNnGgkk.......
+......kzGnNNNNNNNNNNNNNNnGzk......
+kk...kgGnNNnnnnNNNNnnnnNNnGgk...kk
+knkk.kGnNNnnGGGnnnnGGGnnNNnGk.kknk
+kNnnkkNnnGGGgggGGGGgggGGGnnNkknnNk
+.knGnGnnGGgkkkkggggkkkkgGGnnGnGnk.
+.kGgznGGggkyyykkGGkkyyykggGGnzgGk.
+..kngzgGnkyYYkYkggkYkYYyknGgzgnk..
+..kGggnGnkkyykyknnkykyykknGnggGk..
+...kGgnnGgkkkkkGnnGkkkkkgGnngGk...
+....kkzgGGgggGGnNNnGGgggGGgzkk....
+......kgnnnnGgnNNNNngGnnnngk......
+......kgGnnGGkGnnnnGkGGnnGgk......
+.......knGwGkkkGGGGkkkGwGnk.......
+.......kgnwwkkkzkkzkkkwwngk.......
+........kGkkkkrrrrrrkkkkGk........
+........kzgnGGGGGGGGGGngzk........
+.........kkzggggggggggzkk.........
+...........kkkkkkkkkkkk...........`,
 heart:`
 ..kkkkk...kkkkk
 .krrrrrk.krrrrrk
@@ -1297,6 +1323,19 @@ function sword(){
   return p.map((line,y)=>line.map((px,x)=>px!=='.'?px:[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>p[y+a]?.[x+b] && p[y+a][x+b]!=='.')?'k':'.').join('')).join('\n');
 }
 maps.sword=sword();
+// Corner letters share one 7 by 9 grid. The card supplies the suit colour.
+const letters={
+ 11:['..#####', '....##.', '....##.', '....##.', '....##.', '....##.', '##..##.', '##..##.', '.####..'],
+ 12:['.#####.', '##...##', '##...##', '##...##', '##...##', '##.#.##', '##..###', '.#####.', '.....##'],
+ 13:['##...##', '##..##.', '##.##..', '####...', '###....', '####...', '##.##..', '##..##.', '##...##'],
+ 14:['..###..', '.##.##.', '##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##']
+};
+function faceRank(n){
+ if(n<11)return String(n);
+ const paths=letters[n].map((row,y)=>Array.from(row.matchAll(/#+/g),m=>
+   'M'+m.index+' '+y+'h'+m[0].length+'v1h-'+m[0].length+'z').join('')).join('');
+ return '<svg class="face-rank" aria-hidden="true" viewBox="0 0 7 9" shape-rendering="crispEdges"><path fill="currentColor" d="'+paths+'"/></svg>';
+}
 const cache={};
 function icon(name,cls='',palette={}){
  const key=name+JSON.stringify(palette);
@@ -1326,7 +1365,7 @@ function info(c,s){
    if(n<=5)return ['Ghost','ghost',{}];
    if(n<=9)return ['Bat','bat',{}];
    if(n<=12)return ['Watcher','eye',{}];
-   return ['Wraith','devil',{R:'9166e0',r:'654bbb',q:'432b7d',e:'cdb2fa',o:'5486e0',y:'67dcff',Y:'e9fbff',f:'393476'}];
+   return ['Wraith','wraith',{}];
  }
  if(n<=5)return ['Slime','slime',{}];
  if(n<=9)return ['Goblin','goblin',{}];
@@ -1354,6 +1393,6 @@ function emblem(){
  const star='<path fill="#ffe793" d="M0 0h1v2h1v1h1v1H2v1H1v2H0V5h-1V4h-1V3h1V2h1z"/>';
  return '<svg viewBox="-26 -3 '+(x+50)+' 18" role="img" aria-label="Embervault" shape-rendering="crispEdges"><defs><path id="letters" d="'+path+'"/><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6b7"/><stop offset=".32" stop-color="#ffe174"/><stop offset=".50" stop-color="#ffca4c"/><stop offset=".51" stop-color="#ffad26"/><stop offset=".85" stop-color="#ff962b"/><stop offset="1" stop-color="#ed7025"/></linearGradient></defs><g>'+wing+'</g><g transform="translate('+(x-1)+' 0) scale(-1 1)">'+wing+'</g><use href="#letters" y="2" stroke="#130e20" stroke-width="2" fill="#130e20"/><use href="#letters" y="1.6" fill="#802833"/><use href="#letters" y=".9" fill="#b9441c"/><use href="#letters" fill="url(#gold)"/><g transform="translate(5 -3) scale(.8)">'+star+'</g><g transform="translate('+(x-5)+' 7) scale(.65)">'+star+'</g></svg>';
 }
-if(typeof module!=='undefined')module.exports={maps,swatch,icon};
-return {icon,info,emblem};
+if(typeof module!=='undefined')module.exports={maps,swatch,icon,faceRank,letters};
+return {icon,info,emblem,faceRank};
 })();
